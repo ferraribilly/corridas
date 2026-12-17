@@ -1936,7 +1936,7 @@ function desenharMapasCorridas() {
       alvos.push([locPass.lat, locPass.lng]);
     }
     if (locMot) {
-      const html = '<div style="width:40px;height:40px;border-radius:50%;background:#ffd400;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);display:grid;place-items:center;font-size:19px">🚖</div>';
+      const html = '<div style="width:40px;height:40px;border-radius:50%;background:#ffd400;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);display:grid;place-items:center"><img src="/static/img/carro-motorista.png" alt="" style="height:26px;width:auto;vertical-align:middle" /></div>';
       mkMot = L.marker([locMot.lat, locMot.lng], {icon: iconeMapaAdmin(html, 40)}).addTo(map)
         .bindPopup("<b>Você (motorista)</b>");
       alvos.push([locMot.lat, locMot.lng]);
@@ -1988,19 +1988,19 @@ function desenharCorridas() {
         <span class="corrida-valor">${c.valor_estado === "aguardando_motorista" && c.status !== "cancelada" ? "A confirmar" : c.valor_estado === "aguardando_passageiro" ? dinheiro(c.valor_proposto_motorista) : dinheiro(c.valor_total)}</span>
       </div>
       <span class="selo ${seloClasse}">${seloTexto}</span>
-      ${c.tipo === "entrega" ? `<span class="selo selo-amarelo">📦 ENTREGA</span>` : ""}
+      ${c.tipo === "entrega" ? `<span class="selo selo-amarelo"><img src="/static/img/carro-entrega.png" alt="" style="height:20px;width:auto;vertical-align:middle;vertical-align:-5px" /> ENTREGA</span>` : ""}
       ${c.dinamico ? `<span class="selo selo-amarelo">PREÇO DINÂMICO ${esc(c.dinamico.rotulo || "")}</span>` : ""}
       ${c.distancia_a_confirmar ? `<span class="selo selo-amarelo">⚠️ DISTÂNCIA/VALOR A CONFIRMAR</span>` : ""}
       ${c.avaliacao ? `<span class="selo selo-amarelo">⭐ ${c.avaliacao.estrelas}/5</span>` : ""}
       ${c.tipo === "entrega" && c.video_url ? `<div class="entrega-video"><strong>🎥 Vídeo do que vai enviar${c.video_origem === "cloudinary" ? " (Cloudinary)" : ""}</strong><p>Assista antes de aceitar a entrega.</p><video controls playsinline preload="metadata" src="${esc(c.video_url)}"></video></div>` : ""}
       ${c.tipo === "entrega" && c.video_origem === "whatsapp" ? `<div class="faixa faixa-amarela">🎥 <b>Vídeo via WhatsApp:</b> o cliente anexa o vídeo na conversa do WhatsApp. Assista lá antes de aceitar a entrega.</div>` : ""}
-      ${c.tipo === "entrega" && c.entrega_recebedor_nome ? `<div class="faixa faixa-amarela">📦 <b>Quem vai receber:</b> ${esc(c.entrega_recebedor_nome)}${c.entrega_recebedor_telefone ? ` · ${esc(c.entrega_recebedor_telefone)}` : ""}${c.entrega_codigo_ativo && !c.entrega_codigo_confirmado_em ? `<br>🔐 <b>Entrega com código:</b> peça o código a quem receber e digite abaixo para finalizar.` : ""}${c.entrega_codigo_confirmado_em ? `<br>✅ Código da entrega confirmado.` : ""}</div>` : ""}
+      ${c.tipo === "entrega" && c.entrega_recebedor_nome ? `<div class="faixa faixa-amarela"><img src="/static/img/carro-entrega.png" alt="" style="height:26px;width:auto;vertical-align:middle;vertical-align:-8px" /> <b>Quem vai receber:</b> ${esc(c.entrega_recebedor_nome)}${c.entrega_recebedor_telefone ? ` · ${esc(c.entrega_recebedor_telefone)}` : ""}${c.entrega_codigo_ativo && !c.entrega_codigo_confirmado_em ? `<br>🔐 <b>Entrega com código:</b> peça o código a quem receber e digite abaixo para finalizar.` : ""}${c.entrega_codigo_confirmado_em ? `<br>✅ Código da entrega confirmado.` : ""}</div>` : ""}
       ${c.passageiro && c.passageiro.documento && c.passageiro.documento.pendente ? `<div class="faixa faixa-amarela">🪪 <b>Documento pendente:</b> o passageiro se cadastrou sem Cloudinary configurado. Configure o Cloudinary no painel para receber frente e verso com segurança — documento não foi enviado por WhatsApp.</div>` : ""}
       ${c.passageiro && c.passageiro.documento && !c.passageiro.documento.pendente ? `<div class="entrega-video"><strong>🪪 Documento de identificação do passageiro</strong><p>Frente e verso enviados com segurança (Cloudinary). Confira antes de aceitar.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><a href="${esc(c.passageiro.documento.frente_url)}" target="_blank" rel="noopener"><img src="${esc(c.passageiro.documento.frente_url)}" alt="Documento — frente" style="width:100%;border-radius:12px" /><span class="hint">Frente — toque para ampliar</span></a><a href="${esc(c.passageiro.documento.verso_url)}" target="_blank" rel="noopener"><img src="${esc(c.passageiro.documento.verso_url)}" alt="Documento — verso" style="width:100%;border-radius:12px" /><span class="hint">Verso — toque para ampliar</span></a></div></div>` : ""}
       <div class="rota-vertical">${rotaVerticalHtml(c.embarque, c.paradas || [], c.destino, detalhesDeCorrida(c))}</div>
       ${["solicitada", "aceita", "aguardando", "em_andamento"].includes(c.status)
         ? `<div class="mapa-corrida" id="mapaCorrida${c.id}"></div>
-           <p class="hint" style="margin:-4px 0 10px">🧍 passageiro · 🚖 você · linha azul: rota embarque → destino · linha tracejada: você → passageiro</p>`
+           <p class="hint" style="margin:-4px 0 10px">🧍 passageiro · <img src="/static/img/carro-motorista.png" alt="" style="height:22px;width:auto;vertical-align:middle;vertical-align:-6px" /> você · linha azul: rota embarque → destino · linha tracejada: você → passageiro</p>`
         : ""}
       ${c.distancia_a_confirmar ? `<div class="faixa faixa-amarela">⚠️ A rota/localização falhou: endereço como o passageiro digitou${c.endereco_confirmado ? " (ele confirmou endereço e número)" : ""}.${c.valor_estado === "aguardando_motorista" ? " <b>Envie abaixo o valor que vai cobrar</b> para ele concordar antes de você aceitar." : c.valor_estado === "aguardando_passageiro" ? " Valor enviado, aguardando ele concordar." : ""}</div>` : ""}
       ${["solicitada", "aceita", "aguardando", "em_andamento"].includes(c.status) ? (c.passageiro_loc

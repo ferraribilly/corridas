@@ -1,9 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<!-- <meta name="google-site-verification" content="I53eyB9I7P251G2I9MFlP7kt0ehf08xDcMSet1Ci930" /> -->
 <meta name="google-site-verification" content="ovWX4kf3e55z6NzYnPNL1wzxv-gALdvP_68O4ACgwnI" />
-
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-N27T992C"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -283,10 +281,9 @@ details.mensagem summary::-webkit-details-marker{display:none}
       </div>
       <h1 class="titulo-passo1" id="tituloPasso1">Para onde você vai?</h1>
       <div class="tipo-grid" role="group" aria-label="Tipo de pedido">
-        <button class="tipo-card sel" id="tipoCorrida" type="button"><strong>🚖 Corrida</strong><span>Você vai junto</span></button>
-        <button class="tipo-card" id="tipoEntrega" type="button"><strong>📦 É entrega</strong><span>Enviar algo pelo motorista</span></button>
+        <button class="tipo-card sel" id="tipoCorrida" type="button"><strong><img src="/static/img/carro-motorista.png" alt="" style="height:44px;width:auto;vertical-align:middle;display:block;margin:0 auto 4px" />Corrida</strong><span>Você vai junto</span></button>
+        <button class="tipo-card" id="tipoEntrega" type="button"><strong><img src="/static/img/carro-entrega.png" alt="" style="height:44px;width:auto;vertical-align:middle;display:block;margin:0 auto 4px" />É entrega</strong><span>Enviar algo pelo motorista</span></button>
       </div>
-      <div class="card" id="cardMotoristasEquipe"><h2 style="margin-top:0">🚖 Motoristas da equipe</h2><div id="listaMotoristasEquipe"><p class="sub">Carregando motoristas…</p></div></div>
       <div class="caixa-video oculto" id="caixaVideo">
         <strong>🎥 Vídeo do que vai enviar (obrigatório)</strong>
         <p id="textoVideoEntrega">Grave agora ou envie um vídeo curto (até 2 minutos, máx. 50 MB) mostrando o que vai entregar. Sem vídeo não confirma a entrega.</p>
@@ -321,7 +318,7 @@ details.mensagem summary::-webkit-details-marker{display:none}
       </div>
 
       <div class="caixa-video oculto" id="caixaRecebedor">
-        <strong>📦 Quem vai receber a entrega?</strong>
+        <strong><img src="/static/img/carro-entrega.png" alt="" style="height:30px;width:auto;vertical-align:middle;vertical-align:-9px" /> Quem vai receber a entrega?</strong>
         <p>Nome e WhatsApp/contato de quem recebe, para o motorista entregar na pessoa certa.</p>
         <label class="rotulo" for="recebedorNome">Nome de quem vai receber</label>
         <input class="campo-input" id="recebedorNome" placeholder="Nome de quem recebe" autocomplete="off" style="margin-bottom:11px" />
@@ -356,7 +353,7 @@ details.mensagem summary::-webkit-details-marker{display:none}
 
       <div class="card card-veiculo">
         <span class="icone-veiculo">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11"/><path d="M3 17v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4"/><path d="M3 17h18"/><circle cx="7" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/></svg>
+          <img src="/static/img/carro-motorista.png" alt="" style="height:36px;width:auto;vertical-align:middle" />
         </span>
         <div class="veiculo-info">
           <strong id="veiculoNome1"></strong>
@@ -385,7 +382,7 @@ details.mensagem summary::-webkit-details-marker{display:none}
 
       <div class="card card-veiculo">
         <span class="icone-veiculo">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11"/><path d="M3 17v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4"/><path d="M3 17h18"/><circle cx="7" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/></svg>
+          <img src="/static/img/carro-motorista.png" alt="" style="height:36px;width:auto;vertical-align:middle" />
         </span>
         <div class="veiculo-info">
           <strong id="veiculoNome2"></strong>
@@ -560,7 +557,7 @@ const dinheiro = v => Number(v || 0).toLocaleString("pt-BR", {style:"currency", 
 const kmTxt = v => String(Number(v || 0).toFixed(1)).replace(".", ",") + " km";
 
 const ICONES = {
-  carro: '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11"/><path d="M3 17v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4"/><path d="M3 17h18"/><circle cx="7" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/></svg>',
+  carro: '<img src="/static/img/carro-motorista.png" alt="" style="height:46px;width:auto;vertical-align:middle" />',
   check: '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
   x: '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
   dinheiro: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5h.01M18 14.5h.01"/></svg>',
@@ -586,6 +583,7 @@ let ultimoStatus = null;
 let qrVisto = false;
 let pollTimer = null, assinaturaAtiva = null;
 let locWatchPassageiro = null, locUltimoEnvioTs = 0, locStatusEnviado = "";
+let locAutomaticaTentou = false, locPrimeiraPosicao = true, embarquePeloGps = false;
 let esperaBase = null;      // {segundos, em: timestamp} p/ cronômetro local
 let somLigado = localStorage.getItem("som") !== "off";
 let debounceTimer = null;
@@ -663,8 +661,7 @@ function desenharPassageiro(loc) {
 }
 function desenharMotorista(loc) {
   if (!map || !loc || loc.lat == null) return;
-  const html = '<div style="width:38px;height:38px;border-radius:50%;background:#ffd400;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);display:grid;place-items:center;color:#111">' +
-    '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11"/><path d="M3 17v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4"/><path d="M3 17h18"/><circle cx="7" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/></svg></div>';
+  const html = '<div style="width:38px;height:38px;border-radius:50%;background:#ffd400;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);display:grid;place-items:center;color:#111"><img src="/static/img/carro-motorista.png" alt="" style="height:24px;width:auto;vertical-align:middle" /></div>';
   if (marcadorMotorista) marcadorMotorista.setLatLng([loc.lat, loc.lng]);
   else {
     marcadorMotorista = L.marker([loc.lat, loc.lng], {icon: iconeMarcador(html, 38)}).addTo(map)
@@ -679,14 +676,12 @@ function desenharMotorista(loc) {
 }
 let marcadoresOnline = [];
 async function atualizarMapaOnline() {
-  if (!map || !window.L) { try { const r=await (await fetch("/api/mapa/online")).json(); const lista=$("listaMotoristasEquipe"); if(lista) lista.innerHTML=(r.motoristas||[]).map(m=>`<p><strong>${esc(m.nome)}</strong> · ${m.online?"ONLINE":"OFFLINE"} · ${esc(m.placa)}</p>`).join(""); } catch(e){} return; }
+  if (!map || !window.L) return;
   try {
     const r = await (await fetch("/api/mapa/online")).json();
     marcadoresOnline.forEach(m => map.removeLayer(m)); marcadoresOnline = [];
-    const lista = $("listaMotoristasEquipe");
-    if (lista) lista.innerHTML = (r.motoristas || []).length ? (r.motoristas || []).map(m => `<div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #333">${m.foto_perfil ? `<img src="${esc(m.foto_perfil)}" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover" onerror="this.remove()">` : "🚖"}<div style="flex:1"><strong>${esc(m.nome)}</strong> <span class="selo ${m.online ? "selo-verde" : "selo-cinza"}">${m.online ? "ONLINE" : "OFFLINE"}</span><br><span class="sub">${esc(m.veiculo.modelo || "")} · ${esc(m.veiculo.cor || "")} · Placa ${esc(m.placa)}</span></div>${m.placa_rota ? `<a href="/${esc(m.placa_rota)}" style="color:#ffd400;font-weight:900">Chamar</a>` : ""}</div>`).join("") : '<p class="sub">Nenhum motorista cadastrado ainda.</p>';
     (r.motoristas || []).filter(m => m.online && m.lat != null).forEach(m => {
-      const html = '<div style="width:40px;height:40px;border-radius:50%;background:#ffd400;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);display:grid;place-items:center;font-size:19px">🚖</div>';
+      const html = '<div style="width:40px;height:40px;border-radius:50%;background:#ffd400;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);display:grid;place-items:center"><img src="/static/img/carro-motorista.png" alt="" style="height:26px;width:auto;vertical-align:middle" /></div>';
       const mk = L.marker([m.lat, m.lng], {icon: iconeMarcador(html, 40)}).addTo(map);
       const av = m.avaliacao && m.avaliacao.media ? `⭐ ${String(m.avaliacao.media).replace(".", ",")} (${m.avaliacao.total})` : "Sem avaliações ainda";
       mk.bindPopup(`<b>${esc(m.nome)}</b><br>${esc(m.veiculo.modelo || "")} · ${esc(m.veiculo.cor || "")}<br>Placa <b>${esc(m.placa)}</b><br>${av}<br><a href="/${esc(m.placa_rota)}" style="font-weight:900">Pedir corrida com este motorista</a>`);
@@ -861,6 +856,7 @@ function mostrar(view) {
     $("view-" + v).classList.toggle("oculto", v !== view));
   $("view-entrada").classList.toggle("oculto", view !== "entrada");
   if (view !== "entrada") $("folha").scrollTop = 0;
+  if (view === "passo1") compartilharLocalizacaoPassageiro();
   if (map && view !== "entrada") setTimeout(() => map.invalidateSize(), 60);
 }
 $("btnVoltar").onclick = () => {
@@ -913,6 +909,7 @@ function desenharPagGridRegistro() {
   }
 }
 function entrarPassageiro() {
+  compartilharLocalizacaoPassageiro();
   if (corridaAtiva && !(ultimaCorrida && ["finalizada", "cancelada"].includes(ultimaCorrida.status))) {
     mostrar("ativa"); iniciarPoll(); return;
   }
@@ -1218,14 +1215,18 @@ $("btnInverter").onclick = () => {
     linha.querySelector(".parada-numero").value = (invertidosDet[i] || {}).numero || "";
     linha.querySelector(".parada-referencia").value = (invertidosDet[i] || {}).referencia || "";
   });
-  gpsPonto = null;
+  embarquePeloGps = false;
   agendarCalculo(true);
 };
 $("btnGps").onclick = () => {
   if (!navigator.geolocation) { caixaDistancia("amarela", "GPS não disponível neste aparelho. Digite o endereço de embarque."); return; }
+  locAutomaticaTentou = false; locPrimeiraPosicao = true;
+  compartilharLocalizacaoPassageiro();
   caixaDistancia("azul", "Pegando sua localização…");
   navigator.geolocation.getCurrentPosition(async pos => {
     gpsPonto = {lat: pos.coords.latitude, lng: pos.coords.longitude};
+    embarquePeloGps = true;
+    desenharPassageiro(gpsPonto);
     $("embarque").value = "Minha localização atual";
     if (map) map.setView([gpsPonto.lat, gpsPonto.lng], 17);
     try {
@@ -1259,7 +1260,7 @@ async function calcularDistancia() {
   const assinatura = assinaturaAtual();
   caixaDistancia("azul", "Buscando endereços e calculando a distância…");
   const pontos = [
-    {texto: enderecoCompleto(t.embarque, t.embarqueNumero), ...(gpsPonto ? {lat: gpsPonto.lat, lng: gpsPonto.lng} : {})},
+    {texto: enderecoCompleto(t.embarque, t.embarqueNumero), ...(gpsPonto && embarquePeloGps ? {lat: gpsPonto.lat, lng: gpsPonto.lng} : {})},
     ...t.paradas.map((p, i) => ({texto: enderecoCompleto(p, (t.paradasDetalhes[i] || {}).numero)})),
     {texto: enderecoCompleto(t.destino, t.destinoNumero)},
   ];
@@ -1286,7 +1287,7 @@ async function calcularDistancia() {
   atualizarPillRota(r.distancia_km, r.rota_aproximada);
   return r;
 }
-$("embarque").addEventListener("input", () => { gpsPonto = null; $("erroEmbarque").classList.add("oculto"); agendarCalculo(); });
+$("embarque").addEventListener("input", () => { embarquePeloGps = false; $("erroEmbarque").classList.add("oculto"); agendarCalculo(); });
 $("destino").addEventListener("input", () => { $("erroDestino").classList.add("oculto"); agendarCalculo(); });
 $("embarqueNumero").addEventListener("input", agendarCalculo);
 $("destinoNumero").addEventListener("input", agendarCalculo);
@@ -1434,7 +1435,7 @@ function abrirPasso2() {
     <div class="linha-tarifa"><span>Espera no local (${espera.minutos_gratis} min grátis)</span><b>${dinheiro(espera.taxa_minuto)}/min depois</b></div>
     <div class="linha-tarifa"><span>Cancelamento após o motorista aceitar</span><b>${dinheiro(CONFIG.taxa_cancelamento)}</b></div>
     <div class="total-tarifa"><span>Valor estimado</span><strong>${dinheiro(rota.valor)}</strong></div>`;
-  $("tituloPasso2").textContent = tipoPedido === "entrega" ? "Confirmar entrega 📦" : "Confirmar corrida";
+  $("tituloPasso2").innerHTML = tipoPedido === "entrega" ? 'Confirmar entrega <img src="/static/img/carro-entrega.png" alt="" style="height:38px;width:auto;vertical-align:middle;vertical-align:-11px" />' : "Confirmar corrida";
   desenharPagamento2();
   desenharIdentidade();
   atualizarMensagem();
@@ -1600,7 +1601,7 @@ async function enviarCorrida() {
   desenharPillPerfil();
   const t = textosPontos();
   const pontos = [
-    {texto: enderecoCompleto(t.embarque, t.embarqueNumero), ...(gpsPonto ? {lat: gpsPonto.lat, lng: gpsPonto.lng} : {})},
+    {texto: enderecoCompleto(t.embarque, t.embarqueNumero), ...(gpsPonto && embarquePeloGps ? {lat: gpsPonto.lat, lng: gpsPonto.lng} : {})},
     ...t.paradas.map((p, i) => ({texto: enderecoCompleto(p, (t.paradasDetalhes[i] || {}).numero)})),
     {texto: enderecoCompleto(t.destino, t.destinoNumero)},
   ];
@@ -1685,9 +1686,11 @@ function esperaAgora(c) {
   }
   return c.espera_segundos || 0;
 }
-// Localização do passageiro pro motorista: GPS (com permissão)
-// enviado e atualizado enquanto a corrida está ativa. Negou o GPS:
-// avisa o servidor e o painel mostra que vale o endereço digitado.
+// Localização do passageiro em tempo real: liga sozinha ao entrar
+// como passageiro (watchPosition, com permissão do navegador),
+// atualiza o marcador conforme ele se move e, com corrida ativa,
+// envia pro motorista. Negou/indisponível: avisa e vale o endereço
+// digitado manualmente, sem travar a corrida.
 async function enviarLocalizacaoPassageiro(corpo) {
   if (!corridaAtiva) return;
   try {
@@ -1697,18 +1700,34 @@ async function enviarLocalizacaoPassageiro(corpo) {
   } catch (e) {}
 }
 function compartilharLocalizacaoPassageiro() {
-  if (locWatchPassageiro !== null || !corridaAtiva) return;
+  if (locWatchPassageiro !== null || locAutomaticaTentou) return;
+  locAutomaticaTentou = true;
   if (!navigator.geolocation) {
-    if (locStatusEnviado !== "indisponivel") {
-      locStatusEnviado = "indisponivel";
-      enviarLocalizacaoPassageiro({status: "indisponivel"});
-    }
+    locStatusEnviado = "indisponivel";
+    enviarLocalizacaoPassageiro({status: "indisponivel"});
+    if (viewAtual !== "ativa") caixaDistancia("amarela", "GPS não disponível neste aparelho. Digite o endereço de embarque manualmente — a corrida não trava.");
     return;
   }
-  locWatchPassageiro = navigator.geolocation.watchPosition(pos => {
+  if (viewAtual === "passo1" && !$("embarque").value.trim())
+    caixaDistancia("azul", "Pegando sua localização…");
+  locWatchPassageiro = navigator.geolocation.watchPosition(async pos => {
     gpsPonto = {lat: pos.coords.latitude, lng: pos.coords.longitude};
     desenharPassageiro(gpsPonto);
     locStatusEnviado = "compartilhando";
+    if (locPrimeiraPosicao) {
+      locPrimeiraPosicao = false;
+      if (map && viewAtual !== "ativa") map.setView([gpsPonto.lat, gpsPonto.lng], 17);
+      if (!$("embarque").value.trim()) {
+        embarquePeloGps = true;
+        $("embarque").value = "Minha localização atual";
+        try {
+          const d = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${gpsPonto.lat}&lon=${gpsPonto.lng}`)).json();
+          if (d.display_name && embarquePeloGps) $("embarque").value = d.display_name.split(",").slice(0, 3).join(",");
+        } catch (e) {}
+        caixaDistancia("", "");
+        agendarCalculo(true);
+      } else if (viewAtual === "passo1") caixaDistancia("", "");
+    }
     const agoraTs = Date.now();
     if (agoraTs - locUltimoEnvioTs < 8000) return;
     locUltimoEnvioTs = agoraTs;
@@ -1720,6 +1739,8 @@ function compartilharLocalizacaoPassageiro() {
       locStatusEnviado = status;
       enviarLocalizacaoPassageiro({status});
     }
+    if (viewAtual !== "ativa")
+      caixaDistancia("amarela", "Não consegui pegar sua localização automaticamente. Digite o endereço de embarque manualmente — a corrida não trava.");
     if (status === "negada" && locWatchPassageiro !== null) {
       navigator.geolocation.clearWatch(locWatchPassageiro);
       locWatchPassageiro = null;
@@ -1730,6 +1751,8 @@ function pararLocalizacaoPassageiro() {
   if (locWatchPassageiro !== null && navigator.geolocation)
     navigator.geolocation.clearWatch(locWatchPassageiro);
   locWatchPassageiro = null;
+  locAutomaticaTentou = false;
+  locPrimeiraPosicao = true;
 }
 function mostrarAtiva(c) {
   // Sem piscar: se nada que aparece na tela mudou, não redesenha.
@@ -1839,7 +1862,7 @@ function mostrarAtiva(c) {
     const codigoLocal = (corridaAtiva && corridaAtiva.id === c.id)
       ? (corridaAtiva.entrega_codigo || "") : "";
     html += `<div class="card" style="text-align:center">
-      <h2 style="margin-top:0">📦 Entrega</h2>
+      <h2 style="margin-top:0"><img src="/static/img/carro-entrega.png" alt="" style="height:34px;width:auto;vertical-align:middle;vertical-align:-10px" /> Entrega</h2>
       ${c.entrega_recebedor_nome ? `<p class="sub">Quem recebe: <b>${esc(c.entrega_recebedor_nome)}</b>${c.entrega_recebedor_telefone ? ` · ${esc(c.entrega_recebedor_telefone)}` : ""}</p>` : ""}
       ${c.entrega_codigo_ativo && !c.entrega_codigo_confirmado_em ? (codigoLocal
         ? `<p class="sub" style="margin-bottom:2px">Código da entrega — passe só para quem vai receber:</p><div class="codigo-entrega-grande">${esc(codigoLocal)}</div><p class="sub">O motorista só finaliza digitando esse código, que ele pega com quem receber.</p>`
