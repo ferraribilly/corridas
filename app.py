@@ -2670,6 +2670,10 @@ def notificar_push_passageiro(ride: dict, acao: str, cfg: dict) -> None:
     enviar_push("passageiro", (ride.get("passageiro") or {}).get("telefone", ""),
                 titulo, corpo, "/", icone=foto, ride_id=ride["id"])
 
+@app.route("googlef81b0227763db804.html")
+def google_html():
+    return("googlef81b0227763db804.html")
+
 
 @app.route("/api/push/chave-publica")
 def api_push_chave():
