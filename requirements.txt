@@ -1,0 +1,8 @@
+Flask
+gunicorn
+pymongo
+qrcode[pil]
+pywebpush
+py-vapid
+cryptography
+Pillow
