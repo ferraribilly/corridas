@@ -1,0 +1,94 @@
+{
+  "whatsapp": "",
+  "preco_km": 0.0,
+  "taxa_base": 0.0,
+  "google_maps_api_key": "",
+  "veiculo": {
+    "modelo": "",
+    "placa": "",
+    "cor": "",
+    "ano": ""
+  },
+  "motorista": {
+    "nome": "",
+    "whatsapp": "",
+    "cpf": "",
+    "senha_hash": "",
+    "foto_veiculo": "",
+    "foto_veiculo_url": "",
+    "foto_perfil": "",
+    "foto_perfil_url": ""
+  },
+  "seguranca_passageiro": {
+    "exigir_documento": false,
+    "termo_aceito_em": "",
+    "termo_aceito_por": ""
+  },
+  "endereco_publico": "",
+  "pix": {
+    "chave": "",
+    "nome": "",
+    "cidade": "",
+    "ativo": false
+  },
+  "mercadopago": {
+    "access_token": "",
+    "public_key": "",
+    "refresh_token": "",
+    "user_id": "",
+    "expiracao": "",
+    "ativo": false,
+    "webhook_url": "https://wfsvp.onrender.com/checkout-trasparente/notificacoes",
+    "success_url": "https://wfsvp.onrender.com/success",
+    "failure_url": "https://wfsvp.onrender.com/recusado",
+    "parcelas": 1
+  },
+  "financeiro": {
+    "taxa_mercadopago_percent": 0.0,
+    "taxa_mp_pix_percent": 0.0,
+    "taxa_mp_credito_percent": 0.0,
+    "taxa_mp_debito_percent": 0.0,
+    "comissao_marketplace_percent": 5.0,
+    "combustivel_preco": 0.0,
+    "consumo_km_litro": 0.0,
+    "outros_gastos": []
+  },
+  "google_consumo": {
+    "limite_chamadas_mes": 0,
+    "credito_usd": 0.0,
+    "custo_estimado_chamada_usd": 0.0
+  },
+  "google_status": {
+    "testado": false,
+    "ok": false,
+    "mensagem": "",
+    "em": ""
+  },
+  "cloudinary": {
+    "cloud_name": "",
+    "upload_preset": "",
+    "api_key": "",
+    "api_secret": ""
+  },
+  "servico_configuracao": {
+    "whatsapp_compra": "16991759685",
+    "preco": 25.0,
+    "mensagem": "Olá! Quero comprar a configuração/credencial Cloudinary do sistema de corridas por R$ 25,00. Como funciona?"
+  },
+  "alertas_motorista": [],
+  "mp_ultima_sincronizacao": {
+    "em": "",
+    "buscadas": 0,
+    "novas": 0,
+    "atualizadas": 0
+  },
+  "espera": {
+    "minutos_gratis": 3,
+    "taxa_minuto": 0.5
+  },
+  "taxa_cancelamento": 5.0,
+  "dinamico": {
+    "ativo": false,
+    "faixas": []
+  }
+}
