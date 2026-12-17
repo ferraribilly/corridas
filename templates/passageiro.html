@@ -284,6 +284,7 @@ details.mensagem summary::-webkit-details-marker{display:none}
         <button class="tipo-card sel" id="tipoCorrida" type="button"><strong>🚖 Corrida</strong><span>Você vai junto</span></button>
         <button class="tipo-card" id="tipoEntrega" type="button"><strong>📦 É entrega</strong><span>Enviar algo pelo motorista</span></button>
       </div>
+      <div class="card" id="cardMotoristasEquipe"><h2 style="margin-top:0">🚖 Motoristas da equipe</h2><div id="listaMotoristasEquipe"><p class="sub">Carregando motoristas…</p></div></div>
       <div class="caixa-video oculto" id="caixaVideo">
         <strong>🎥 Vídeo do que vai enviar (obrigatório)</strong>
         <p id="textoVideoEntrega">Grave agora ou envie um vídeo curto (até 2 minutos, máx. 50 MB) mostrando o que vai entregar. Sem vídeo não confirma a entrega.</p>
@@ -629,7 +630,7 @@ if (window.L) {
 function iconeMarcador(html, tamanho) {
   return L.divIcon({className: "", html, iconSize: [tamanho, tamanho], iconAnchor: [tamanho / 2, tamanho / 2]});
 }
-function desenharPontos(pontos, geometria) {
+function desenharPontos(pontos, geometria, aproximada) {
   pontos = (pontos || []).filter(p => p && p.lat != null && p.lng != null);
   if (!map || !pontos.length) return;
   marcadores.forEach(m => map.removeLayer(m)); marcadores = [];
@@ -641,8 +642,14 @@ function desenharPontos(pontos, geometria) {
     else html = `<div style="width:22px;height:22px;border-radius:50%;background:#ffd400;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);display:grid;place-items:center;font:900 12px system-ui;color:#111">${i}</div>`;
     marcadores.push(L.marker([p.lat, p.lng], {icon: iconeMarcador(html, 22)}).addTo(map));
   });
-  const latlngs = (geometria && geometria.length) ? geometria.map(c => [c[1], c[0]]) : pontos.map(p => [p.lat, p.lng]);
-  linha = L.polyline(latlngs, {color: "#2563eb", weight: 6, opacity: .92}).addTo(map);
+  // Traço de verdade só com geometria do roteador (segue as ruas).
+  // Sem geometria: linha tracejada sinalizando rota aproximada,
+  // nunca uma reta azul fingindo ser a rota.
+  const temTraco = geometria && geometria.length >= 3 && !aproximada;
+  const latlngs = temTraco ? geometria.map(c => [c[1], c[0]]) : pontos.map(p => [p.lat, p.lng]);
+  linha = L.polyline(latlngs, temTraco
+    ? {color: "#2563eb", weight: 6, opacity: .92}
+    : {color: "#f59e0b", weight: 5, opacity: .9, dashArray: "10 10"}).addTo(map);
   if (pontos.length === 1) map.setView([pontos[0].lat, pontos[0].lng], 17);
   else map.fitBounds(linha.getBounds(), {paddingTopLeft: [42, 96], paddingBottomRight: [42, 42], maxZoom: 17});
 }
@@ -670,11 +677,13 @@ function desenharMotorista(loc) {
 }
 let marcadoresOnline = [];
 async function atualizarMapaOnline() {
-  if (!map || !window.L) return;
+  if (!map || !window.L) { try { const r=await (await fetch("/api/mapa/online")).json(); const lista=$("listaMotoristasEquipe"); if(lista) lista.innerHTML=(r.motoristas||[]).map(m=>`<p><strong>${esc(m.nome)}</strong> · ${m.online?"ONLINE":"OFFLINE"} · ${esc(m.placa)}</p>`).join(""); } catch(e){} return; }
   try {
     const r = await (await fetch("/api/mapa/online")).json();
     marcadoresOnline.forEach(m => map.removeLayer(m)); marcadoresOnline = [];
-    (r.motoristas || []).forEach(m => {
+    const lista = $("listaMotoristasEquipe");
+    if (lista) lista.innerHTML = (r.motoristas || []).length ? (r.motoristas || []).map(m => `<div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #333">${m.foto_perfil ? `<img src="${esc(m.foto_perfil)}" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover" onerror="this.remove()">` : "🚖"}<div style="flex:1"><strong>${esc(m.nome)}</strong> <span class="selo ${m.online ? "selo-verde" : "selo-cinza"}">${m.online ? "ONLINE" : "OFFLINE"}</span><br><span class="sub">${esc(m.veiculo.modelo || "")} · ${esc(m.veiculo.cor || "")} · Placa ${esc(m.placa)}</span></div>${m.placa_rota ? `<a href="/${esc(m.placa_rota)}" style="color:#ffd400;font-weight:900">Chamar</a>` : ""}</div>`).join("") : '<p class="sub">Nenhum motorista cadastrado ainda.</p>';
+    (r.motoristas || []).filter(m => m.online && m.lat != null).forEach(m => {
       const html = '<div style="width:40px;height:40px;border-radius:50%;background:#ffd400;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);display:grid;place-items:center;font-size:19px">🚖</div>';
       const mk = L.marker([m.lat, m.lng], {icon: iconeMarcador(html, 40)}).addTo(map);
       const av = m.avaliacao && m.avaliacao.media ? `⭐ ${String(m.avaliacao.media).replace(".", ",")} (${m.avaliacao.total})` : "Sem avaliações ainda";
@@ -691,10 +700,12 @@ async function atualizarMapaOnline() {
 }
 atualizarMapaOnline();
 setInterval(atualizarMapaOnline, 15000);
-function atualizarPillRota(km) {
+function atualizarPillRota(km, aproximada) {
   const pill = $("pillRota");
   if (km) {
-    pill.textContent = `Linha azul: embarque → destino · ${kmTxt(km)} est.`;
+    pill.textContent = aproximada
+      ? `⚠️ Rota aproximada (roteador não respondeu) · ${kmTxt(km)} est.`
+      : `Rota pelas ruas: embarque → destino · ${kmTxt(km)}`;
     pill.classList.remove("oculto");
   } else pill.classList.add("oculto");
 }
@@ -958,7 +969,9 @@ async function assinarPushPassageiro() {
   }
   const permissao = await Notification.requestPermission();
   if (permissao !== "granted") { mostrarErro("Permissão de notificação negada. Libere nas configurações do navegador/app."); return false; }
-  const reg = await navigator.serviceWorker.ready;
+  const reg = await navigator.serviceWorker.register("/sw.js", {scope: "/"});
+  await reg.update().catch(() => {});
+  await navigator.serviceWorker.ready;
   const chave = await (await fetch("/api/push/chave-publica")).json();
   if (!chave.chave_publica) { mostrarErro("Push ainda não configurado no servidor."); return false; }
   let sub = await reg.pushManager.getSubscription();
@@ -983,7 +996,7 @@ $("btnPushTeste").onclick = async () => {
   const p = perfil() || {};
   const r = await (await fetch("/api/push/testar", {method: "POST", headers: {"Content-Type": "application/json"},
     body: JSON.stringify({papel: "passageiro", telefone: p.telefone || $("perfilTel").value || ""})})).json();
-  $("erroPush").textContent = r.ok ? "✅ Teste enviado: a notificação deve aparecer agora." : (r.erro || "Teste não chegou.");
+  $("erroPush").textContent = r.ok ? "✅ Teste enviado: a notificação deve aparecer agora." : ((r.erro || "Teste não chegou.") + " Detalhe: " + JSON.stringify(r.resultados || []));
   $("erroPush").classList.remove("oculto");
 };
 let _reconhecidoTel = "";
@@ -1265,10 +1278,10 @@ async function calcularDistancia() {
     atualizarPillRota(null);
     return r;
   }
-  caixaDistancia("verde", `Distância encontrada: ${kmTxt(r.distancia_km)} · cerca de ${r.duracao_min} min · valor estimado ${dinheiro(r.valor)}${r.dinamico ? ` · ⚡ preço dinâmico ${r.dinamico.rotulo} incluído (horário de pico)` : ""}.`);
+  caixaDistancia(r.rota_aproximada ? "amarela" : "verde", `${r.rota_aproximada ? "⚠️ Rota aproximada (roteador não respondeu): distância estimada " : "Distância encontrada: "}${kmTxt(r.distancia_km)}${r.duracao_min ? ` · cerca de ${r.duracao_min} min` : " · tempo a confirmar"} · valor estimado ${dinheiro(r.valor)}${r.dinamico ? ` · ⚡ preço dinâmico ${r.dinamico.rotulo} incluído (horário de pico)` : ""}.`);
   desenharVeiculo1();
-  desenharPontos(r.pontos, r.geometria);
-  atualizarPillRota(r.distancia_km);
+  desenharPontos(r.pontos, r.geometria, r.rota_aproximada);
+  atualizarPillRota(r.distancia_km, r.rota_aproximada);
   return r;
 }
 $("embarque").addEventListener("input", () => { gpsPonto = null; $("erroEmbarque").classList.add("oculto"); agendarCalculo(); });
@@ -1835,6 +1848,9 @@ function mostrarAtiva(c) {
   if (pix.confirmado_em) {
     html += `<div class="faixa faixa-verde" style="margin:0 0 14px">Pagamento Pix confirmado pelo motorista. Obrigado!</div>`;
   }
+  if (c.status === "cancelada" && c.taxa_cancelamento_pendente && !pixPendente) {
+    html += `<div class="card"><h2 style="margin-top:0">Taxa de cancelamento pendente</h2><div class="pix-valor">${dinheiro(c.taxa_cancelamento)}</div><p class="sub">Pague a taxa ao motorista. Você só poderá chamar outro motorista depois que ele confirmar o recebimento.</p></div>`;
+  }
   if (c.status === "cancelada" && c.taxa_cancelamento > 0 && pixPendente) {
     html += `<div class="card-pix-qr">
       <h2>Taxa de cancelamento</h2>
@@ -1842,7 +1858,7 @@ function mostrarAtiva(c) {
       <img class="pix-qr-img" src="/api/qr.png?texto=${encodeURIComponent(pix.payload)}" alt="QR Code Pix da taxa" />
       <div class="copia-cola">${esc(pix.payload)}</div>
       <button class="btn-pill btn-cinza" type="button" data-copiar="${esc(pix.payload)}">Copiar código Pix</button>
-      <div class="faixa faixa-amarela">Pague a taxa pelo QR Code. O motorista confirma o recebimento.</div>
+      <div class="faixa faixa-amarela">Pague a taxa pelo QR Code. Só poderá chamar outro motorista depois que ele confirmar o recebimento.</div>
     </div>`;
   }
 
@@ -2015,8 +2031,8 @@ function mostrarAtiva(c) {
   });
 
   if (c.pontos && c.pontos.length) {
-    desenharPontos(c.pontos, c.geometria || []);
-    atualizarPillRota(c.distancia_km);
+    desenharPontos(c.pontos, c.geometria || [], c.rota_aproximada);
+    atualizarPillRota(c.distancia_km, c.rota_aproximada);
   }
   desenharPassageiro(c.passageiro_loc || gpsPonto);
   desenharMotorista(c.motorista_loc);
@@ -2069,13 +2085,19 @@ function iniciarPoll() {
 }
 async function cancelarCorrida() {
   const c = ultimaCorrida;
-  const texto = c && c.status === "solicitada"
-    ? "Cancelar esta corrida? O motorista ainda não aceitou, então não tem taxa."
-    : `Cancelar esta corrida? Como o motorista já aceitou, tem taxa de cancelamento de ${dinheiro(CONFIG.taxa_cancelamento)}.`;
+  const dentroGratis = c && c.cancelamento_gratis_ate_ts && Date.now()/1000 <= c.cancelamento_gratis_ate_ts;
+  const texto = !c || c.status === "solicitada" || dentroGratis
+    ? "Cancelar esta corrida? Sem taxa: o motorista ainda não aceitou ou você está nos 2 minutos após o aceite."
+    : "Passaram 2 minutos do aceite. Cancelar agora gera taxa de R$ 3,90. Você só poderá chamar outro motorista depois de pagar a taxa. Confirma o cancelamento?";
   if (!confirm(texto)) return;
-  const r = await (await fetch(`/api/corridas/${corridaAtiva.id}/cancelar`, {method: "POST",
+  let r = await (await fetch(`/api/corridas/${corridaAtiva.id}/cancelar`, {method: "POST",
     headers: {"Content-Type": "application/json"}, body: JSON.stringify({codigo: corridaAtiva.codigo})})).json();
-  if (r.ok) mostrarAtiva(r.corrida);
+  if (r.requer_confirmacao_taxa) {
+    if (!confirm(r.erro)) return;
+    r = await (await fetch(`/api/corridas/${corridaAtiva.id}/cancelar`, {method: "POST",
+      headers: {"Content-Type": "application/json"}, body: JSON.stringify({codigo: corridaAtiva.codigo, confirma_taxa: true})})).json();
+  }
+  if (r.ok) mostrarAtiva(r.corrida); else alert(r.erro || "Não consegui cancelar.");
 }
 
 // ---------- perfil + histórico ----------

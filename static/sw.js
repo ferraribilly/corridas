@@ -1,7 +1,7 @@
 // Corridas — service worker do PWA (um app só).
 // Rede primeiro: tela sempre atualizada, sem piscar versão velha.
 // Cache só como reserva se a internet cair. APIs nunca entram no cache.
-const CACHE = "corridas-v17-valor-antes-aceitar";
+const CACHE = "corridas-v20-equipe-cancelamento-push";
 const RESERVA = ["/", "/manifest.json", "/static/icons/icon-192.png", "/static/icons/icon-512.png"];
 self.addEventListener("install", ev => {
   ev.waitUntil(caches.open(CACHE).then(c => c.addAll(RESERVA)).then(() => self.skipWaiting()));
@@ -33,7 +33,7 @@ self.addEventListener("push", ev => {
   try { dados = ev.data ? ev.data.json() : {}; } catch (e) { dados = {corpo: ev.data && ev.data.text()}; }
   ev.waitUntil(self.registration.showNotification(dados.titulo || "Corridas", {
     body: dados.corpo || "",
-    icon: dados.icone || "/static/icons/icon-192.png",
+    icon: (dados.icone && dados.icone.startsWith("http")) ? dados.icone : "/static/icons/icon-192.png",
     badge: "/static/icons/icon-192.png",
     tag: dados.corrida_id ? "corrida-" + dados.corrida_id : "corridas",
     renotify: true, vibrate: [200, 100, 200],

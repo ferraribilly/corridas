@@ -263,6 +263,18 @@ input[type=month].campo-input{color-scheme:dark}
         <svg class="chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
       </button>
 
+      <button class="menu-card" data-secao="tarifas" type="button">
+        <span class="icone-quadrado icone-amarelo">
+          <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5v19"/><path d="M17 6.5c-.8-1.2-2.6-2-5-2-3 0-5 1.6-5 3.8 0 5.4 10 2.9 10 7.2 0 2.2-2.2 3.8-5 3.8-2.6 0-4.5-1-5.3-2.4"/></svg>
+        </span>
+        <span class="menu-texto">
+          <strong>Tarifas</strong>
+          <span class="menu-sub" id="subMenuTarifas">Preço por km, bandeirada, espera e cancelamento</span>
+          <span class="selo selo-amarelo">PREÇO DA CORRIDA</span>
+        </span>
+        <svg class="chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+
       <button class="menu-card" data-secao="dinamico" type="button">
         <span class="icone-quadrado icone-amarelo">
           <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5 4.5 13.5H11L9.5 21.5 19 10h-6.5Z"/></svg>
@@ -352,7 +364,7 @@ input[type=month].campo-input{color-scheme:dark}
         </span>
         <span class="menu-texto">
           <strong>Dados do veículo</strong>
-          <span class="menu-sub" id="subMenuVeiculo">Modelo · Cor · Placa — tarifas</span>
+          <span class="menu-sub" id="subMenuVeiculo">Modelo · Cor · Placa</span>
         </span>
         <svg class="chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
       </button>
@@ -850,6 +862,9 @@ input[type=month].campo-input{color-scheme:dark}
         <div><label class="rotulo" for="vWhatsapp">WhatsApp do motorista</label>
           <input class="campo-input" id="vWhatsapp" inputmode="tel" placeholder="DDD + número" />
           <p class="hint">É o WhatsApp que recebe as corridas. Edite aqui quando precisar trocar.</p></div>
+        <div><label class="rotulo" for="vCpf">CPF do motorista (login)</label>
+          <input class="campo-input" id="vCpf" readonly placeholder="CPF do cadastro" />
+          <p class="hint">É o CPF do seu login, mostrado mascarado.</p></div>
       </div>
       <div class="qr-conferencia oculto" id="fotoVeiculoBox">
         <p class="sub" style="margin-bottom:10px"><b>Foto do veículo</b></p>
@@ -871,6 +886,25 @@ input[type=month].campo-input{color-scheme:dark}
       <p class="msg oculto" id="msgFotoPerfil"></p>
     </div>
 
+    <div class="preview-preto">
+      <small>COMO O PASSAGEIRO VÊ</small>
+      <div class="preview-linha">
+        <span class="icone-quadrado icone-amarelo">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11"/><path d="M3 17v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4"/><path d="M3 17h18"/><circle cx="7" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/></svg>
+        </span>
+        <div>
+          <strong id="previewNome">Modelo · Cor</strong>
+          <span id="previewDetalhe">Placa</span>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-pill btn-amarelo" id="btnVeiculo" type="button">Salvar dados do veículo</button>
+    <p class="msg oculto" id="msgVeiculo"></p>
+  </section>
+
+  <!-- TARIFAS (card próprio, fora de Dados do veículo) -->
+  <section id="view-tarifas" class="oculto">
     <div class="card">
       <h2>Tarifas</h2>
       <div class="grid-campos tres" style="margin-top:12px">
@@ -894,25 +928,8 @@ input[type=month].campo-input{color-scheme:dark}
       <p class="hint">Passageiro cancelando depois do aceite paga a taxa; antes do aceite é grátis; você cancelando nunca cobra.</p>
     </div>
 
-    <div class="preview-preto">
-      <small>COMO O PASSAGEIRO VÊ</small>
-      <div class="preview-linha">
-        <span class="icone-quadrado icone-amarelo">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11"/><path d="M3 17v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4"/><path d="M3 17h18"/><circle cx="7" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/></svg>
-        </span>
-        <div>
-          <strong id="previewNome">Modelo · Cor</strong>
-          <span id="previewDetalhe">Placa</span>
-        </div>
-        <div class="preview-valor">
-          <strong id="previewValor">R$ 0,00</strong>
-          <span>a partir de</span>
-        </div>
-      </div>
-    </div>
-
-    <button class="btn-pill btn-amarelo" id="btnVeiculo" type="button">Salvar dados do veículo</button>
-    <p class="msg oculto" id="msgVeiculo"></p>
+    <button class="btn-pill btn-amarelo" id="btnTarifas" type="button">Salvar tarifas</button>
+    <p class="msg oculto" id="msgTarifas"></p>
   </section>
 </main>
 
@@ -939,7 +956,8 @@ const SECOES = {
   carneleao: ["Carnê-Leão 🦁", "Receitas do mês, taxas, comissão e transações aprovadas para conferir com o contador."],
   cloudinary: ["Vídeo da entrega", "Cloudinary, alertas, compra de configuração e consumo do mês."],
   seguranca: ["Segurança do passageiro", "Exigir documento de identificação (frente e verso, só Cloudinary) ou assumir o termo de responsabilidade."],
-  veiculo: ["Dados do veículo", "Modelo, placa, cor, ano, foto, nome e WhatsApp do motorista, tarifas, espera e cancelamento."],
+  tarifas: ["Tarifas", "Preço por km, taxa base/bandeirada, espera e cancelamento — só aqui."],
+  veiculo: ["Dados do veículo", "Só dados do veículo e do motorista: modelo, placa, cor, ano, fotos, nome, WhatsApp e CPF."],
   qrcarro: ["QR Code do carro", "Arte pronta para imprimir e colar no banco de trás do carro."],
 };
 
@@ -1165,7 +1183,8 @@ async function carregarConfig() {
   $("vTaxaMinuto").value = CFG.espera.taxa_minuto;
   $("vTaxaCanc").value = CFG.taxa_cancelamento;
   atualizarPreview();
-  $("subMenuVeiculo").textContent = `${CFG.veiculo.modelo} · ${CFG.veiculo.cor} · ${CFG.veiculo.placa} — tarifas`;
+  $("subMenuVeiculo").textContent = `${CFG.veiculo.modelo} · ${CFG.veiculo.cor} · ${CFG.veiculo.placa}`;
+  $("subMenuTarifas").textContent = `${dinheiro(CFG.taxa_base)} base + ${dinheiro(CFG.preco_km)}/km · espera e cancelamento`;
   // pix
   $("pixChave").value = CFG.pix.chave;
   $("pixNome").value = CFG.pix.nome;
@@ -1252,6 +1271,7 @@ async function carregarConfig() {
   desenharSeguranca();
   if (CFG.motorista && CFG.motorista.cpf_mascarado) {
     $("subMenuVeiculo").textContent += ` — login CPF ${CFG.motorista.cpf_mascarado}`;
+    $("vCpf").value = CFG.motorista.cpf_mascarado;
   }
   // aviso do banco, discreto no rodapé do menu
   if (CFG.banco && CFG.banco.aviso) {
@@ -1277,25 +1297,28 @@ $("btnCopiarConf").onclick = async () => {
 // salvar cada painel sozinho
 $("btnVeiculo").onclick = async () => {
   const r = await postJson("/api/admin/config/veiculo", {
-    whatsapp: $("vWhatsapp").value, whatsapp_motorista: $("vWhatsapp").value, preco_km: $("vPrecoKm").value, taxa_base: $("vTaxaBase").value,
+    whatsapp: $("vWhatsapp").value, whatsapp_motorista: $("vWhatsapp").value,
     modelo: $("vModelo").value, placa: $("vPlaca").value, cor: $("vCor").value,
-    ano: $("vAno").value, nome_motorista: $("vNomeMotorista").value,
+    ano: $("vAno").value, nome_motorista: $("vNomeMotorista").value});
+  msg("msgVeiculo", r.ok ? "Dados do veículo salvos ✓" : "Erro ao salvar.", r.ok);
+  carregarConfig();
+};
+$("btnTarifas").onclick = async () => {
+  const r = await postJson("/api/admin/config/tarifas", {
+    preco_km: $("vPrecoKm").value, taxa_base: $("vTaxaBase").value,
     minutos_gratis: $("vMinGratis").value, taxa_minuto: $("vTaxaMinuto").value,
     taxa_cancelamento: $("vTaxaCanc").value});
-  msg("msgVeiculo", r.ok ? "Dados do veículo salvos ✓" : "Erro ao salvar.", r.ok);
+  msg("msgTarifas", r.ok ? "Tarifas salvas ✓" : "Erro ao salvar.", r.ok);
   carregarConfig();
 };
 function atualizarPreview() {
   const modelo = $("vModelo").value.trim() || "Modelo";
   const cor = $("vCor").value.trim() || "Cor";
   const placa = ($("vPlaca").value.trim() || "—").toUpperCase();
-  const base = parseFloat(String($("vTaxaBase").value).replace(",", ".")) || 0;
-  const km = parseFloat(String($("vPrecoKm").value).replace(",", ".")) || 0;
   $("previewNome").textContent = `${modelo} · ${cor}`;
-  $("previewDetalhe").textContent = `Placa ${placa} · ${dinheiro(base)} base + ${dinheiro(km)}/km`;
-  $("previewValor").textContent = dinheiro(base);
+  $("previewDetalhe").textContent = `Placa ${placa}`;
 }
-["vModelo", "vPlaca", "vCor", "vTaxaBase", "vPrecoKm"].forEach(id =>
+["vModelo", "vPlaca", "vCor"].forEach(id =>
   $(id).addEventListener("input", atualizarPreview));
 
 $("btnGoogleSalvar").onclick = async () => {
@@ -1432,11 +1455,10 @@ async function carregarQrCarro() {
 }
 $("btnQrSalvar").onclick = async () => {
   const r = await postJson("/api/admin/config/veiculo", {
-    whatsapp: $("vWhatsapp").value, whatsapp_motorista: $("vWhatsapp").value, preco_km: $("vPrecoKm").value, taxa_base: $("vTaxaBase").value,
+    whatsapp: $("vWhatsapp").value, whatsapp_motorista: $("vWhatsapp").value,
     modelo: $("vModelo").value, placa: $("vPlaca").value, cor: $("vCor").value,
     ano: $("vAno").value, nome_motorista: $("vNomeMotorista").value,
-    minutos_gratis: $("vMinGratis").value, taxa_minuto: $("vTaxaMinuto").value,
-    taxa_cancelamento: $("vTaxaCanc").value, endereco_publico: $("qrEndereco").value.trim() || (window.location.origin + "/")});
+    endereco_publico: $("qrEndereco").value.trim() || (window.location.origin + "/")});
   msg("msgQr", r.ok ? "QR Code gerado ✓ Baixe a arte e cole no banco de trás." : "Erro ao gerar.", r.ok);
   $("qrArte").dataset.endereco = "";
   carregarConfig();
@@ -1757,6 +1779,7 @@ function mmss(segundos) {
 }
 function botoesCorrida(c) {
   const b = [];
+  if (c.aceita_por_outro) return `<div class="faixa faixa-verde" style="margin:0">✅ Corrida já aceita por <b>${esc(c.aceito_por_nome || "outro motorista")}</b>. Você não precisa fazer nada.</div>`;
   const pix = c.pix || {};
   const pixGerada = pix.payload && !pix.confirmado_em;
   const ativa = ["solicitada", "aceita", "aguardando", "em_andamento"].includes(c.status);
@@ -1882,12 +1905,18 @@ function desenharMapasCorridas() {
       {attribution: "© OpenStreetMap"}).addTo(map);
     const alvos = [];
     // Traço da rota embarque→destino (geometria salva ou pontos).
-    const traco = (c.geometria && c.geometria.length)
+    const temTraco = c.geometria && c.geometria.length >= 3 && !c.rota_aproximada;
+    const traco = temTraco
       ? c.geometria.map(x => [x[1], x[0]])
       : pontos.map(p => [p.lat, p.lng]);
     let linhaRota = null;
     if (traco.length >= 2) {
-      linhaRota = L.polyline(traco, {color: "#2563eb", weight: 6, opacity: .92}).addTo(map);
+      // Sem geometria do roteador: tracejado âmbar = rota aproximada,
+      // nunca reta azul fingindo seguir as ruas.
+      linhaRota = L.polyline(traco, temTraco
+        ? {color: "#2563eb", weight: 6, opacity: .92}
+        : {color: "#f59e0b", weight: 5, opacity: .9, dashArray: "10 10"}).addTo(map);
+      if (!temTraco) linhaRota.bindPopup("<b>Rota aproximada</b><br>O roteador não respondeu; o traço não segue as ruas.");
       traco.forEach(x => alvos.push(x));
     }
     pontos.forEach((pt, i) => {
@@ -2197,7 +2226,9 @@ async function assinarPush() {
     msg("msgPush", "Permissão de notificação negada. Libere nas configurações do navegador/app para receber corrida nova com o app fechado.", false);
     return false;
   }
-  const reg = await navigator.serviceWorker.ready;
+  const reg = await navigator.serviceWorker.register("/sw.js", {scope: "/"});
+  await reg.update().catch(() => {});
+  await navigator.serviceWorker.ready;
   const chave = await api("/api/push/chave-publica");
   if (!chave.chave_publica) { msg("msgPush", "Push ainda não configurado no servidor.", false); return false; }
   let sub = await reg.pushManager.getSubscription();
@@ -2218,13 +2249,14 @@ async function carregarStatusPush() {
     $("statusPush").textContent = r.assinaturas
       ? `✅ Assinado de verdade no servidor: ${r.assinaturas} aparelho(s) recebendo corrida nova.`
       : "⚠️ Nenhum aparelho assinado ainda: toque em Ativar notificações neste aparelho.";
+    if (r.ultimos_resultados && r.ultimos_resultados.length) $("statusPush").textContent += " Último envio: " + JSON.stringify(r.ultimos_resultados);
   } catch (e) {}
 }
 $("btnPushTeste").onclick = async () => {
   await assinarPush();
   const r = await postJson("/api/push/testar", {papel: "motorista"});
   msg("msgPush", r.ok ? "✅ Teste enviado: a notificação deve aparecer agora, mesmo com o app fechado."
-                      : (r.erro || "Teste não chegou."), !!r.ok);
+                      : ((r.erro || "Teste não chegou.") + " Detalhe: " + JSON.stringify(r.resultados || [])), !!r.ok);
   carregarStatusPush();
 };
 carregarStatusPush();
