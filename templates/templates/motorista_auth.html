@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta name="google-site-verification" content="ovWX4kf3e55z6NzYnPNL1wzxv-gALdvP_68O4ACgwnI" />
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-N27T992C"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#ffd400" />
+<link rel="manifest" href="/manifest.json" />
+<link rel="apple-touch-icon" href="/static/icons/icon-192.png" />
+<title>{{ seo.title }}</title>
+{% include "seo_meta.html" %}
+<style>
+:root{color-scheme:dark;--amarelo:#ffd400;--preto:#111111;--fundo:#0c0c0d;--superficie:#1a1a1c;--texto:#f5f5f4;--cinza:#a1a1aa;--borda:#2c2c2f}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--fundo);color:var(--texto)}
+.topo{background:var(--amarelo);color:var(--preto);padding:34px 22px 74px}
+.topo-dentro{max-width:560px;margin:0 auto}
+.icone{width:72px;height:72px;border-radius:22px;background:var(--preto);display:grid;place-items:center;margin-bottom:18px}
+.topo h1{font-size:42px;font-weight:900;letter-spacing:-1px;margin:0;line-height:1.05}
+.topo p{font-size:16px;font-weight:700;color:#574d00;margin:8px 0 0}
+.conteudo{max-width:560px;margin:-46px auto 0;padding:0 16px calc(30px + env(safe-area-inset-bottom))}
+.card{background:var(--superficie);border:1px solid var(--borda);border-radius:26px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.card h2{font-size:22px;font-weight:900;margin:0 0 6px}
+.auth-abas{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#111113;border:1.5px solid var(--borda);border-radius:999px;padding:6px;margin-bottom:20px}
+.auth-aba{display:flex;align-items:center;justify-content:center;border-radius:999px;padding:13px 10px;font-size:15px;font-weight:900;color:var(--amarelo);text-decoration:none;text-align:center}
+.auth-aba.ativa{background:var(--amarelo);color:var(--preto)}
+.sub{color:var(--cinza);font-size:14px;line-height:1.55;margin:0 0 18px}
+label.rotulo{display:block;font-size:13px;font-weight:800;color:#e4e4e7;margin:14px 0 6px}
+.campo-input{width:100%;border:1.5px solid var(--borda);background:#111113;border-radius:16px;padding:14px 16px;font-size:16px;font-weight:600;color:var(--texto);outline:0;caret-color:var(--amarelo)}
+.campo-input:focus{border-color:var(--amarelo);box-shadow:0 0 0 3px rgba(255,212,0,.3)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:480px){.grid{grid-template-columns:1fr}}
+.btn-amarelo{display:flex;align-items:center;justify-content:center;width:100%;border:0;border-radius:999px;padding:16px 20px;font-size:16px;font-weight:900;background:var(--amarelo);color:var(--preto);cursor:pointer;margin-top:20px}
+.btn-amarelo:disabled{opacity:.5}
+.btn-ja-cadastro{display:flex;align-items:center;justify-content:center;width:100%;border:1.5px solid var(--borda);border-radius:999px;padding:15px 20px;font-size:15px;font-weight:900;background:#111113;color:var(--amarelo);cursor:pointer;margin-top:12px;text-decoration:none}
+.msg{font-weight:800;font-size:14px;line-height:1.5;margin:14px 0 0}
+.msg.erro{color:#f87171}.msg.ok{color:#4ade80}
+.foto-box{border:1.5px dashed #3f3f46;border-radius:18px;padding:16px;text-align:center;margin-top:6px}
+.foto-box img{max-width:100%;max-height:220px;border-radius:14px;display:none;margin:0 auto 10px}
+.foto-box p{color:var(--cinza);font-size:13px;margin:0 0 12px;line-height:1.5}
+.btn-foto{display:inline-block;background:#2c2c2f;color:var(--texto);border-radius:999px;padding:12px 20px;font-weight:900;font-size:14px;cursor:pointer}
+.rodape{text-align:center;color:var(--cinza);font-size:13.5px;margin:18px 8px 0;line-height:1.6}
+.rodape a{color:var(--amarelo);font-weight:900;text-decoration:none}
+</style>
+</head>
+<body>
+<header class="topo"><div class="topo-dentro">
+  <div class="icone">
+    <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#ffd400" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11"/><path d="M3 17v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4"/><path d="M3 17h18"/><circle cx="7" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/></svg>
+  </div>
+  <h1>Corridas</h1>
+  <p>{% if modo == 'registro' %}Registro do motorista — primeira vez aqui{% else %}Login do motorista{% endif %}</p>
+</div></header>
+
+<main class="conteudo">
+  <form class="card" id="formAuth">
+    <nav class="auth-abas" aria-label="Registro ou login do motorista">
+      <a class="auth-aba{% if modo == 'registro' %} ativa{% endif %}" href="/motorista/registro">Registrar</a>
+      <a class="auth-aba{% if modo != 'registro' %} ativa{% endif %}" href="/motorista/login">Já tenho cadastro</a>
+    </nav>
+    {% if modo == 'registro' %}
+    <h2>Crie seu acesso</h2>
+    {% if ja_registrado %}
+    <p class="sub"><b>Já existe um motorista registrado neste sistema.</b> Entre com CPF e senha na aba “Já tenho cadastro” acima. Se esqueceu a senha, fale com quem instalou o sistema para redefinir no servidor.</p>
+    {% else %}
+    <p class="sub">Seus dados, os dados do carro e a foto do veículo. Depois é só entrar com CPF e senha.</p>
+    {% endif %}
+    <label class="rotulo" for="nome">Seu nome</label>
+    <input class="campo-input" id="nome" autocomplete="name" placeholder="Nome do motorista" required />
+    <label class="rotulo" for="cpf">Seu CPF (vai ser seu login)</label>
+    <input class="campo-input" id="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" required />
+    <label class="rotulo" for="whatsapp">Seu WhatsApp (recebe as corridas)</label>
+    <input class="campo-input" id="whatsapp" inputmode="tel" autocomplete="tel" placeholder="DDD + número" required />
+    <div class="grid">
+      <div><label class="rotulo" for="senha">Senha</label>
+        <input class="campo-input" id="senha" type="password" autocomplete="new-password" placeholder="Mín. 6 caracteres" required /></div>
+      <div><label class="rotulo" for="confirmar">Confirmar senha</label>
+        <input class="campo-input" id="confirmar" type="password" autocomplete="new-password" placeholder="Repita a senha" required /></div>
+    </div>
+    <label class="rotulo" for="modelo">Modelo do carro</label>
+    <input class="campo-input" id="modelo" placeholder="Modelo do veículo" required />
+    <div class="grid">
+      <div><label class="rotulo" for="placa">Placa</label>
+        <input class="campo-input" id="placa" placeholder="Placa do veículo" style="text-transform:uppercase" required /></div>
+      <div><label class="rotulo" for="cor">Cor</label>
+        <input class="campo-input" id="cor" placeholder="Ex.: Prata" required /></div>
+    </div>
+    <label class="rotulo" for="ano">Ano do carro</label>
+    <input class="campo-input" id="ano" inputmode="numeric" placeholder="Ex.: 2022" />
+    <label class="rotulo">Foto do veículo</label>
+    <div class="foto-box">
+      <img id="fotoPreview" alt="Foto do veículo" />
+      <p>Foto do carro para o passageiro reconhecer. Toque para escolher da galeria ou tirar agora.</p>
+      <label class="btn-foto" for="foto">Escolher foto do veículo</label>
+      <input type="file" id="foto" accept="image/*" hidden />
+    </div>
+    <label class="rotulo">Sua foto de perfil (por segurança)</label>
+    <div class="foto-box">
+      <img id="fotoPerfilPreview" alt="Foto de perfil do motorista" style="border-radius:50%;width:110px;height:110px;object-fit:cover" />
+      <p>O passageiro vê sua foto antes de embarcar, para reconhecer você.</p>
+      <label class="btn-foto" for="fotoPerfil">Escolher minha foto de perfil</label>
+      <input type="file" id="fotoPerfil" accept="image/*" capture="user" hidden />
+    </div>
+    <button class="btn-amarelo" id="btnEnviar" type="submit">Registrar e entrar</button>
+    {% else %}
+    <h2>Bem-vindo de volta</h2>
+    <p class="sub">Entre com seu CPF e senha para abrir o painel do motorista.</p>
+    <label class="rotulo" for="cpf">CPF</label>
+    <input class="campo-input" id="cpf" inputmode="numeric" autocomplete="username" placeholder="000.000.000-00" required />
+    <label class="rotulo" for="senha">Senha</label>
+    <input class="campo-input" id="senha" type="password" autocomplete="current-password" placeholder="Sua senha" required />
+    <button class="btn-amarelo" id="btnEnviar" type="submit">Entrar</button>
+    {% endif %}
+    <p class="msg" id="msg"></p>
+  </form>
+  <p class="rodape"><a href="/">← Voltar para a escolha</a> · Passageiro: <a href="/?entrar=passageiro">pedir corrida</a></p>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const MODO = "{{ modo }}";
+const foto = $("foto");
+const fotoPerfil = $("fotoPerfil");
+if (fotoPerfil) fotoPerfil.addEventListener("change", () => {
+  const arq = fotoPerfil.files[0]; if (!arq) return;
+  const img = $("fotoPerfilPreview");
+  img.src = URL.createObjectURL(arq); img.style.display = "block";
+});
+if (foto) foto.addEventListener("change", () => {
+  const arq = foto.files[0];
+  if (!arq) return;
+  const img = $("fotoPreview");
+  img.src = URL.createObjectURL(arq);
+  img.style.display = "block";
+});
+$("formAuth").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const btn = $("btnEnviar"), msg = $("msg");
+  btn.disabled = true; msg.textContent = ""; msg.className = "msg";
+  try {
+    let r;
+    if (MODO === "registro") {
+      const form = new FormData();
+      const convite = new URLSearchParams(location.search).get("convite");
+      if (convite) form.append("convite", convite);
+      form.append("nome", $("nome").value);
+      form.append("whatsapp", $("whatsapp").value);
+      form.append("cpf", $("cpf").value);
+      form.append("senha", $("senha").value);
+      form.append("confirmar_senha", $("confirmar").value);
+      form.append("modelo", $("modelo").value);
+      form.append("placa", $("placa").value);
+      form.append("cor", $("cor").value);
+      form.append("ano", $("ano").value);
+      if (foto.files[0]) form.append("foto_veiculo", foto.files[0]);
+      if (fotoPerfil && fotoPerfil.files[0]) form.append("foto_perfil", fotoPerfil.files[0]);
+      r = await (await fetch("/api/motorista/registro", {method: "POST", body: form})).json();
+    } else {
+      r = await (await fetch("/api/motorista/login", {method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({cpf: $("cpf").value, senha: $("senha").value})})).json();
+    }
+    if (r.ok) { window.location.href = r.redirect || "/motorista_admin"; return; }
+    msg.textContent = r.erro || "Não deu certo. Confira os dados.";
+    msg.classList.add("erro");
+  } catch (e) {
+    msg.textContent = "Sem conexão agora. Tente de novo.";
+    msg.classList.add("erro");
+  }
+  btn.disabled = false;
+});
+</script>
+
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js", {scope: "/"}).catch(() => {});</script>
+</body>
+</html>

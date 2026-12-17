@@ -1,0 +1,2295 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta name="google-site-verification" content="ovWX4kf3e55z6NzYnPNL1wzxv-gALdvP_68O4ACgwnI" />
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-N27T992C"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#ffd400" />
+<link rel="manifest" href="/manifest.json" />
+<link rel="stylesheet" href="/static/vendor/leaflet.css" />
+<script src="/static/vendor/leaflet.js"></script>
+<link rel="apple-touch-icon" href="/static/icons/icon-192.png" />
+<title>{{ seo.title }}</title>
+{% include "seo_meta.html" %}
+<style>
+:root{color-scheme:dark;--amarelo:#ffd400;--preto:#111111;--fundo:#0c0c0d;--superficie:#1a1a1c;--texto:#f5f5f4;--verde:#1ebe5d;--azul:#2563eb;--mp:#009ee3;--laranja:#f97316;--vermelho:#dc2626;--cinza:#a1a1aa;--borda:#2c2c2f}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--fundo);color:var(--texto)}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+.oculto{display:none!important}
+
+/* moldura: header preto + conteúdo sobreposto */
+.header{background:var(--fundo);color:#fff;padding:18px 20px 56px}
+.header-dentro{max-width:760px;margin:0 auto}
+.header-linha{display:flex;align-items:center;gap:13px}
+.btn-voltar{width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;flex:none}
+.header h1{font-size:30px;font-weight:900;letter-spacing:-.5px;margin:0;line-height:1.1}
+.header-pills{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0 0 55px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:7px 13px;font-size:11.5px;font-weight:900;letter-spacing:.5px;border:0}
+.pill-amarela{background:var(--amarelo);color:var(--preto)}
+.pill-som{background:rgba(255,255,255,.12);color:#fff;font-size:12.5px;letter-spacing:0}
+.texto-som{color:#d4d4d8;font-size:13px;line-height:1.55;margin:11px 0 0 55px}
+.subtitulo-secao{color:#d4d4d8;font-size:14px;line-height:1.55;margin:7px 0 0 55px}
+@media(max-width:560px){.header-pills,.texto-som,.subtitulo-secao{margin-left:0}}
+.conteudo{max-width:760px;margin:-32px auto 0;padding:0 16px calc(30px + env(safe-area-inset-bottom));position:relative;z-index:2}
+
+/* peças comuns */
+.card{background:var(--superficie);border:1px solid var(--borda);border-radius:24px;padding:20px;margin-bottom:14px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.card h2{font-size:19px;font-weight:900;margin:0 0 6px;color:var(--texto)}
+.card h3{font-size:16px;font-weight:900;margin:18px 0 10px;color:var(--texto)}
+.sub{color:var(--cinza);font-size:13.5px;line-height:1.55;margin:0 0 14px}
+.sub b,.lista-numerada b,.lista-passos b{color:var(--texto)}
+.selo{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:5px 11px;font-size:11px;font-weight:900;letter-spacing:.4px;text-transform:uppercase;white-space:nowrap;border:1px solid transparent}
+.selo-amarelo{background:var(--amarelo);color:var(--preto)}
+.selo-verde{background:rgba(30,190,93,.16);border-color:rgba(30,190,93,.45);color:#4ade80}
+.selo-vermelho{background:rgba(220,38,38,.16);border-color:rgba(220,38,38,.5);color:#f87171}
+.selo-cinza{background:#26262a;border-color:var(--borda);color:#d4d4d8}
+.selo-azul{background:rgba(37,99,235,.2);border-color:rgba(37,99,235,.55);color:#93c5fd}
+.selo-laranja{background:rgba(249,115,22,.16);border-color:rgba(249,115,22,.5);color:#fdba74}
+label.rotulo{display:block;font-size:13px;font-weight:800;color:#e4e4e7;margin:0 0 6px}
+.campo-input{width:100%;border:1.5px solid var(--borda);background:#111113;border-radius:16px;padding:14px 16px;font-size:16px;font-weight:600;color:var(--texto);outline:0;caret-color:var(--amarelo)}
+.campo-input::placeholder{color:#71717a}
+.campo-input:focus{border-color:var(--amarelo);box-shadow:0 0 0 3px rgba(255,212,0,.3);background:#111113}
+.campo-input:-webkit-autofill{-webkit-text-fill-color:var(--texto);-webkit-box-shadow:0 0 0 1000px #111113 inset;caret-color:var(--texto)}
+.hint{font-size:12px;color:var(--cinza);margin-top:6px;line-height:1.45}
+.grid-campos{display:grid;grid-template-columns:1fr;gap:13px}
+@media(min-width:620px){.grid-campos.dois{grid-template-columns:1fr 1fr}.grid-campos.tres{grid-template-columns:1fr 1fr 1fr}}
+.btn-pill{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:999px;padding:15px 20px;font-size:15.5px;font-weight:900;text-decoration:none;text-align:center}
+.btn-amarelo{background:var(--amarelo);color:var(--preto)}
+.btn-verde{background:var(--verde);color:#fff}
+.btn-azul{background:var(--azul);color:#fff}
+.btn-mp{background:var(--mp);color:#fff}
+.btn-preto{background:#000;border:1px solid var(--borda);color:#fff}
+.btn-laranja{background:var(--laranja);color:#fff}
+.btn-cinza{background:#2c2c2f;color:var(--texto)}
+.btn-outline-vermelho{background:rgba(220,38,38,.1);border:1.5px solid rgba(220,38,38,.55);color:#f87171}
+.btn-texto-vermelho{background:none;border:0;color:#f87171;font-weight:900;font-size:14.5px;padding:10px;width:100%}
+.btn-pill:disabled{opacity:.45;cursor:default}
+.botoes-empilhados{display:grid;gap:10px;margin-top:14px}
+.msg{font-weight:800;font-size:14px;line-height:1.5;margin:12px 0 0}
+.msg.ok{color:#4ade80}.msg.erro{color:#f87171}
+.faixa{border-radius:16px;padding:13px 15px;font-size:13.5px;font-weight:800;line-height:1.55;margin:12px 0}
+.faixa-verde{background:rgba(30,190,93,.13);border:1px solid rgba(30,190,93,.45);color:#86efac}
+.faixa-amarela{background:rgba(255,212,0,.1);border:1px solid rgba(255,212,0,.45);color:#fde68a}
+.faixa-vermelha{background:rgba(220,38,38,.13);border:1px solid rgba(220,38,38,.5);color:#fca5a5}
+.faixa-azul{background:rgba(37,99,235,.15);border:1px solid rgba(37,99,235,.55);color:#bfdbfe}
+/* preço dinâmico: faixas de horário de pico */
+.faixa-pico{border:1.5px solid var(--borda);border-radius:20px;padding:16px;margin:14px 0;background:#111113}
+.faixa-pico.desligada{opacity:.55}
+.faixa-pico-cab{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.faixa-pico-cab strong{font-size:16px;font-weight:900;flex:1;min-width:0}
+.dias-pills{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 13px}
+.dia-pill{border:1.5px solid var(--borda);background:#1a1a1c;color:var(--cinza);border-radius:999px;padding:9px 13px;font-weight:900;font-size:13px}
+.dia-pill.sel{background:var(--amarelo);border-color:var(--amarelo);color:var(--preto)}
+input[type=time].campo-input{color-scheme:dark}
+.cab-card{display:flex;align-items:flex-start;gap:14px;margin-bottom:6px}
+.icone-quadrado{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;flex:none;color:var(--preto)}
+.icone-amarelo{background:var(--amarelo)}
+.icone-verde{background:rgba(30,190,93,.18);color:#4ade80}
+.icone-azul{background:rgba(37,99,235,.22);color:#93c5fd}
+.icone-preto{background:#000;border:1px solid var(--borda);color:var(--amarelo)}
+.icone-mp{background:var(--mp);color:#fff}
+.cab-card .cab-texto{flex:1;min-width:0}
+.cab-card h2{margin-bottom:3px}
+
+/* menu */
+.menu-lista{display:grid;gap:13px}
+.menu-card{display:flex;align-items:center;gap:15px;width:100%;text-align:left;background:var(--superficie);border:1px solid var(--borda);border-radius:24px;padding:20px;box-shadow:0 6px 24px rgba(0,0,0,.35);color:var(--texto)}
+.menu-card .menu-texto{flex:1;min-width:0}
+.menu-card strong{display:block;font-size:20px;font-weight:900;margin-bottom:3px;color:var(--texto)}
+.menu-card .menu-sub{display:block;color:var(--cinza);font-size:13.5px;line-height:1.45;margin-bottom:9px}
+.menu-card .chevron{color:#71717a;flex:none}
+.rodape-menu{color:var(--cinza);font-size:12.5px;line-height:1.6;text-align:center;margin:18px 10px 0}
+
+/* corridas */
+.abas{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:15px}
+.aba{border:1.5px solid var(--borda);background:var(--superficie);border-radius:999px;padding:12px 4px;font-weight:900;font-size:12.5px;color:var(--cinza);white-space:nowrap}
+.aba.sel-amarelo{background:var(--amarelo);border-color:var(--amarelo);color:var(--preto)}
+.aba.sel-verde{background:var(--verde);border-color:var(--verde);color:#fff}
+.aba.sel-vermelho{background:var(--vermelho);border-color:var(--vermelho);color:#fff}
+.corrida-card{background:var(--superficie);border:1px solid var(--borda);border-radius:24px;padding:20px;margin-bottom:13px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.corrida-cab{display:flex;align-items:flex-start;gap:10px;margin-bottom:4px}
+.corrida-cab .quem{flex:1;min-width:0}
+.corrida-cab strong{display:block;font-size:16.5px;font-weight:900;color:var(--texto)}
+.corrida-cab .quando{color:var(--cinza);font-size:12.5px}
+.corrida-valor{font-size:20px;font-weight:900;white-space:nowrap;color:var(--texto)}
+.rota-vertical{position:relative;margin:8px 0 4px}
+.rota-linha{position:absolute;left:10px;top:14px;bottom:14px;border-left:2px dashed #3f3f46}
+.rota-ponto{position:relative;display:flex;gap:14px;padding:6px 0;align-items:flex-start}
+.rota-marca{width:22px;height:22px;flex:none;display:grid;place-items:center;z-index:1}
+.rota-ponto small{display:block;font-size:10.5px;font-weight:900;letter-spacing:1.2px;color:var(--cinza)}
+.rota-ponto strong{font-size:14.5px;font-weight:800;line-height:1.35;color:var(--texto)}
+.rota-ponto .ref{display:block;font-size:12.5px;color:var(--cinza);font-weight:600;margin-top:1px}
+.ponto-azul{width:13px;height:13px;border-radius:50%;background:var(--azul);box-shadow:0 0 0 4px rgba(37,99,235,.3)}
+.quad-preto{width:13px;height:13px;border-radius:3px;background:var(--texto);box-shadow:0 0 0 4px #2c2c2f}
+.circ-parada{width:22px;height:22px;border-radius:50%;background:var(--amarelo);color:var(--preto);display:grid;place-items:center;font-size:12px;font-weight:900}
+.corrida-meta{display:flex;flex-wrap:wrap;gap:6px 16px;border-top:1px solid var(--borda);margin-top:10px;padding-top:12px;font-size:13.5px;color:var(--cinza)}
+.corrida-meta b{color:var(--texto)}
+.espera-linha{background:rgba(249,115,22,.13);border:1px solid rgba(249,115,22,.5);color:#fdba74;border-radius:14px;padding:11px 14px;font-size:14px;font-weight:800;margin-top:12px;text-align:center}
+.espera-linha .cron{font-size:22px;font-weight:900;color:var(--amarelo);font-variant-numeric:tabular-nums}
+.card-loc-preto{background:#000;border:1px solid var(--borda);color:#fff;border-radius:20px;padding:16px;margin-top:12px;text-align:center}
+.card-loc-preto strong{display:block;font-size:15px;font-weight:900;margin-bottom:3px}
+.card-loc-preto span{color:#d4d4d8;font-size:12.5px;display:block;margin-bottom:12px;line-height:1.5}
+.vazio{color:var(--cinza);font-size:14px;text-align:center;padding:22px 10px;margin:0}
+
+/* relatório */
+.rel-cab{display:flex;align-items:center;gap:12px}
+.rel-cab h2{flex:1;margin:0}
+.btn-csv{width:auto;padding:11px 18px;font-size:13.5px;flex:none}
+.pills-periodo{display:flex;flex-wrap:wrap;gap:8px;margin:13px 0 15px}
+.pill-periodo{border:1.5px solid var(--borda);background:#111113;border-radius:999px;padding:10px 17px;font-weight:900;font-size:13.5px;color:var(--cinza)}
+.pill-periodo.sel{background:var(--amarelo);border-color:var(--amarelo);color:var(--preto)}
+.resumo-preto{background:#000;border:1px solid var(--borda);color:#fff;border-radius:24px;padding:20px;margin-bottom:14px}
+.linha-resumo{display:flex;justify-content:space-between;gap:14px;padding:7px 0;font-size:14.5px;color:#d4d4d8}
+.linha-resumo b{color:#fff;white-space:nowrap}
+.linha-lucro{display:flex;justify-content:space-between;align-items:center;gap:14px;border-top:1.5px solid rgba(255,255,255,.18);margin-top:9px;padding-top:13px}
+.linha-lucro span{font-weight:900;font-size:15px}
+.linha-lucro strong{font-size:26px;white-space:nowrap;font-weight:900;color:#4ade80}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:14px}
+@media(min-width:620px){.stats-grid{grid-template-columns:repeat(4,1fr)}}
+.stat-card{background:var(--superficie);border:1px solid var(--borda);border-radius:20px;padding:15px}
+.stat-card span{font-size:11px;font-weight:900;letter-spacing:.8px;text-transform:uppercase;color:var(--cinza);display:block}
+.stat-card strong{font-size:20px;font-weight:900;display:block;margin-top:4px;color:var(--texto)}
+.tabela-fin{margin-top:8px}
+.linha-fin{display:flex;justify-content:space-between;gap:14px;padding:6px 0;border-bottom:1px solid var(--borda);font-size:14px;color:var(--cinza)}
+.linha-fin b{color:var(--texto);text-align:right;min-width:0;overflow-wrap:anywhere}
+.linha-fin.lucro{border-bottom:0;font-weight:900;color:var(--texto)}
+.linha-fin.lucro b{color:#4ade80;font-size:16px}
+
+/* pagamentos / google / veículo */
+.qr-conferencia{text-align:center;margin-top:16px;border-top:1px solid var(--borda);padding-top:16px}
+.qr-conferencia img{width:190px;height:190px;max-width:70vw;background:#fff;border-radius:16px;padding:10px}
+.copia-cola{background:#000;border:1px solid var(--borda);border-radius:14px;padding:11px 13px;font-size:11px;word-break:break-all;text-align:left;margin:12px 0 10px;color:#d4d4d8}
+.lista-numerada{margin:0 0 14px;padding-left:22px;line-height:1.7;font-size:14.5px;color:#d4d4d8}
+.entrega-video{margin:11px 0}
+.entrega-video strong{font-size:14px;font-weight:900}
+.entrega-video p{font-size:12.5px;color:var(--cinza);margin:3px 0 8px;line-height:1.45}
+.entrega-video video{width:100%;border-radius:16px;background:#000;border:1.5px solid var(--amarelo);max-height:340px}
+.video-box{position:relative;background:#000;border:1px solid var(--borda);border-radius:20px;overflow:hidden;aspect-ratio:16/9;margin-bottom:14px}
+.video-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video-play{position:absolute;inset:0;width:100%;background:#000;color:#fff;border:0;display:grid;place-items:center;text-align:center;padding:20px}
+.video-play .play-circulo{width:64px;height:64px;border-radius:50%;background:var(--amarelo);color:var(--preto);display:grid;place-items:center;margin:0 auto 12px}
+.video-play strong{font-size:16px;font-weight:900;display:block;line-height:1.4}
+.lista-passos{margin:0;padding-left:22px;line-height:1.75;font-size:14.5px;color:#d4d4d8}
+.link-azul{color:#60a5fa;font-weight:800;font-size:14.5px;text-decoration:none;display:inline-block;margin-top:13px}
+.preview-preto{background:#000;border:1px solid var(--borda);color:#fff;border-radius:24px;padding:20px;margin-bottom:14px}
+.preview-preto small{display:block;font-size:11px;font-weight:900;letter-spacing:1.6px;color:#a1a1aa;margin-bottom:10px}
+.preview-linha{display:flex;align-items:center;gap:13px}
+.preview-linha .icone-quadrado{width:50px;height:50px;border-radius:15px}
+.preview-linha strong{display:block;font-size:16.5px;font-weight:900}
+.preview-linha span{color:#d4d4d8;font-size:13px}
+.preview-valor{margin-left:auto;text-align:right}
+.preview-valor strong{font-size:19px}
+.preview-valor span{color:#a1a1aa;font-size:12px}
+.barra-consumo{height:16px;border-radius:999px;background:#26262a;border:1px solid var(--borda);overflow:hidden;margin:10px 0 6px}
+.barra-consumo div{height:100%;background:var(--amarelo);border-radius:999px;transition:width .3s}
+.barra-consumo div.atencao{background:var(--laranja)}
+.barra-consumo div.limite{background:var(--vermelho)}
+select.campo-input{appearance:none}
+input[type=month].campo-input{color-scheme:dark}
+#view-contratar .linha-fin{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--borda)}
+#view-contratar .linha-fin span{flex:1;min-width:0}
+#view-contratar .linha-fin b{white-space:nowrap}
+#view-contratar .linha-fin .btn-pill{width:auto;flex:none;padding:10px 16px}
+.mapa-corrida{height:270px;border-radius:16px;overflow:hidden;margin:12px 0;background:#1a1a1c;border:1px solid var(--borda);z-index:0}
+.leaflet-container{background:#1a1a1c;font-family:inherit}
+.leaflet-control-attribution{font-size:9px!important;background:rgba(12,12,13,.78)!important;color:#a1a1aa!important}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="header-dentro">
+    <div class="header-linha">
+      <button class="btn-voltar" id="btnVoltar" type="button" aria-label="Voltar">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+      </button>
+      <h1 id="tituloHeader">Motorista</h1>
+    </div>
+    <div class="header-pills">
+      <span class="pill pill-amarela" id="pillMotorista">MOTORISTA</span>
+      <button class="pill pill-som" id="btnSair" type="button">Sair da conta</button>
+      <button class="pill pill-som" id="btnSom" type="button"></button>
+    </div>
+    <p class="texto-som" id="textoSom"></p>
+    <p class="subtitulo-secao" id="subtituloSecao">Escolha uma área para gerenciar suas corridas.</p>
+  </div>
+</header>
+
+<main class="conteudo">
+  <!-- MENU -->
+  <section id="view-menu">
+    <div id="alertaMotoristaBox"></div>
+    <div class="card" id="cardPush" style="margin-bottom:14px"><h2>🔔 Notificações</h2><p class="sub" id="textoPush">Receba aviso de corrida nova com foto e dados do passageiro, mesmo com o app fechado. Tocando no aviso, abre direto no card Corridas.</p><button class="btn-pill btn-amarelo" id="btnPush" type="button">Ativar notificações</button><button class="btn-pill btn-cinza" id="btnPushTeste" type="button" style="margin-top:10px">Testar notificação</button><p class="sub" id="statusPush" style="margin-top:10px"></p><p class="msg oculto" id="msgPush"></p></div>
+    <div class="menu-lista">
+      <button class="menu-card" data-secao="corridas" type="button">
+        <span class="icone-quadrado icone-amarelo">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11"/><path d="M3 17v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4"/><path d="M3 17h18"/><circle cx="7" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/></svg>
+        </span>
+        <span class="menu-texto">
+          <strong>Corridas</strong>
+          <span class="menu-sub">Solicitadas e em andamento · finalizadas · relatório</span>
+          <span class="selo selo-cinza" id="seloMenuCorridas">NENHUMA</span>
+        </span>
+        <svg class="chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+
+
+      <button class="menu-card" data-secao="contratar" type="button">
+        <span class="icone-quadrado icone-amarelo" style="font-size:27px">🤝</span>
+        <span class="menu-texto">
+          <strong>Contratar motorista</strong>
+          <span class="menu-sub">Até 3 motoristas, sua % em cada corrida deles, faturamento em tempo real e cobrança diária da comissão</span>
+          <span class="selo selo-cinza" id="seloMenuContratar">0 DE 3</span>
+        </span>
+        <svg class="chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+
+      <button class="menu-card" data-secao="consumo" type="button">
+        <span class="icone-quadrado icone-amarelo">
+          <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v15"/><path d="M3.5 21h13"/><path d="M15 9h2.5a2 2 0 0 1 2 2v4.5a2 2 0 0 0 4 0V9.8a2 2 0 0 0-.6-1.4L20.5 6"/><path d="M8 8h4v4H8z"/></svg>
+        </span>
+        <span class="menu-texto">
+          <strong>Consumo e gasto do veículo</strong>
+          <span class="menu-sub" id="gastoVeiculoResumo">Consumo do carro (km/litro), preço do combustível e gasto no período</span>
+          <span class="selo selo-amarelo">CONSUMO DO CARRO</span>
+        </span>
+        <svg class="chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+
+      <button class="menu-card" data-secao="dinamico" type="button">
+        <span class="icone-quadrado icone-amarelo">
+          <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5 4.5 13.5H11L9.5 21.5 19 10h-6.5Z"/></svg>
+        </span>
+        <span class="menu-texto">
+          <strong>Preço dinâmico</strong>
+          <span class="menu-sub" id="subMenuDinamico">Acréscimo automático nos horários de pico que você cadastrar</span>
+          <span class="selo selo-cinza" id="seloMenuDinamico">DESLIGADO</span>
+        </span>
+        <svg class="chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+
+      <button class="menu-card" data-secao="pagamentos" type="button">
+        <span class="icone-quadrado icone-verde">
+          <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5h.01M18 14.5h.01"/></svg>
+        </span>
+        <span class="menu-texto">
+          <strong>Pagamentos</strong>
+          <span class="menu-sub">Pix do motorista (QR Code) e Mercado Pago</span>
+          <span class="selo selo-cinza" id="seloMenuPix">PIX INATIVO</span>
+          <span class="selo selo-cinza" id="seloMenuMp">MERCADO PAGO INATIVO</span>
+        </span>
+        <svg class="chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+
+      <button class="menu-card" data-secao="carneleao" type="button">
+        <span class="icone-quadrado icone-amarelo" style="font-size:28px">🦁</span>
+        <span class="menu-texto">
+          <strong>Carnê-Leão 🦁</strong>
+          <span class="menu-sub">Receitas do mês, taxas, comissão e transações aprovadas — baixar para conferir com o contador</span>
+          <span class="selo selo-amarelo">CONTROLE DO MÊS</span>
+        </span>
+        <svg class="chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+
+      <button class="menu-card" data-secao="google" type="button">
+        <span class="icone-quadrado icone-azul">
+          <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11Z"/><circle cx="12" cy="10" r="2.8"/></svg>
+        </span>
+        <span class="menu-texto">
+          <strong>Google Maps</strong>
+          <span class="menu-sub">Chave da API, status, consumo do mês e vídeo de como pegar a chave</span>
+          <span class="selo selo-cinza" id="seloMenuGoogle">INATIVO</span>
+        </span>
+        <svg class="chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+
+      <button class="menu-card" data-secao="cloudinary" type="button">
+        <span class="icone-quadrado icone-preto">
+          <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="15" height="14" rx="3"/><path d="m17.5 10.5 4-2.5v8l-4-2.5"/></svg>
+        </span>
+        <span class="menu-texto">
+          <strong>Vídeo da entrega</strong>
+          <span class="menu-sub">Cloudinary, alertas, compra de configuração e consumo</span>
+          <span class="selo selo-cinza" id="seloMenuCloudinary">WHATSAPP</span>
+        </span>
+        <svg class="chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+
+      <button class="menu-card" data-secao="qrcarro" type="button">
+        <span class="icone-quadrado icone-amarelo">
+          <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg>
+        </span>
+        <span class="menu-texto">
+          <strong>QR Code do carro</strong>
+          <span class="menu-sub">Arte pronta para imprimir e colar no banco de trás — cliente escaneia e pede a corrida</span>
+          <span class="selo selo-amarelo">GERAR QR CODE</span>
+        </span>
+        <svg class="chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+
+      <button class="menu-card" data-secao="seguranca" type="button">
+        <span class="icone-quadrado icone-amarelo">
+          <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6Z"/><path d="m9 12 2 2 4-4.5"/></svg>
+        </span>
+        <span class="menu-texto">
+          <strong>Segurança do passageiro</strong>
+          <span class="menu-sub">Exigir documento de identificação (frente e verso) ou assumir o termo de responsabilidade</span>
+          <span class="selo selo-cinza" id="seloMenuSeguranca">DOCUMENTO NÃO EXIGIDO</span>
+        </span>
+        <svg class="chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+
+      <button class="menu-card" data-secao="veiculo" type="button">
+        <span class="icone-quadrado icone-preto">
+          <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>
+        </span>
+        <span class="menu-texto">
+          <strong>Dados do veículo</strong>
+          <span class="menu-sub" id="subMenuVeiculo">Modelo · Cor · Placa — tarifas</span>
+        </span>
+        <svg class="chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+    </div>
+    <p class="rodape-menu" id="rodapeMenu">Painel protegido pelo seu login. Não compartilhe sua senha.</p>
+  </section>
+
+  <!-- CORRIDAS + RELATÓRIO -->
+  <section id="view-corridas" class="oculto">
+    <div class="abas" id="abas">
+      <button class="aba sel-amarelo" data-aba="solicitadas" type="button">Solicitadas</button>
+      <button class="aba" data-aba="finalizadas" type="button">Finalizadas</button>
+      <button class="aba" data-aba="canceladas" type="button">Canceladas</button>
+    </div>
+    <div class="card" id="cardAvaliacaoMotorista" style="margin-bottom:14px"><p class="vazio">⭐ Avaliações: carregando…</p></div>
+    <div id="listaCorridas"><div class="card"><p class="vazio">Carregando…</p></div></div>
+
+    <div class="card" style="margin-top:22px">
+      <div class="rel-cab">
+        <h2>Relatório financeiro</h2>
+        <a class="btn-pill btn-preto btn-csv" id="btnCsv" href="/api/admin/relatorio.csv">Baixar CSV</a>
+      </div>
+      <p class="sub" style="margin-top:8px">Faturamento bruto − taxa do Mercado Pago (por método) − comissão marketplace (só sobre Mercado Pago) − gasto combustível ⛽ − outros gastos do veículo (card Consumo) = lucro. Escolha o período e confira cada corrida detalhada.</p>
+      <div class="pills-periodo" id="pillsPeriodo">
+        <button class="pill-periodo" data-periodo="hoje" type="button">Hoje</button>
+        <button class="pill-periodo" data-periodo="7dias" type="button">7 dias</button>
+        <button class="pill-periodo" data-periodo="30dias" type="button">30 dias</button>
+        <button class="pill-periodo sel" data-periodo="tudo" type="button">Tudo</button>
+      </div>
+      <div id="resumoRelatorio"></div>
+    </div>
+
+    <div class="card">
+      <h2>Valores para o cálculo</h2>
+      <p class="sub">Preencha uma vez: o relatório recalcula e salva.</p>
+      <p class="hint" style="margin:0 0 12px">Taxas do Mercado Pago são <b>estimativas editáveis</b>: preencha com as taxas da <b>sua conta</b> (Pix, crédito e débito separados). Quando a transação aprovada é sincronizada, o relatório usa a taxa real que veio da API. A comissão marketplace é <b>só sobre recebimento pelo Mercado Pago</b>, como serviço prestado. <b>Não se aplica</b> em dinheiro nem em Pix pela sua chave própria.</p>
+      <div class="grid-campos tres">
+        <div><label class="rotulo" for="finTaxaPix">Taxa MP — Pix (%)</label>
+          <input class="campo-input" id="finTaxaPix" type="number" step="0.01" min="0" inputmode="decimal" /></div>
+        <div><label class="rotulo" for="finTaxaCredito">Taxa MP — cartão de crédito (%)</label>
+          <input class="campo-input" id="finTaxaCredito" type="number" step="0.01" min="0" inputmode="decimal" /></div>
+        <div><label class="rotulo" for="finTaxaDebito">Taxa MP — cartão de débito (%)</label>
+          <input class="campo-input" id="finTaxaDebito" type="number" step="0.01" min="0" inputmode="decimal" /></div>
+        <div><label class="rotulo" for="finComissao">Comissão marketplace (% — só Mercado Pago)</label>
+          <input class="campo-input" id="finComissao" type="number" step="0.01" min="0" inputmode="decimal" /></div>
+      </div>
+      <div class="botoes-empilhados">
+        <button class="btn-pill btn-amarelo" id="btnFinanceiro" type="button">Salvar valores do financeiro</button>
+      </div>
+      <p class="msg oculto" id="msgFinanceiro"></p>
+    </div>
+
+    <div id="statsRelatorio"></div>
+    <h2 style="font-size:19px;font-weight:900;margin:20px 2px 12px" id="tituloDetalhadas">Cada corrida detalhada (0)</h2>
+    <div id="relatorioCorridas"></div>
+  </section>
+
+
+  <!-- CONTRATAR MOTORISTA -->
+  <section id="view-contratar" class="oculto">
+    <div class="card">
+      <h2>🤝 Contratar motorista</h2>
+      <p class="sub">Você pode contratar até <b>3 motoristas</b> e cobrar sua <b>% de cada corrida</b> deles. Gere o link de convite e mande para o motorista fazer o registro e login dele. Cada um só vê os dados dele — você acompanha corridas e faturamento dos seus em tempo real. Todo dia o sistema gera a <b>cobrança da comissão</b> de cada um, com os dados das corridas do dia. Serviço: <b>1% por motorista cadastrado</b> (3 motoristas = 3%).</p>
+      <div id="contratarResumo"><p class="vazio">Carregando…</p></div>
+      <label class="rotulo" for="comissaoContratado">Sua comissão em cada corrida do contratado (%)</label>
+      <input class="campo-input" id="comissaoContratado" type="number" step="0.5" min="0" max="100" inputmode="decimal" placeholder="Ex.: 10" />
+      <div class="botoes-empilhados">
+        <button class="btn-pill btn-amarelo" id="btnGerarConvite" type="button">Gerar link de convite</button>
+      </div>
+      <div id="conviteBox" class="oculto" style="margin-top:12px">
+        <label class="rotulo">Link para o motorista se registrar</label>
+        <div class="copia-cola" id="linkConvite"></div>
+        <div class="botoes-empilhados">
+          <button class="btn-pill btn-cinza" id="btnCopiarConvite" type="button">Copiar link</button>
+          <a class="btn-pill btn-verde" id="btnWhatsConvite" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Enviar pelo WhatsApp</a>
+        </div>
+      </div>
+      <p class="msg oculto" id="msgContratar"></p>
+    </div>
+    <div id="listaContratados"></div>
+    <div class="card">
+      <h2>🧾 Cobranças</h2>
+      <p class="sub">Comissão diária de cada contratado e serviço de 1% por motorista cadastrado. As do dia fecham sozinhas; o botão fecha também o dia de hoje.</p>
+      <div class="botoes-empilhados">
+        <button class="btn-pill btn-cinza" id="btnGerarCobrancas" type="button">Gerar cobranças de hoje</button>
+      </div>
+      <div id="listaCobrancas"><p class="vazio">Carregando…</p></div>
+      <div id="minhasCobrancas"></div>
+    </div>
+  </section>
+
+  <!-- CONSUMO E GASTO DO VEÍCULO -->
+  <section id="view-consumo" class="oculto">
+    <div class="card">
+      <h2>Consumo e gasto do veículo</h2>
+      <p class="sub">Só o consumo do carro: quanto ele faz por litro, preço do combustível, outros gastos (óleo, manutenção) e quanto gastou no período escolhido no relatório.</p>
+      <div class="grid-campos">
+        <div><label class="rotulo" for="finConsumo">Consumo do veículo (km/litro)</label>
+          <input class="campo-input" id="finConsumo" type="number" step="0.1" min="0" inputmode="decimal" /></div>
+        <div><label class="rotulo" for="finComb">Preço do combustível (R$/litro)</label>
+          <input class="campo-input" id="finComb" type="number" step="0.01" min="0" inputmode="decimal" /></div>
+      </div>
+      <div id="gastoVeiculoBox" style="margin-top:14px"><p class="vazio">Gasto do veículo: carregando…</p></div>
+      <h2 style="margin-top:22px">Outros gastos (opcional)</h2>
+      <p class="sub">Óleo, manutenção, pneu e o que mais gastar com o carro. Entra no gasto do veículo, no relatório e no Carnê-Leão, pela data lançada.</p>
+      <div id="listaOutrosGastos"></div>
+      <div class="grid-campos tres">
+        <div><label class="rotulo" for="ogDescricao">Descrição</label>
+          <input class="campo-input" id="ogDescricao" placeholder="Ex.: Troca de óleo" /></div>
+        <div><label class="rotulo" for="ogValor">Valor (R$)</label>
+          <input class="campo-input" id="ogValor" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00" /></div>
+        <div><label class="rotulo" for="ogData">Data</label>
+          <input class="campo-input" id="ogData" type="date" /></div>
+      </div>
+      <div class="botoes-empilhados">
+        <button class="btn-pill btn-cinza" id="btnAddOutroGasto" type="button">+ Adicionar outro gasto</button>
+      </div>
+      <div class="botoes-empilhados">
+        <button class="btn-pill btn-amarelo" id="btnVeiculoConsumo" type="button">Salvar consumo do veículo</button>
+      </div>
+      <p class="msg oculto" id="msgVeiculoConsumo"></p>
+    </div>
+  </section>
+
+  <!-- PREÇO DINÂMICO -->
+  <section id="view-dinamico" class="oculto">
+    <div class="card">
+      <div class="cab-card">
+        <span class="icone-quadrado icone-amarelo">
+          <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5 4.5 13.5H11L9.5 21.5 19 10h-6.5Z"/></svg>
+        </span>
+        <div class="cab-texto">
+          <h2>Preço dinâmico</h2>
+          <span class="selo selo-cinza" id="seloDinamico">DESLIGADO</span>
+        </div>
+      </div>
+      <p class="sub">Cadastre os horários de pico (dias da semana + hora de início e fim + acréscimo em <b>R$ fixo</b> ou <b>%</b>). Na hora da corrida, se cair numa faixa ativa, o acréscimo entra <b>automático</b> no valor e o passageiro vê antes de pedir. Faixa cruzando a meia-noite funciona: ex. <b>22:00 às 02:00</b> vale da noite do dia marcado até a madrugada seguinte. Fora do pico, nada muda.</p>
+      <div id="dinamicoAgoraBox"></div>
+      <label class="rotulo" for="dinamicoAtivo">Preço dinâmico ligado?</label>
+      <select class="campo-input" id="dinamicoAtivo">
+        <option value="sim">Sim — aplicar automático nos horários de pico</option>
+        <option value="nao">Não — desligado, valor normal sempre</option>
+      </select>
+      <div id="listaFaixasDinamico"></div>
+      <div class="botoes-empilhados">
+        <button class="btn-pill btn-cinza" id="btnNovaFaixa" type="button">+ Adicionar faixa de horário de pico</button>
+        <button class="btn-pill btn-amarelo" id="btnDinamicoSalvar" type="button">Salvar preço dinâmico</button>
+      </div>
+      <p class="msg oculto" id="msgDinamico"></p>
+    </div>
+  </section>
+
+  <!-- PAGAMENTOS -->
+  <section id="view-pagamentos" class="oculto">
+    <div class="card">
+      <div class="cab-card">
+        <span class="icone-quadrado icone-verde">
+          <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 20.5 12 12 20.5 3.5 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+        </span>
+        <div class="cab-texto">
+          <h2>Pix do motorista</h2>
+          <span class="selo selo-cinza" id="seloPix">INATIVO</span>
+        </div>
+      </div>
+      <p class="sub">Sua própria chave Pix. Ao gerar a cobrança numa corrida, o QR Code aparece grande na tela do passageiro — e quem confirma o pagamento é você.</p>
+      <div class="grid-campos">
+        <div><label class="rotulo" for="pixChave">Sua chave Pix</label>
+          <input class="campo-input" id="pixChave" placeholder="Telefone com DDD, CPF, CNPJ, e-mail ou chave aleatória" />
+          <p class="hint">Telefone ganha +55 sozinho; CPF/CNPJ só dígitos.</p></div>
+        <div><label class="rotulo" for="pixNome">Nome do recebedor</label>
+          <input class="campo-input" id="pixNome" placeholder="Como aparece no banco" /></div>
+        <div><label class="rotulo" for="pixCidade">Cidade do recebedor</label>
+          <input class="campo-input" id="pixCidade" placeholder="Ex.: Franca" /></div>
+      </div>
+      <div class="botoes-empilhados">
+        <button class="btn-pill btn-verde" id="btnPix" type="button">Salvar chave Pix</button>
+        <button class="btn-pill btn-outline-vermelho oculto" id="btnPixRemover" type="button">Remover Pix</button>
+      </div>
+      <p class="msg oculto" id="msgPix"></p>
+      <div class="qr-conferencia oculto" id="qrConfBox">
+        <p class="sub" style="margin-bottom:10px"><b>QR de conferência (sem valor)</b> — leia com o app do seu banco para conferir se a chave é sua:</p>
+        <img id="qrConf" alt="QR Pix de conferência" />
+        <div class="copia-cola" id="qrConfCopia"></div>
+        <button class="btn-pill btn-cinza" id="btnCopiarConf" type="button">Copiar código Pix</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="cab-card">
+        <span class="icone-quadrado icone-mp">
+          <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19"/></svg>
+        </span>
+        <div class="cab-texto">
+          <h2>Mercado Pago</h2>
+          <span class="selo selo-cinza" id="seloMp">INATIVO</span>
+        </div>
+      </div>
+      <ol class="lista-numerada">
+        <li>Toque em <b>Autorizar Mercado Pago</b> e autorize na sua conta.</li>
+        <li>Baixe o arquivo <b>.txt</b> gerado na autorização.</li>
+        <li>Envie o arquivo aqui no botão preto — os campos preenchem sozinhos.</li>
+      </ol>
+      <div class="botoes-empilhados" style="margin-top:0">
+        <a class="btn-pill btn-mp" href="https://wfsvp.onrender.com/auth2/mercadopago" target="_blank" rel="noopener">Autorizar Mercado Pago</a>
+        <button class="btn-pill btn-preto" id="btnMpUpload" type="button">Upload do arquivo .txt</button>
+        <input type="file" id="mpArquivo" accept=".txt,.json" class="oculto" />
+      </div>
+      <p class="msg oculto" id="msgMp"></p>
+      <div class="grid-campos" style="margin-top:16px">
+        <div><label class="rotulo" for="mpAccessToken">Access token</label>
+          <input class="campo-input" id="mpAccessToken" autocomplete="off" placeholder="Cole ou envie o .txt" /></div>
+        <div><label class="rotulo" for="mpPublicKey">Public key</label>
+          <input class="campo-input" id="mpPublicKey" autocomplete="off" placeholder="Cole ou envie o .txt" /></div>
+        <div><label class="rotulo" for="mpUserId">User ID</label>
+          <input class="campo-input" id="mpUserId" autocomplete="off" /></div>
+        <div><label class="rotulo" for="mpRefreshToken">Refresh token</label>
+          <input class="campo-input" id="mpRefreshToken" autocomplete="off" /></div>
+        <div><label class="rotulo" for="mpExpiracao">Expiração</label>
+          <input class="campo-input" id="mpExpiracao" autocomplete="off" /></div>
+      </div>
+      <h3 style="margin:18px 0 4px">URLs para cadastrar no Mercado Pago</h3>
+      <p class="hint" style="margin:0 0 12px">Webhook (notificações) e direcionamento depois do pagamento. Já vêm preenchidas com o seu servidor — copie e cadastre no Mercado Pago, ou troque aqui. O pagamento da corrida é Pix ou cartão, em <b>parcela única</b>.</p>
+      <div class="grid-campos">
+        <div><label class="rotulo" for="mpWebhook">URL webhook (notificações)</label>
+          <input class="campo-input" id="mpWebhook" autocomplete="off" /></div>
+        <div><label class="rotulo" for="mpSuccess">URL direcionamento — sucesso</label>
+          <input class="campo-input" id="mpSuccess" autocomplete="off" /></div>
+        <div><label class="rotulo" for="mpFailure">URL direcionamento — recusado</label>
+          <input class="campo-input" id="mpFailure" autocomplete="off" /></div>
+      </div>
+      <div class="botoes-empilhados">
+        <button class="btn-pill btn-cinza" type="button" data-copiar-url="mpWebhook">Copiar URL webhook</button>
+        <button class="btn-pill btn-cinza" type="button" data-copiar-url="mpSuccess">Copiar URL sucesso</button>
+        <button class="btn-pill btn-cinza" type="button" data-copiar-url="mpFailure">Copiar URL recusado</button>
+      </div>
+      <div class="botoes-empilhados">
+        <button class="btn-pill btn-mp" id="btnMpSalvar" type="button">Salvar Mercado Pago</button>
+        <button class="btn-pill btn-outline-vermelho oculto" id="btnMpRemover" type="button">Remover Mercado Pago</button>
+      </div>
+      <p class="hint" style="margin-top:13px">Os tokens aparecem mascarados nesta tela e ficam guardados só neste servidor. Nunca envie o arquivo .txt nem os tokens para ninguém. Cada painel salva sozinho: salvar o Pix não mexe no Mercado Pago, e vice-versa.</p>
+    </div>
+    <div class="card">
+      <h2>Sincronizar transações aprovadas</h2>
+      <p class="sub">Puxa da API do Mercado Pago (com a sua credencial) só as transações <b>aprovadas (approved)</b> e salva no banco sem duplicar — sincronizar de novo atualiza, não repete. É esse controle que alimenta o <b>Carnê-Leão 🦁</b>.</p>
+      <div class="botoes-empilhados" style="margin-top:0">
+        <button class="btn-pill btn-mp" id="btnMpSincronizar" type="button">Sincronizar agora</button>
+      </div>
+      <p class="msg oculto" id="msgMpSync"></p>
+      <p class="hint" id="mpUltimaSync"></p>
+      <p class="hint">Para puxar todo dia sozinho, agende a rotina diária (comando ou cron) como está no README do sistema.</p>
+    </div>
+  </section>
+
+  <!-- GOOGLE MAPS -->
+  <section id="view-google" class="oculto">
+    <div class="card">
+      <div class="cab-card">
+        <span class="icone-quadrado icone-azul">
+          <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11Z"/><circle cx="12" cy="10" r="2.8"/></svg>
+        </span>
+        <div class="cab-texto">
+          <h2>Chave da API do Google Maps</h2>
+          <span class="selo selo-cinza" id="seloGoogle">INATIVO</span>
+        </div>
+      </div>
+      <p class="sub" id="textoStatusGoogle"></p>
+      <label class="rotulo" for="googleChave">Chave API Google Maps</label>
+      <input class="campo-input" id="googleChave" placeholder="Cole a chave aqui" autocomplete="off" />
+      <p class="hint" id="googleAtual"></p>
+      <div class="botoes-empilhados">
+        <button class="btn-pill btn-azul" id="btnGoogleSalvar" type="button">Salvar chave do Google</button>
+        <button class="btn-pill btn-cinza" id="btnGoogleTestar" type="button">Testar a chave</button>
+      </div>
+      <div id="resultadoGoogle"></div>
+    </div>
+
+    <div class="card">
+      <h2>Consumo do mês</h2>
+      <p class="sub">Contador interno das chamadas que <b>este sistema</b> fez ao Google, para você acompanhar até o limite que configurou. O consumo oficial, o limite grátis e a cobrança são os do <b>Google Cloud Console</b> — confira lá.</p>
+      <div id="googleConsumoBox"><p class="vazio">Carregando consumo…</p></div>
+      <h3>Seu limite / crédito (editável)</h3>
+      <p class="hint" style="margin:0 0 12px">Preencha com o que você conferiu no Google Cloud Console. O sistema avisa ao chegar em 80% e em 100% do limite de chamadas.</p>
+      <div class="grid-campos tres">
+        <div><label class="rotulo" for="googleLimite">Limite de chamadas no mês</label>
+          <input class="campo-input" id="googleLimite" type="number" step="1" min="0" inputmode="numeric" placeholder="Ex.: 10000" /></div>
+        <div><label class="rotulo" for="googleCredito">Crédito grátis (US$)</label>
+          <input class="campo-input" id="googleCredito" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Ex.: 200" /></div>
+        <div><label class="rotulo" for="googleCusto">Custo estimado por chamada (US$)</label>
+          <input class="campo-input" id="googleCusto" type="number" step="0.0001" min="0" inputmode="decimal" placeholder="Ex.: 0.005" /></div>
+      </div>
+      <div class="botoes-empilhados">
+        <button class="btn-pill btn-azul" id="btnGoogleConsumoSalvar" type="button">Salvar limite e crédito</button>
+      </div>
+      <p class="msg oculto" id="msgGoogleConsumo"></p>
+    </div>
+
+    <div class="card">
+      <h2>Vídeo: como pegar a chave</h2>
+      <p class="sub">Assista e siga o passo a passo abaixo. Sem chave, o sistema segue funcionando com OpenStreetMap.</p>
+      <div class="video-box" id="videoBox">
+        <button class="video-play" id="btnVideo" type="button">
+          <span>
+            <span class="play-circulo">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5Z"/></svg>
+            </span>
+            <strong>Assistir: criando a chave no Google Cloud</strong>
+          </span>
+        </button>
+      </div>
+      <ol class="lista-passos">
+        <li>Entre em <b>console.cloud.google.com</b> com sua conta Google e crie um projeto.</li>
+        <li>Ative o <b>faturamento (billing)</b> do projeto — sem isso o Google recusa a chave.</li>
+        <li>Em <b>APIs e serviços → Biblioteca</b>, ative a <b>Geocoding API</b> e a <b>Directions API</b>.</li>
+        <li>Em <b>APIs e serviços → Credenciais → Criar credenciais → Chave de API</b>, gere a chave.</li>
+        <li>Restringa a chave para as APIs Geocoding e Directions e, se possível, para o domínio do seu site.</li>
+        <li>Cole a chave no campo acima, toque em <b>Salvar chave do Google</b> e depois em <b>Testar a chave</b>.</li>
+      </ol>
+      <a class="link-azul" href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Abrir o passo a passo no Google Cloud →</a>
+    </div>
+  </section>
+
+  <!-- CARNÊ-LEÃO -->
+  <section id="view-carneleao" class="oculto">
+    <div class="card">
+      <div class="cab-card">
+        <span class="icone-quadrado icone-amarelo" style="font-size:28px">🦁</span>
+        <div class="cab-texto">
+          <h2>Carnê-Leão 🦁</h2>
+          <span class="selo selo-amarelo">CONTROLE PARA CONFERÊNCIA</span>
+        </div>
+      </div>
+      <div class="faixa faixa-amarela">Confira os valores com seu contador antes de declarar ou pagar imposto. Este relatório <b>não calcula alíquota nem imposto automaticamente</b> — isso depende dos seus dados fiscais completos e da sua atividade.</div>
+      <label class="rotulo" for="carneMes">Mês</label>
+      <input class="campo-input" id="carneMes" type="month" />
+      <div class="botoes-empilhados">
+        <button class="btn-pill btn-amarelo" id="btnCarneBuscar" type="button">Ver o mês</button>
+        <a class="btn-pill btn-preto" id="btnCarneCsv" href="/api/admin/carne-leao.csv">Baixar CSV</a>
+        <a class="btn-pill btn-cinza" id="btnCarnePdf" href="/api/admin/carne-leao.pdf">Baixar PDF</a>
+        <a class="btn-pill btn-cinza" id="btnCarneHtml" href="/api/admin/carne-leao.html" target="_blank" rel="noopener">Abrir para imprimir</a>
+      </div>
+      <p class="hint">As transações aprovadas vêm da sincronização em <b>Pagamentos → Sincronizar agora</b>.</p>
+    </div>
+    <div id="carneBox"><div class="card"><p class="vazio">Escolha o mês e toque em Ver o mês.</p></div></div>
+  </section>
+
+  <!-- VÍDEO DA ENTREGA / CLOUDINARY -->
+  <section id="view-cloudinary" class="oculto">
+    <div class="card">
+      <div class="cab-card">
+        <span class="icone-quadrado icone-preto">
+          <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="15" height="14" rx="3"/><path d="m17.5 10.5 4-2.5v8l-4-2.5"/></svg>
+        </span>
+        <div class="cab-texto">
+          <h2>Vídeo da entrega — Cloudinary</h2>
+          <span class="selo selo-cinza" id="seloCloudinary">VIA WHATSAPP</span>
+        </div>
+      </div>
+      <p class="sub">Com o Cloudinary configurado, o vídeo obrigatório da entrega sobe direto do aparelho do cliente e você assiste aqui no painel pela URL salva na corrida. <b>Sem Cloudinary (ou se o upload falhar), a entrega não trava:</b> o cliente envia o vídeo pelo WhatsApp e a corrida fica marcada <b>“vídeo via WhatsApp”</b> no painel.</p>
+      <div class="grid-campos">
+        <div><label class="rotulo" for="cloudName">Cloud name</label>
+          <input class="campo-input" id="cloudName" autocomplete="off" placeholder="Nome da sua conta Cloudinary" /></div>
+        <div><label class="rotulo" for="cloudPreset">Upload preset (unsigned)</label>
+          <input class="campo-input" id="cloudPreset" autocomplete="off" placeholder="Preset unsigned criado no Cloudinary" /></div>
+      </div>
+      <div class="faixa faixa-amarela">Use só preset <b>unsigned</b> aqui. O <b>api_secret</b> nunca vai para o navegador do cliente: ele só fica no <b>servidor</b> (.env ou upload do .txt) para puxar consumo e limite da <b>API do Cloudinary</b>.</div>
+      <ol class="lista-passos">
+        <li>Crie a conta no <b>cloudinary.com</b> e copie o <b>cloud name</b> do painel.</li>
+        <li>Em <b>Settings → Upload → Upload presets</b>, crie um preset com <b>Signing mode: Unsigned</b> (só vídeo, se quiser limitar).</li>
+        <li>Cole cloud name e preset aqui e salve. Para desligar e voltar ao WhatsApp, salve os dois vazios.</li>
+      </ol>
+      <div class="botoes-empilhados">
+        <button class="btn-pill btn-amarelo" id="btnCloudinarySalvar" type="button">Salvar Cloudinary</button>
+      </div>
+      <p class="msg oculto" id="msgCloudinary"></p>
+      <div class="botoes-empilhados">
+        <button class="btn-pill btn-preto" id="btnCloudinaryUploadTxt" type="button">Upload do .txt do Cloudinary</button>
+        <input type="file" id="cloudinaryArquivoTxt" accept=".txt,.json" class="oculto" />
+      </div>
+      <p class="hint">O .txt pode ter <b>cloud_name</b>, <b>upload_preset</b> (unsigned), <b>api_key</b> (fica mascarada) e <b>api_secret</b> (guardado só no servidor para a API de consumo/limite; nunca aparece na tela).</p>
+      <p class="hint" id="cloudinaryApiKeyAtual"></p>
+      <div id="cloudinaryStatusBox"></div>
+      <div class="botoes-empilhados">
+        <button class="btn-pill btn-preto" id="btnCloudinaryTestar" type="button">Testar upload no Cloudinary agora</button>
+      </div>
+      <p class="msg oculto" id="msgCloudinaryTeste"></p>
+    </div>
+
+    <div class="card" id="cardAlertasCloudinary">
+      <h2>Alertas para configurar</h2>
+      <p class="sub">Quando um passageiro se cadastra com documento pendente ou uma entrega vai sem Cloudinary, o alerta fica registrado aqui até você configurar.</p>
+      <div id="alertasCloudinaryBox"><p class="vazio">Nenhum alerta pendente.</p></div>
+      <div class="botoes-empilhados">
+        <button class="btn-pill btn-cinza" id="btnAlertasResolver" type="button">Marcar alertas como resolvidos</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Não sabe configurar? Compre a credencial — R$ 25,00</h2>
+      <p class="sub">Serviço por fora de configuração/credencial Cloudinary para quem não sabe configurar, por <b>R$ 25,00 fixos</b>. Toque no botão para comprar ou chamar no WhatsApp.</p>
+      <div class="botoes-empilhados" style="margin-top:0">
+        <button class="btn-pill btn-amarelo" id="btnComprarConfiguracao" type="button">Comprar credencial Cloudinary — R$ 25,00</button>
+        <a class="btn-pill btn-verde" id="btnComprarWhatsapp" href="#" target="_blank" rel="noopener">Chamar no WhatsApp para comprar</a>
+      </div>
+      <p class="msg oculto" id="msgCompraConfiguracao"></p>
+      <p class="hint" id="tokenLojaStatus"></p>
+      <div class="grid-campos">
+        <div><label class="rotulo" for="servicoWhatsapp">WhatsApp de compra (configurável)</label>
+          <input class="campo-input" id="servicoWhatsapp" inputmode="tel" placeholder="DDD + número" /></div>
+        <div><label class="rotulo" for="servicoMensagem">Mensagem do WhatsApp de compra</label>
+          <input class="campo-input" id="servicoMensagem" placeholder="Mensagem pronta da compra" /></div>
+      </div>
+      <div class="botoes-empilhados">
+        <button class="btn-pill btn-preto" id="btnServicoSalvar" type="button">Salvar contato da compra</button>
+      </div>
+      <p class="hint">O <b>access_token_loja</b> fica só no <b>.env</b> do servidor (<b>ACCESS_TOKEN_LOJA</b>), nunca nesta tela, no banco ou no zip. Com o token da loja no .env, o botão abre o checkout de <b>R$ 25,00</b>; sem isso, abre o WhatsApp de compra.</p>
+    </div>
+
+    <div class="card">
+      <h2>Consumo do Cloudinary</h2>
+      <p class="sub">Limite e consumo oficiais vêm da <b>API da sua conta Cloudinary</b> — aqui você <b>não configura limite</b> (o Cloudinary é diferente do Google). Abaixo, o oficial da API quando a credencial do servidor estiver configurada, e o contador interno/estimado dos uploads feitos pelo sistema.</p>
+      <div id="cloudinaryConsumoBox"><p class="vazio">Carregando consumo…</p></div>
+    </div>
+  </section>
+
+  <!-- QR CODE DO CARRO -->
+  <section id="view-qrcarro" class="oculto">
+    <div class="card">
+      <h2>QR Code para colar no carro</h2>
+      <p class="sub">Imprima a arte e cole no banco de trás: o cliente aponta a câmera, cai direto na tela de pedir corrida e a mensagem chega no seu WhatsApp.</p>
+      <label class="rotulo" for="qrEndereco">Endereço público do sistema</label>
+      <input class="campo-input" id="qrEndereco" placeholder="https://seu-sistema.onrender.com" />
+      <p class="hint">É o endereço definitivo onde o sistema está online. Se mudar de endereço depois de imprimir, o QR colado para de funcionar.</p>
+      <div id="qrAviso"></div>
+      <div class="qr-conferencia" style="border-top:0;padding-top:6px">
+        <img id="qrArte" alt="Arte do QR Code do carro" style="width:280px;height:auto;max-width:85vw" />
+        <p class="hint" id="qrEnderecoAtual"></p>
+      </div>
+      <div class="botoes-empilhados">
+        <button class="btn-pill btn-amarelo" id="btnQrSalvar" type="button">Salvar endereço e gerar QR Code</button>
+        <a class="btn-pill btn-preto" href="/api/admin/qr-carro.png" download>Baixar arte (imagem PNG)</a>
+        <a class="btn-pill btn-cinza" href="/api/admin/qr-carro.pdf" download>Baixar arte (PDF para imprimir)</a>
+      </div>
+      <p class="msg oculto" id="msgQr"></p>
+    </div>
+  </section>
+
+  <!-- SEGURANÇA DO PASSAGEIRO -->
+  <section id="view-seguranca" class="oculto">
+    <div class="card">
+      <div class="cab-card">
+        <span class="icone-quadrado icone-amarelo">
+          <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6Z"/><path d="m9 12 2 2 4-4.5"/></svg>
+        </span>
+        <div class="cab-texto">
+          <h2>Documento do passageiro</h2>
+          <span class="selo selo-cinza" id="seloSeguranca">NÃO EXIGIDO</span>
+        </div>
+      </div>
+      <p class="sub">Você escolhe: exigir documento de identificação do passageiro para a sua segurança, ou não exigir. Se exigir, no registro do passageiro aparecem os uploads da <b>frente</b> e do <b>verso</b>, enviados só pelo <b>Cloudinary</b> — <b>nunca pelo WhatsApp</b>, por medidas de segurança — e você vê o documento aqui no painel, na corrida dele.</p>
+      <label class="rotulo" for="segExigir">Exigir documento de identificação do passageiro?</label>
+      <select class="campo-input" id="segExigir">
+        <option value="sim">Sim — exigir frente e verso no registro</option>
+        <option value="nao">Não — não exigir documento</option>
+      </select>
+      <div class="faixa faixa-amarela oculto" id="caixaTermo">
+        <label style="display:flex;gap:11px;align-items:flex-start;cursor:pointer">
+          <input type="checkbox" id="segTermo" style="width:22px;height:22px;flex:none;margin-top:2px" />
+          <span><b>Termo de responsabilidade:</b> eu, motorista, escolhi <b>não exigir</b> documento de identificação do passageiro e assumo a responsabilidade por essa escolha. O aceite fica registrado com data e meu nome.</span>
+        </label>
+        <p class="hint" id="termoRegistrado"></p>
+      </div>
+      <div class="faixa faixa-amarela oculto" id="avisoCloudinaryDoc">⚠️ Cloudinary ainda não configurado: o cadastro do passageiro <b>prossegue com documento pendente</b> e você recebe <b>alerta no painel</b> para configurar. Documento <b>não vai por WhatsApp</b>.</div>
+      <div class="botoes-empilhados">
+        <button class="btn-pill btn-amarelo" id="btnSegurancaSalvar" type="button">Salvar segurança do passageiro</button>
+      </div>
+      <p class="msg oculto" id="msgSeguranca"></p>
+    </div>
+  </section>
+
+  <!-- DADOS DO VEÍCULO -->
+  <section id="view-veiculo" class="oculto">
+    <div class="card">
+      <h2>Veículo</h2>
+      <div class="grid-campos tres" style="margin-top:12px">
+        <div><label class="rotulo" for="vModelo">Modelo</label>
+          <input class="campo-input" id="vModelo" placeholder="Modelo do veículo" /></div>
+        <div><label class="rotulo" for="vPlaca">Placa</label>
+          <input class="campo-input" id="vPlaca" placeholder="Placa do veículo" style="text-transform:uppercase" /></div>
+        <div><label class="rotulo" for="vCor">Cor</label>
+          <input class="campo-input" id="vCor" placeholder="Cor do veículo" /></div>
+        <div><label class="rotulo" for="vAno">Ano</label>
+          <input class="campo-input" id="vAno" inputmode="numeric" placeholder="Ex.: 2022" /></div>
+        <div><label class="rotulo" for="vNomeMotorista">Nome do motorista</label>
+          <input class="campo-input" id="vNomeMotorista" placeholder="Como o cliente te conhece" /></div>
+        <div><label class="rotulo" for="vWhatsapp">WhatsApp do motorista</label>
+          <input class="campo-input" id="vWhatsapp" inputmode="tel" placeholder="DDD + número" />
+          <p class="hint">É o WhatsApp que recebe as corridas. Edite aqui quando precisar trocar.</p></div>
+      </div>
+      <div class="qr-conferencia oculto" id="fotoVeiculoBox">
+        <p class="sub" style="margin-bottom:10px"><b>Foto do veículo</b></p>
+        <img id="fotoVeiculoImg" alt="Foto do veículo" style="width:280px;height:auto;max-width:85vw" />
+      </div>
+      <div class="botoes-empilhados">
+        <button class="btn-pill btn-preto" id="btnFotoVeiculo" type="button">Enviar / trocar foto do veículo</button>
+        <input type="file" id="fotoVeiculoArquivo" accept="image/*" class="oculto" />
+      </div>
+      <p class="msg oculto" id="msgFoto"></p>
+      <div class="qr-conferencia oculto" id="fotoPerfilBox">
+        <p class="sub" style="margin-bottom:10px"><b>Sua foto de perfil</b> — o passageiro vê quem vai buscar ele, por segurança.</p>
+        <img id="fotoPerfilImg" alt="Foto de perfil do motorista" style="width:140px;height:140px;object-fit:cover;border-radius:50%" />
+      </div>
+      <div class="botoes-empilhados">
+        <button class="btn-pill btn-preto" id="btnFotoPerfil" type="button">Enviar / trocar minha foto de perfil</button>
+        <input type="file" id="fotoPerfilArquivo" accept="image/*" class="oculto" />
+      </div>
+      <p class="msg oculto" id="msgFotoPerfil"></p>
+    </div>
+
+    <div class="card">
+      <h2>Tarifas</h2>
+      <div class="grid-campos tres" style="margin-top:12px">
+        <div><label class="rotulo" for="vPrecoKm">Preço por km (R$)</label>
+          <input class="campo-input" id="vPrecoKm" type="number" step="0.01" min="0" inputmode="decimal" /></div>
+        <div><label class="rotulo" for="vTaxaBase">Taxa base / bandeirada (R$)</label>
+          <input class="campo-input" id="vTaxaBase" type="number" step="0.01" min="0" inputmode="decimal" /></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Espera e cancelamento</h2>
+      <div class="grid-campos tres" style="margin-top:12px">
+        <div><label class="rotulo" for="vMinGratis">Espera grátis (min)</label>
+          <input class="campo-input" id="vMinGratis" type="number" step="1" min="0" inputmode="numeric" /></div>
+        <div><label class="rotulo" for="vTaxaMinuto">Espera depois (R$/min)</label>
+          <input class="campo-input" id="vTaxaMinuto" type="number" step="0.01" min="0" inputmode="decimal" /></div>
+        <div><label class="rotulo" for="vTaxaCanc">Taxa de cancelamento (R$)</label>
+          <input class="campo-input" id="vTaxaCanc" type="number" step="0.01" min="0" inputmode="decimal" /></div>
+      </div>
+      <p class="hint">Passageiro cancelando depois do aceite paga a taxa; antes do aceite é grátis; você cancelando nunca cobra.</p>
+    </div>
+
+    <div class="preview-preto">
+      <small>COMO O PASSAGEIRO VÊ</small>
+      <div class="preview-linha">
+        <span class="icone-quadrado icone-amarelo">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11"/><path d="M3 17v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4"/><path d="M3 17h18"/><circle cx="7" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/></svg>
+        </span>
+        <div>
+          <strong id="previewNome">Modelo · Cor</strong>
+          <span id="previewDetalhe">Placa</span>
+        </div>
+        <div class="preview-valor">
+          <strong id="previewValor">R$ 0,00</strong>
+          <span>a partir de</span>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-pill btn-amarelo" id="btnVeiculo" type="button">Salvar dados do veículo</button>
+    <p class="msg oculto" id="msgVeiculo"></p>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dinheiro = v => Number(v || 0).toLocaleString("pt-BR", {style:"currency", currency:"BRL"});
+const kmTxt = v => String(Number(v || 0).toFixed(1)).replace(".", ",") + " km";
+
+let CFG = null, CORRIDAS = [], AVALIACAO_MOTORISTA = null, aba = "solicitadas", periodo = "tudo", secaoAtual = null;
+let somLigado = localStorage.getItem("somAdmin") !== "off";
+let idsConhecidos = null, locWatch = null, locAtual = null;
+let mapasCorrida = {};
+let esperaBases = {}; // id -> {segundos, em}
+let assinaturaCorridas = null, assinaturaRelatorio = null;
+
+const SECOES = {
+  contratar: ["Contratar motorista", "Até 3 motoristas, sua % por corrida, faturamento em tempo real e cobrança diária."],
+  corridas: ["Corridas", "Solicitadas e em andamento, finalizadas, canceladas e o relatório financeiro."],
+  consumo: ["Consumo e gasto do veículo", "Só as configurações de consumo do carro: km/litro, preço do combustível e gasto no período."],
+  dinamico: ["Preço dinâmico", "Acréscimo automático nos horários de pico que você cadastrar: dias, horas e valor em R$ ou %."],
+  pagamentos: ["Pagamentos", "Pix do motorista com QR Code na tela do passageiro e Mercado Pago."],
+  google: ["Google Maps", "Chave da API, status, consumo do mês e vídeo de como pegar a chave."],
+  carneleao: ["Carnê-Leão 🦁", "Receitas do mês, taxas, comissão e transações aprovadas para conferir com o contador."],
+  cloudinary: ["Vídeo da entrega", "Cloudinary, alertas, compra de configuração e consumo do mês."],
+  seguranca: ["Segurança do passageiro", "Exigir documento de identificação (frente e verso, só Cloudinary) ou assumir o termo de responsabilidade."],
+  veiculo: ["Dados do veículo", "Modelo, placa, cor, ano, foto, nome e WhatsApp do motorista, tarifas, espera e cancelamento."],
+  qrcarro: ["QR Code do carro", "Arte pronta para imprimir e colar no banco de trás do carro."],
+};
+
+// ---------- som + vibração ----------
+let audioCtx = null;
+function tocar(vezes = 3) {
+  if (!somLigado) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    for (let i = 0; i < vezes; i++) {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.frequency.value = 740; o.connect(g); g.connect(audioCtx.destination);
+      const t = audioCtx.currentTime + i * 0.3;
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.exponentialRampToValueAtTime(0.3, t + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+      o.start(t); o.stop(t + 0.28);
+    }
+  } catch (e) {}
+  if (navigator.vibrate) navigator.vibrate([220, 100, 220]);
+}
+function desenharSom() {
+  $("btnSom").innerHTML =
+    (somLigado
+      ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9.5 9.5 0 0 1 0 13"/></svg>Som ligado'
+      : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4Z"/><path d="m16 9 5 6M21 9l-5 6"/></svg>Som desligado');
+  $("textoSom").textContent = somLigado
+    ? "Alerta sonoro ligado: corrida nova toca e vibra com esta página aberta."
+    : "Alerta sonoro desligado: toque na pill para ligar o som de corrida nova.";
+}
+$("btnSom").onclick = () => {
+  somLigado = !somLigado;
+  localStorage.setItem("somAdmin", somLigado ? "on" : "off");
+  desenharSom();
+  if (somLigado) tocar(1);
+};
+
+// ---------- navegação: menu abre só a sua tela ----------
+function mostrarSecao(secao) {
+  secaoAtual = secao;
+  $("view-menu").classList.toggle("oculto", !!secao);
+  Object.keys(SECOES).forEach(s => $("view-" + s).classList.toggle("oculto", s !== secao));
+  if (secao) {
+    $("tituloHeader").textContent = SECOES[secao][0];
+    $("subtituloSecao").textContent = SECOES[secao][1];
+  } else {
+    $("tituloHeader").textContent = "Motorista";
+    $("subtituloSecao").textContent = "Escolha uma área para gerenciar suas corridas.";
+  }
+  window.scrollTo(0, 0);
+  if (secao === "google") carregarConsumoGoogle();
+  if (secao === "cloudinary") carregarConsumoCloudinary();
+  if (secao === "carneleao") carregarCarneLeao();
+  if (secao === "contratar") carregarContratados();
+}
+document.querySelectorAll("[data-secao]").forEach(b => b.onclick = () => mostrarSecao(b.dataset.secao));
+$("btnVoltar").onclick = () => {
+  if (secaoAtual) mostrarSecao(null);
+  else window.location.href = "/";
+};
+
+async function api(url, opcoes) {
+  const r = await fetch(url, opcoes);
+  return r.json();
+}
+function postJson(url, dados) {
+  return api(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(dados || {})});
+}
+function msg(id, texto, ok = true) {
+  const el = $(id);
+  el.textContent = texto;
+  el.className = "msg " + (ok ? "ok" : "erro");
+  el.classList.toggle("oculto", !texto);
+}
+function seloAtivo(el, ativo, textoAtivo, textoInativo, classeAtivo) {
+  el.textContent = ativo ? textoAtivo : textoInativo;
+  el.className = "selo " + (ativo ? (classeAtivo || "selo-verde") : "selo-cinza");
+}
+
+// ---------- preço dinâmico ----------
+let FAIXAS_DINAMICO = [];
+const DIAS_ROTULOS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+function rotuloAcrescimoFaixa(f) {
+  return f.tipo === "percent"
+    ? "+" + String(f.valor).replace(".", ",") + "%"
+    : "+R$ " + Number(f.valor || 0).toFixed(2).replace(".", ",");
+}
+function desenharFaixasDinamico() {
+  const box = $("listaFaixasDinamico");
+  if (!FAIXAS_DINAMICO.length) {
+    box.innerHTML = `<div class="faixa faixa-amarela">Nenhuma faixa de horário de pico cadastrada ainda. Toque em <b>+ Adicionar faixa</b>, escolha dias, horas e acréscimo, ligue o dinâmico e salve.</div>`;
+    return;
+  }
+  box.innerHTML = FAIXAS_DINAMICO.map((f, i) => `
+    <div class="faixa-pico ${f.ativo ? "" : "desligada"}" data-faixa="${i}">
+      <div class="faixa-pico-cab">
+        <strong>⚡ Faixa ${i + 1} · ${esc(rotuloAcrescimoFaixa(f))}</strong>
+        <span class="selo ${f.ativo ? "selo-amarelo" : "selo-cinza"}">${f.ativo ? "ATIVA" : "DESLIGADA"}</span>
+        <button class="btn-texto-vermelho" style="width:auto;padding:6px" data-remover-faixa="${i}" type="button">Remover</button>
+      </div>
+      <label class="rotulo">Nome da faixa</label>
+      <input class="campo-input" data-campo="nome" value="${esc(f.nome || "Horário de pico")}" maxlength="40" placeholder="Ex.: Pico da tarde" style="margin-bottom:13px" />
+      <label class="rotulo">Dias da semana</label>
+      <div class="dias-pills">${DIAS_ROTULOS.map((d, dia) =>
+        `<button class="dia-pill ${(f.dias || []).includes(dia) ? "sel" : ""}" data-dia="${dia}" type="button">${d}</button>`).join("")}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:13px">
+        <div><label class="rotulo">Começa às</label>
+          <input class="campo-input" data-campo="inicio" type="time" value="${esc(f.inicio || "17:00")}" /></div>
+        <div><label class="rotulo">Termina às</label>
+          <input class="campo-input" data-campo="fim" type="time" value="${esc(f.fim || "19:00")}" /></div>
+        <div><label class="rotulo">Acréscimo em</label>
+          <select class="campo-input" data-campo="tipo">
+            <option value="fixo" ${f.tipo !== "percent" ? "selected" : ""}>R$ fixo</option>
+            <option value="percent" ${f.tipo === "percent" ? "selected" : ""}>% sobre o valor</option>
+          </select></div>
+        <div><label class="rotulo">Valor do acréscimo</label>
+          <input class="campo-input" data-campo="valor" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(f.valor ?? 5)}" /></div>
+        <div style="grid-column:1/-1"><label class="rotulo">Esta faixa está ativa?</label>
+          <select class="campo-input" data-campo="ativo">
+            <option value="sim" ${f.ativo ? "selected" : ""}>Sim — faixa ativa</option>
+            <option value="nao" ${f.ativo ? "" : "selected"}>Não — faixa desligada</option>
+          </select></div>
+      </div>
+      <p class="hint" data-hint-meia-noite style="margin-top:10px"></p>
+    </div>`).join("");
+  box.querySelectorAll("[data-faixa]").forEach(card => {
+    const i = Number(card.dataset.faixa);
+    const f = FAIXAS_DINAMICO[i];
+    const hint = card.querySelector("[data-hint-meia-noite]");
+    const atualizarHint = () => {
+      hint.textContent = (f.fim && f.inicio && f.fim <= f.inicio)
+        ? "🌙 Cruza a meia-noite: vale da noite do dia marcado até a madrugada do dia seguinte."
+        : "";
+    };
+    atualizarHint();
+    card.querySelectorAll("[data-dia]").forEach(b => b.onclick = () => {
+      const dia = Number(b.dataset.dia);
+      f.dias = (f.dias || []).includes(dia)
+        ? f.dias.filter(d => d !== dia) : [...(f.dias || []), dia].sort();
+      b.classList.toggle("sel", f.dias.includes(dia));
+    });
+    card.querySelectorAll("[data-campo]").forEach(campo => {
+      campo.addEventListener("input", () => {
+        const chave = campo.dataset.campo;
+        if (chave === "valor") f.valor = parseFloat(String(campo.value).replace(",", ".")) || 0;
+        else if (chave === "ativo") { f.ativo = campo.value === "sim"; desenharFaixasDinamico(); }
+        else f[chave] = campo.value;
+        atualizarHint();
+      });
+    });
+    card.querySelector("[data-remover-faixa]").onclick = () => {
+      FAIXAS_DINAMICO.splice(i, 1);
+      desenharFaixasDinamico();
+    };
+  });
+}
+function desenharDinamico() {
+  const din = (CFG && CFG.dinamico) || {ativo: false, faixas: [], agora: null};
+  FAIXAS_DINAMICO = JSON.parse(JSON.stringify(din.faixas || []));
+  $("dinamicoAtivo").value = din.ativo ? "sim" : "nao";
+  const agora = din.ativo ? din.agora : null;
+  const temAtiva = (din.faixas || []).some(f => f.ativo);
+  const textoSelo = !din.ativo ? "DESLIGADO"
+    : agora ? `VALENDO AGORA ${agora.rotulo}`
+    : temAtiva ? "LIGADO — FORA DO PICO AGORA" : "LIGADO — SEM FAIXA ATIVA";
+  const classeSelo = "selo " + (agora ? "selo-amarelo" : din.ativo && temAtiva ? "selo-verde" : "selo-cinza");
+  $("seloMenuDinamico").textContent = textoSelo;
+  $("seloMenuDinamico").className = classeSelo;
+  $("seloDinamico").textContent = textoSelo;
+  $("seloDinamico").className = classeSelo;
+  $("subMenuDinamico").textContent = agora
+    ? `Valendo agora: ${agora.rotulo} (${agora.nome}, até ${agora.fim})`
+    : (din.faixas || []).length
+      ? `${din.faixas.length} faixa(s) de pico cadastrada(s) — acréscimo automático`
+      : "Acréscimo automático nos horários de pico que você cadastrar";
+  $("dinamicoAgoraBox").innerHTML = agora
+    ? `<div class="faixa faixa-verde">⚡ <b>Agora é horário de pico:</b> dinâmico de <b>${esc(agora.rotulo)}</b> valendo (${esc(agora.nome)}, ${esc(agora.inicio)} às ${esc(agora.fim)}). O passageiro vê o selo antes de pedir.</div>`
+    : din.ativo
+      ? `<div class="faixa faixa-azul">Agora fora do horário de pico: valor normal. O dinâmico entra sozinho quando cair numa faixa ativa.</div>`
+      : `<div class="faixa faixa-amarela">Dinâmico <b>desligado</b>: cadastre as faixas, ligue acima e salve para aplicar automático.</div>`;
+  desenharFaixasDinamico();
+}
+$("btnNovaFaixa").onclick = () => {
+  FAIXAS_DINAMICO.push({nome: "Horário de pico", dias: [0, 1, 2, 3, 4],
+    inicio: "17:00", fim: "19:00", tipo: "fixo", valor: 5, ativo: true});
+  desenharFaixasDinamico();
+  msg("msgDinamico", "Faixa adicionada: confira dias, horas e acréscimo e toque em Salvar preço dinâmico.");
+};
+$("btnDinamicoSalvar").onclick = async () => {
+  const r = await postJson("/api/admin/config/dinamico", {
+    ativo: $("dinamicoAtivo").value === "sim", faixas: FAIXAS_DINAMICO});
+  if (r.ok) {
+    CFG = r.config;
+    desenharDinamico();
+    msg("msgDinamico", "Preço dinâmico salvo ✓ O acréscimo entra automático nas faixas ativas.");
+  } else {
+    msg("msgDinamico", r.erro || "Não deu para salvar o preço dinâmico.", false);
+  }
+};
+
+// ---------- configuração ----------
+async function carregarConfig() {
+  const r = await api("/api/admin/config");
+  CFG = r.config;
+  // veículo
+  $("vWhatsapp").value = CFG.whatsapp;
+  $("vPrecoKm").value = CFG.preco_km;
+  $("vTaxaBase").value = CFG.taxa_base;
+  $("vModelo").value = CFG.veiculo.modelo;
+  $("vPlaca").value = CFG.veiculo.placa;
+  $("vCor").value = CFG.veiculo.cor;
+  $("vAno").value = CFG.veiculo.ano || "";
+  $("vNomeMotorista").value = (CFG.motorista && CFG.motorista.nome) || "";
+  $("pillMotorista").textContent = ((CFG.motorista && CFG.motorista.nome) || "MOTORISTA").toUpperCase();
+  $("qrEndereco").value = CFG.endereco_publico || CFG.endereco_principal || (window.location.origin + "/");
+  if (CFG.motorista && CFG.motorista.foto_veiculo) {
+    $("fotoVeiculoImg").onerror = () => $("fotoVeiculoBox").classList.add("oculto");
+    $("fotoVeiculoImg").src = CFG.motorista.foto_veiculo + (CFG.motorista.foto_veiculo.includes("?") ? "&" : "?") + "t=" + Date.now();
+    $("fotoVeiculoBox").classList.remove("oculto");
+  }
+  carregarQrCarro();
+  $("vMinGratis").value = CFG.espera.minutos_gratis;
+  $("vTaxaMinuto").value = CFG.espera.taxa_minuto;
+  $("vTaxaCanc").value = CFG.taxa_cancelamento;
+  atualizarPreview();
+  $("subMenuVeiculo").textContent = `${CFG.veiculo.modelo} · ${CFG.veiculo.cor} · ${CFG.veiculo.placa} — tarifas`;
+  // pix
+  $("pixChave").value = CFG.pix.chave;
+  $("pixNome").value = CFG.pix.nome;
+  $("pixCidade").value = CFG.pix.cidade;
+  seloAtivo($("seloPix"), CFG.pix_ativo, "ATIVO", "INATIVO");
+  seloAtivo($("seloMenuPix"), CFG.pix_ativo, "PIX ATIVO", "PIX INATIVO");
+  $("btnPixRemover").classList.toggle("oculto", !CFG.pix.chave);
+  desenharQrConferencia(CFG.pix_qr_conferencia);
+  // mercado pago
+  seloAtivo($("seloMp"), CFG.mercadopago_ativo, "ATIVO", "INATIVO", "selo-azul");
+  seloAtivo($("seloMenuMp"), CFG.mercadopago_ativo, "MERCADO PAGO ATIVO", "MERCADO PAGO INATIVO", "selo-azul");
+  $("mpAccessToken").value = CFG.mercadopago.access_token;
+  $("mpPublicKey").value = CFG.mercadopago.public_key;
+  $("mpUserId").value = CFG.mercadopago.user_id;
+  $("mpRefreshToken").value = CFG.mercadopago.refresh_token;
+  $("mpExpiracao").value = CFG.mercadopago.expiracao;
+  $("mpWebhook").value = CFG.mercadopago.webhook_url || "";
+  $("mpSuccess").value = CFG.mercadopago.success_url || "";
+  $("mpFailure").value = CFG.mercadopago.failure_url || "";
+  $("btnMpRemover").classList.toggle("oculto", !CFG.mercadopago_ativo);
+  // google: selo vem do teste real quando já testado
+  const gStatus = CFG.google_status || {};
+  const gTexto = !CFG.google_ativo ? "INATIVO"
+    : gStatus.testado ? (gStatus.ok ? "API ATIVA ✓" : "API INATIVA — TESTE FALHOU")
+    : "CHAVE SALVA — TESTE A CHAVE";
+  const gClasse = CFG.google_ativo && gStatus.testado && gStatus.ok ? "selo-verde"
+    : CFG.google_ativo ? "selo-azul" : "selo-cinza";
+  $("seloGoogle").textContent = gTexto; $("seloGoogle").className = "selo " + gClasse;
+  $("seloMenuGoogle").textContent = gTexto; $("seloMenuGoogle").className = "selo " + gClasse;
+  const gConf = CFG.google_consumo_config || {};
+  $("googleLimite").value = gConf.limite_chamadas_mes || "";
+  $("googleCredito").value = gConf.credito_usd || "";
+  $("googleCusto").value = gConf.custo_estimado_chamada_usd || "";
+  $("textoStatusGoogle").textContent = CFG.google_ativo
+    ? "Chave salva: busca de endereço e rota usam o Google. Se o Google recusar a chave, o sistema volta sozinho para o OpenStreetMap."
+    : "Sem chave salva: busca de endereço e rota usam o OpenStreetMap. Cole a chave do Google para usar os endereços do Google.";
+  $("googleAtual").textContent = CFG.google_maps_api_key_mascarada
+    ? `Chave salva: ${CFG.google_maps_api_key_mascarada} (cole outra para trocar, ou salve vazio para desligar).`
+    : "Nenhuma chave salva.";
+  // cloudinary + última sincronização
+  const cl = CFG.cloudinary || {};
+  $("cloudName").value = cl.cloud_name || "";
+  $("cloudPreset").value = cl.upload_preset || "";
+  seloAtivo($("seloCloudinary"), cl.ativo, "CLOUDINARY ATIVO", "VIA WHATSAPP", "selo-verde");
+  seloAtivo($("seloMenuCloudinary"), cl.ativo, "CLOUDINARY ATIVO", "WHATSAPP", "selo-verde");
+  $("cloudinaryApiKeyAtual").textContent = cl.api_key_mascarada
+    ? `api_key guardada mascarada: ${cl.api_key_mascarada}. api_secret ${cl.api_secret_configurado ? "configurado só no servidor (consumo/limite pela API)" : "ainda não configurado no servidor"}.`
+    : "Nenhuma api_key guardada. O upload unsigned usa cloud name + preset; consumo/limite oficiais vêm da API com api_key + api_secret no servidor.";
+  desenharAlertasMotorista(CFG.alertas_motorista || []);
+  const servico = CFG.servico_configuracao || {};
+  $("servicoWhatsapp").value = servico.whatsapp_compra || "";
+  $("servicoMensagem").value = servico.mensagem || "";
+  $("btnComprarWhatsapp").href = servico.link_compra || "#";
+  $("tokenLojaStatus").textContent = servico.access_token_loja_configurado
+    ? `access_token_loja configurado no .env (${servico.access_token_loja_mascarado}). O botão de compra abre o checkout da loja de R$ 25,00.`
+    : "access_token_loja ainda não configurado no .env do servidor: o botão de compra abre o WhatsApp.";
+  if (CFG.cloudinary_consumo) desenharConsumoCloudinary(CFG.cloudinary_consumo);
+  desenharStatusCloudinary(CFG.cloudinary_status);
+  const ult = CFG.mp_ultima_sincronizacao || {};
+  $("mpUltimaSync").textContent = ult.em
+    ? `Última sincronização: ${new Date(ult.em).toLocaleString("pt-BR")} — ${ult.buscadas || 0} aprovada(s), ${ult.novas || 0} nova(s).`
+    : "Nenhuma sincronização ainda.";
+  // financeiro
+  $("finTaxaPix").value = CFG.financeiro.taxa_mp_pix_percent || 0;
+  $("finTaxaCredito").value = CFG.financeiro.taxa_mp_credito_percent ?? CFG.financeiro.taxa_mercadopago_percent ?? 0;
+  $("finTaxaDebito").value = CFG.financeiro.taxa_mp_debito_percent || 0;
+  $("finComissao").value = CFG.financeiro.comissao_marketplace_percent ?? 5;
+  $("finComb").value = CFG.financeiro.combustivel_preco;
+  $("finConsumo").value = CFG.financeiro.consumo_km_litro;
+  OUTROS_GASTOS = JSON.parse(JSON.stringify(CFG.financeiro.outros_gastos || []));
+  desenharOutrosGastos();
+  if (CFG.motorista && CFG.motorista.foto_perfil) {
+    $("fotoPerfilImg").onerror = () => $("fotoPerfilBox").classList.add("oculto");
+    $("fotoPerfilImg").src = CFG.motorista.foto_perfil + (CFG.motorista.foto_perfil.includes("?") ? "&" : "?") + "t=" + Date.now();
+    $("fotoPerfilBox").classList.remove("oculto");
+  }
+  // segurança do passageiro + CPF mascarado
+  const seg = CFG.seguranca_passageiro || {};
+  $("segExigir").value = seg.exigir_documento ? "sim" : "nao";
+  $("segTermo").checked = !!seg.termo_aceito_em;
+  $("termoRegistrado").textContent = seg.termo_aceito_em
+    ? `Termo aceito em ${new Date(seg.termo_aceito_em).toLocaleString("pt-BR")}${seg.termo_aceito_por ? " por " + seg.termo_aceito_por : ""}.`
+    : "";
+  desenharSeguranca();
+  if (CFG.motorista && CFG.motorista.cpf_mascarado) {
+    $("subMenuVeiculo").textContent += ` — login CPF ${CFG.motorista.cpf_mascarado}`;
+  }
+  // aviso do banco, discreto no rodapé do menu
+  if (CFG.banco && CFG.banco.aviso) {
+    $("rodapeMenu").textContent = CFG.banco.aviso +
+      "";
+  }
+  desenharDinamico();
+  atualizarSeloMenuCorridas();
+}
+function desenharQrConferencia(payload) {
+  const box = $("qrConfBox");
+  if (!payload) { box.classList.add("oculto"); return; }
+  $("qrConf").src = "/api/qr.png?texto=" + encodeURIComponent(payload);
+  $("qrConfCopia").textContent = payload;
+  box.classList.remove("oculto");
+}
+$("btnCopiarConf").onclick = async () => {
+  try { await navigator.clipboard.writeText($("qrConfCopia").textContent); } catch (e) {}
+  $("btnCopiarConf").textContent = "Copiado ✓";
+  setTimeout(() => $("btnCopiarConf").textContent = "Copiar código Pix", 1800);
+};
+
+// salvar cada painel sozinho
+$("btnVeiculo").onclick = async () => {
+  const r = await postJson("/api/admin/config/veiculo", {
+    whatsapp: $("vWhatsapp").value, whatsapp_motorista: $("vWhatsapp").value, preco_km: $("vPrecoKm").value, taxa_base: $("vTaxaBase").value,
+    modelo: $("vModelo").value, placa: $("vPlaca").value, cor: $("vCor").value,
+    ano: $("vAno").value, nome_motorista: $("vNomeMotorista").value,
+    minutos_gratis: $("vMinGratis").value, taxa_minuto: $("vTaxaMinuto").value,
+    taxa_cancelamento: $("vTaxaCanc").value});
+  msg("msgVeiculo", r.ok ? "Dados do veículo salvos ✓" : "Erro ao salvar.", r.ok);
+  carregarConfig();
+};
+function atualizarPreview() {
+  const modelo = $("vModelo").value.trim() || "Modelo";
+  const cor = $("vCor").value.trim() || "Cor";
+  const placa = ($("vPlaca").value.trim() || "—").toUpperCase();
+  const base = parseFloat(String($("vTaxaBase").value).replace(",", ".")) || 0;
+  const km = parseFloat(String($("vPrecoKm").value).replace(",", ".")) || 0;
+  $("previewNome").textContent = `${modelo} · ${cor}`;
+  $("previewDetalhe").textContent = `Placa ${placa} · ${dinheiro(base)} base + ${dinheiro(km)}/km`;
+  $("previewValor").textContent = dinheiro(base);
+}
+["vModelo", "vPlaca", "vCor", "vTaxaBase", "vPrecoKm"].forEach(id =>
+  $(id).addEventListener("input", atualizarPreview));
+
+$("btnGoogleSalvar").onclick = async () => {
+  const r = await postJson("/api/admin/config/google", {google_maps_api_key: $("googleChave").value.trim()});
+  $("resultadoGoogle").innerHTML = r.ok
+    ? `<div class="faixa faixa-verde">Chave do Google salva ✓ (sem precisar do txt do Mercado Pago — cada painel salva sozinho).</div>`
+    : `<div class="faixa faixa-vermelha">Erro ao salvar a chave.</div>`;
+  $("googleChave").value = "";
+  carregarConfig();
+};
+$("btnGoogleTestar").onclick = async () => {
+  $("resultadoGoogle").innerHTML = `<div class="faixa faixa-azul">Testando a chave com o Google…</div>`;
+  const r = await postJson("/api/admin/google/testar", {google_maps_api_key: $("googleChave").value.trim()});
+  $("resultadoGoogle").innerHTML =
+    `<div class="faixa ${r.ok ? "faixa-verde" : "faixa-amarela"}">${esc(r.mensagem)}</div>`;
+  if (r.consumo) desenharConsumoGoogle(r.consumo);
+  carregarConfig();
+};
+$("btnVideo").onclick = () => {
+  $("videoBox").innerHTML =
+    '<iframe src="https://www.youtube.com/embed?listType=search&list=como+criar+chave+api+google+maps+passo+a+passo" title="Vídeo de como pegar a API do Google Maps" allowfullscreen></iframe>';
+};
+
+$("btnPix").onclick = async () => {
+  const r = await postJson("/api/admin/config/pix", {
+    chave: $("pixChave").value, nome: $("pixNome").value,
+    cidade: $("pixCidade").value, ativo: true});
+  if (!r.ok) { msg("msgPix", r.erro, false); return; }
+  msg("msgPix", "Chave Pix salva e ativa ✓" + (r.aviso ? " " + r.aviso : ""));
+  desenharQrConferencia(r.qr_conferencia);
+  carregarConfig();
+};
+$("btnPixRemover").onclick = async () => {
+  if (!confirm("Remover sua chave Pix? O passageiro não vai mais ver a opção Pix.")) return;
+  await postJson("/api/admin/pix/limpar");
+  msg("msgPix", "Pix removido.");
+  carregarConfig();
+};
+
+$("btnMpUpload").onclick = () => $("mpArquivo").click();
+$("mpArquivo").addEventListener("change", async () => {
+  const arq = $("mpArquivo").files[0];
+  if (!arq) return;
+  const form = new FormData();
+  form.append("arquivo", arq);
+  const r = await api("/api/admin/mercadopago/upload", {method: "POST", body: form});
+  msg("msgMp", r.ok ? "Mercado Pago configurado pelo arquivo ✓" : r.erro, r.ok);
+  $("mpArquivo").value = "";
+  carregarConfig();
+});
+$("btnMpSalvar").onclick = async () => {
+  const r = await postJson("/api/admin/mercadopago/salvar", {
+    access_token: $("mpAccessToken").value, public_key: $("mpPublicKey").value,
+    user_id: $("mpUserId").value, refresh_token: $("mpRefreshToken").value,
+    expiracao: $("mpExpiracao").value,
+    webhook_url: $("mpWebhook").value, success_url: $("mpSuccess").value,
+    failure_url: $("mpFailure").value});
+  msg("msgMp", r.ok ? "Mercado Pago salvo ✓" : "Erro ao salvar.", r.ok);
+  carregarConfig();
+};
+document.querySelectorAll("[data-copiar-url]").forEach(b => b.onclick = async () => {
+  const campo = $(b.dataset.copiarUrl);
+  try { await navigator.clipboard.writeText(campo.value); b.textContent = "Copiado ✓"; }
+  catch (e) { campo.select(); document.execCommand("copy"); b.textContent = "Copiado ✓"; }
+  setTimeout(() => b.textContent = b.textContent.replace("Copiado ✓", "Copiar de novo"), 1600);
+});
+$("btnMpRemover").onclick = async () => {
+  if (!confirm("Remover o Mercado Pago? O passageiro não vai mais ver essa opção.")) return;
+  await postJson("/api/admin/mercadopago/limpar");
+  msg("msgMp", "Mercado Pago removido.");
+  carregarConfig();
+};
+$("btnFinanceiro").onclick = async () => {
+  const r = await postJson("/api/admin/config/financeiro", {
+    taxa_mp_pix_percent: $("finTaxaPix").value,
+    taxa_mp_credito_percent: $("finTaxaCredito").value,
+    taxa_mp_debito_percent: $("finTaxaDebito").value,
+    comissao_marketplace_percent: $("finComissao").value});
+  msg("msgFinanceiro", r.ok ? "Valores do financeiro salvos ✓" : "Erro ao salvar.", r.ok);
+  carregarRelatorio();
+};
+$("btnVeiculoConsumo").onclick = async () => {
+  const r = await postJson("/api/admin/config/financeiro", {
+    combustivel_preco: $("finComb").value,
+    consumo_km_litro: $("finConsumo").value,
+    outros_gastos: OUTROS_GASTOS});
+  msg("msgVeiculoConsumo", r.ok ? "Consumo do veículo salvo ✓" : "Erro ao salvar.", r.ok);
+  assinaturaRelatorio = null;
+  carregarRelatorio();
+};
+
+let OUTROS_GASTOS = [];
+function desenharOutrosGastos() {
+  $("listaOutrosGastos").innerHTML = OUTROS_GASTOS.length ? OUTROS_GASTOS.map((g, i) => `
+    <div class="linha-fin"><span>${esc(g.descricao)}<br><small>${esc(String(g.data || "").split("-").reverse().join("/"))}</small></span>
+    <b>${dinheiro(g.valor)} <button class="btn-texto-vermelho" data-og-remover="${i}" type="button">remover</button></b></div>`).join("")
+    : `<p class="vazio">Nenhum outro gasto lançado.</p>`;
+  document.querySelectorAll("[data-og-remover]").forEach(b => b.onclick = () => {
+    OUTROS_GASTOS.splice(Number(b.dataset.ogRemover), 1); desenharOutrosGastos();
+  });
+}
+$("btnAddOutroGasto").onclick = () => {
+  const descricao = $("ogDescricao").value.trim();
+  const valor = parseFloat(String($("ogValor").value).replace(",", ".")) || 0;
+  const data = $("ogData").value || new Date().toISOString().slice(0, 10);
+  if (!descricao || valor <= 0) { msg("msgVeiculoConsumo", "Preencha descrição e valor do outro gasto.", false); return; }
+  OUTROS_GASTOS.push({descricao, valor, data});
+  $("ogDescricao").value = ""; $("ogValor").value = "";
+  desenharOutrosGastos();
+  msg("msgVeiculoConsumo", "Gasto adicionado: toque em Salvar consumo do veículo para gravar.");
+};
+$("btnFotoPerfil").onclick = () => $("fotoPerfilArquivo").click();
+$("fotoPerfilArquivo").addEventListener("change", async () => {
+  const arq = $("fotoPerfilArquivo").files[0]; if (!arq) return;
+  const form = new FormData(); form.append("foto_perfil", arq);
+  const r = await api("/api/admin/foto-perfil", {method: "POST", body: form});
+  msg("msgFotoPerfil", r.ok ? ("Foto de perfil salva ✓" + (r.aviso ? " " + r.aviso : "")) : (r.erro || "Erro ao enviar."), r.ok);
+  $("fotoPerfilArquivo").value = ""; carregarConfig();
+});
+
+// ---------- QR Code do carro + foto + sair ----------
+async function carregarQrCarro() {
+  try {
+    const r = await api("/api/admin/qr-carro");
+    if (!r.ok) return;
+    $("qrEnderecoAtual").textContent = "O QR aponta para: " + r.endereco;
+    $("qrAviso").innerHTML = r.aviso ? `<div class="faixa faixa-amarela">${esc(r.aviso)}</div>` : "";
+    const src = "/api/admin/qr-carro.png?t=" + Date.now();
+    if ($("qrArte").dataset.endereco !== r.endereco) {
+      $("qrArte").src = src;
+      $("qrArte").dataset.endereco = r.endereco;
+    }
+  } catch (e) {}
+}
+$("btnQrSalvar").onclick = async () => {
+  const r = await postJson("/api/admin/config/veiculo", {
+    whatsapp: $("vWhatsapp").value, whatsapp_motorista: $("vWhatsapp").value, preco_km: $("vPrecoKm").value, taxa_base: $("vTaxaBase").value,
+    modelo: $("vModelo").value, placa: $("vPlaca").value, cor: $("vCor").value,
+    ano: $("vAno").value, nome_motorista: $("vNomeMotorista").value,
+    minutos_gratis: $("vMinGratis").value, taxa_minuto: $("vTaxaMinuto").value,
+    taxa_cancelamento: $("vTaxaCanc").value, endereco_publico: $("qrEndereco").value.trim() || (window.location.origin + "/")});
+  msg("msgQr", r.ok ? "QR Code gerado ✓ Baixe a arte e cole no banco de trás." : "Erro ao gerar.", r.ok);
+  $("qrArte").dataset.endereco = "";
+  carregarConfig();
+};
+$("btnFotoVeiculo").onclick = () => $("fotoVeiculoArquivo").click();
+$("fotoVeiculoArquivo").addEventListener("change", async () => {
+  const arq = $("fotoVeiculoArquivo").files[0];
+  if (!arq) return;
+  const form = new FormData();
+  form.append("foto_veiculo", arq);
+  const r = await api("/api/admin/foto-veiculo", {method: "POST", body: form});
+  msg("msgFoto", r.ok ? "Foto do veículo salva ✓" : (r.erro || "Erro ao enviar a foto."), r.ok);
+  $("fotoVeiculoArquivo").value = "";
+  if (r.ok) carregarConfig();
+});
+$("btnSair").onclick = async () => {
+  await postJson("/api/motorista/logout");
+  window.location.href = "/motorista/login";
+};
+
+// ---------- segurança do passageiro ----------
+function desenharSeguranca() {
+  const exigir = $("segExigir").value === "sim";
+  $("caixaTermo").classList.toggle("oculto", exigir);
+  const clAtivo = CFG && CFG.cloudinary && CFG.cloudinary.ativo;
+  $("avisoCloudinaryDoc").classList.toggle("oculto", !(exigir && !clAtivo));
+  seloAtivo($("seloSeguranca"), exigir, "DOCUMENTO EXIGIDO", "NÃO EXIGIDO", "selo-amarelo");
+  seloAtivo($("seloMenuSeguranca"), exigir, "DOCUMENTO EXIGIDO", "DOCUMENTO NÃO EXIGIDO", "selo-amarelo");
+}
+$("segExigir").addEventListener("change", desenharSeguranca);
+$("btnSegurancaSalvar").onclick = async () => {
+  const exigir = $("segExigir").value === "sim";
+  if (!exigir && !$("segTermo").checked) {
+    msg("msgSeguranca", "Para não exigir documento, marque o termo de responsabilidade: a responsabilidade é sua.", false);
+    return;
+  }
+  const r = await postJson("/api/admin/config/seguranca-passageiro",
+    {exigir_documento: exigir, termo_aceite: $("segTermo").checked});
+  msg("msgSeguranca", r.ok
+    ? (exigir ? "Documento exigido ✓ No registro do passageiro aparecem frente e verso (só Cloudinary, nunca WhatsApp)."
+              : "Salvo ✓ Documento não exigido, com seu termo de responsabilidade registrado.")
+    : (r.erro || "Erro ao salvar."), r.ok);
+  if (r.ok) carregarConfig();
+};
+
+// ---------- consumo Google / Cloudinary / sincronização / Carnê-Leão ----------
+function desenharConsumoGoogle(c) {
+  if (!c) return;
+  const t = c.totais_mes || {};
+  const pct = c.percentual_limite;
+  const largura = pct === null || pct === undefined ? 0 : Math.min(100, pct);
+  const classe = c.alerta === "limite" ? "limite" : c.alerta === "atencao" ? "atencao" : "";
+  const faixaClasse = c.alerta === "limite" ? "faixa-vermelha"
+    : c.alerta === "atencao" || c.alerta === "sem_limite" ? "faixa-amarela" : "faixa-verde";
+  const historico = (c.historico_diario || []).slice(0, 14).map(d =>
+    `<div class="linha-fin"><span>${esc(d.data)}</span><b>${d.total} chamada(s) · geocoding ${d.geocoding} · rotas ${d.directions}</b></div>`).join("")
+    || `<p class="vazio">Nenhuma chamada registrada ainda.</p>`;
+  $("googleConsumoBox").innerHTML = `
+    <div class="resumo-preto" style="margin-bottom:12px">
+      <div class="linha-resumo"><span>Chamadas neste mês (${esc(c.mes)})</span><b>${c.total_mes}</b></div>
+      <div class="linha-resumo"><span>Geocoding (endereço → mapa)</span><b>${t.geocoding || 0}</b></div>
+      <div class="linha-resumo"><span>Directions (rotas)</span><b>${t.directions || 0}</b></div>
+      <div class="linha-resumo"><span>Places (não usado por este sistema)</span><b>${t.places || 0}</b></div>
+      <div class="linha-resumo"><span>Mapa da tela (OpenStreetMap, não consome Google)</span><b>${t.mapa_estimado || 0}</b></div>
+      ${c.limite_chamadas_mes ? `<div class="linha-resumo"><span>Limite que você configurou</span><b>${c.limite_chamadas_mes} (${String(pct).replace(".", ",")}%)</b></div>` : ""}
+      ${c.credito_usd ? `<div class="linha-resumo"><span>Crédito configurado / estimativa do mês</span><b>US$ ${c.credito_usd} / US$ ${c.custo_estimado_mes_usd}</b></div>` : ""}
+    </div>
+    ${c.limite_chamadas_mes ? `<div class="barra-consumo"><div class="${classe}" style="width:${largura}%"></div></div>` : ""}
+    <div class="faixa ${faixaClasse}">${esc(c.alerta_texto)}</div>
+    <p class="hint">${esc(c.aviso)}</p>
+    <h3>Histórico diário</h3>${historico}`;
+}
+async function carregarConsumoGoogle() {
+  try {
+    const r = await api("/api/admin/google/consumo");
+    if (r && r.consumo) desenharConsumoGoogle(r.consumo);
+  } catch (e) {}
+}
+$("btnGoogleConsumoSalvar").onclick = async () => {
+  const r = await postJson("/api/admin/config/google-consumo", {
+    limite_chamadas_mes: $("googleLimite").value,
+    credito_usd: $("googleCredito").value,
+    custo_estimado_chamada_usd: $("googleCusto").value});
+  msg("msgGoogleConsumo", r.ok ? "Limite e crédito salvos ✓" : "Erro ao salvar.", r.ok);
+  carregarConsumoGoogle();
+};
+function desenharAlertasMotorista(alertas) {
+  const lista = alertas || [];
+  const htmlAlertas = lista.map(a => `
+    <div class="faixa faixa-amarela">⚠️ <b>Configure o Cloudinary</b> — ${esc(a.mensagem)}
+      <br><small>${a.ocorrencias || 1} ocorrência(s) · última em ${a.atualizado_em ? new Date(a.atualizado_em).toLocaleString("pt-BR") : ""}</small>
+      <div class="botoes-empilhados" style="margin-top:10px">
+        <button class="btn-pill btn-amarelo" type="button" data-ir-cloudinary="1">Configurar Cloudinary agora</button>
+        <button class="btn-pill btn-cinza" type="button" data-resolver-alerta="${esc(a.id)}">Marcar como resolvido</button>
+      </div>
+    </div>`).join("");
+  $("alertaMotoristaBox").innerHTML = htmlAlertas;
+  $("alertasCloudinaryBox").innerHTML = htmlAlertas || `<p class="vazio">Nenhum alerta pendente.</p>`;
+  document.querySelectorAll("[data-ir-cloudinary]").forEach(b =>
+    b.onclick = () => mostrarSecao("cloudinary"));
+  document.querySelectorAll("[data-resolver-alerta]").forEach(b =>
+    b.onclick = async () => {
+      const r = await postJson(`/api/admin/alertas/${b.dataset.resolverAlerta}/resolver`);
+      if (r.config) { CFG = r.config; desenharAlertasMotorista(CFG.alertas_motorista || []); }
+      else carregarConfig();
+    });
+}
+function desenharStatusCloudinary(st) {
+  const box = $("cloudinaryStatusBox");
+  if (!box) return;
+  if (!st) { box.innerHTML = ""; return; }
+  const ultimas = (st.ultimas_urls || []).map(u =>
+    `<div class="linha-fin"><span>${esc(u.tipo)}<br><small>${esc(u.onde)}</small></span><b><a href="${esc(u.url)}" target="_blank" rel="noopener">abrir URL salva</a></b></div>`).join("");
+  const teste = st.ultimo_teste && st.ultimo_teste.em
+    ? (st.ultimo_teste.ok
+        ? `<p class="hint">Último teste de upload: ✅ subiu — <a href="${esc(st.ultimo_teste.url)}" target="_blank" rel="noopener">URL do teste</a></p>`
+        : `<p class="hint">Último teste de upload: ❌ ${esc(st.ultimo_teste.erro || "falhou")}</p>`)
+    : `<p class="hint">Nenhum teste de upload ainda — toque em “Testar upload” para provar que o preset funciona.</p>`;
+  box.innerHTML = st.ativo
+    ? `<div class="faixa faixa-verde">✅ <b>Cloudinary ATIVO</b> — conta <b>${esc(st.cloud_name)}</b>, preset <b>${esc(st.upload_preset)}</b>. Foto de perfil, foto do veículo, documento e vídeo da entrega sobem pra lá e a URL fica salva no banco (Mongo).</div>${teste}${ultimas ? `<h3>Últimas URLs salvas no banco</h3>${ultimas}` : `<p class="hint">Ainda nenhuma URL do Cloudinary salva no banco — envie uma foto ou toque em testar.</p>`}`
+    : `<div class="faixa faixa-amarela">⚠️ <b>Cloudinary INATIVO</b> — falta <b>${esc((st.faltando || []).join(" e "))}</b>. Enquanto faltar, <b>nada sobe pro Cloudinary</b>: foto fica no servidor, vídeo da entrega vai pelo WhatsApp e documento fica pendente. Só cloud_name + api_key <b>não bastam</b>: precisa do <b>upload_preset unsigned</b> criado no console do Cloudinary.</div>${teste}`;
+}
+$("btnCloudinaryTestar").onclick = async () => {
+  const btn = $("btnCloudinaryTestar");
+  btn.disabled = true; btn.textContent = "Testando upload…";
+  const r = await postJson("/api/admin/cloudinary/testar");
+  btn.disabled = false; btn.textContent = "Testar upload no Cloudinary agora";
+  msg("msgCloudinaryTeste", r.ok
+    ? "✅ Upload de teste subiu pro Cloudinary e a URL ficou salva no banco."
+    : ("❌ " + (r.erro || "Upload de teste falhou.")), r.ok);
+  if (r.config) { CFG = r.config; desenharStatusCloudinary(CFG.cloudinary_status); }
+  carregarConfig();
+};
+function desenharConsumoCloudinary(c) {
+  if (!c) return;
+  const t = c.totais_mes || {};
+  const oficial = c.oficial_api || {};
+  const pct = c.percentual_limite;
+  const largura = pct === null || pct === undefined ? 0 : Math.min(100, pct);
+  const classe = c.alerta === "limite" ? "limite" : c.alerta === "atencao" ? "atencao" : "";
+  const faixaClasse = c.alerta === "limite" ? "faixa-vermelha"
+    : c.alerta === "atencao" || c.alerta === "sem_api" ? "faixa-amarela" : "faixa-verde";
+  const nomes = {credits: "Créditos", transformations: "Transformações",
+    objects: "Objetos", bandwidth: "Banda", storage: "Armazenamento",
+    requests: "Requisições", resources: "Recursos",
+    derived_resources: "Recursos derivados"};
+  const linhasOficial = oficial.disponivel
+    ? Object.entries(oficial.metricas || {}).map(([nome, m]) =>
+        `<div class="linha-resumo"><span>${esc(nomes[nome] || nome)} (API)</span><b>${m.usage ?? "—"}${m.limit ? " / " + m.limit : ""}${m.used_percent !== null && m.used_percent !== undefined ? " · " + String(m.used_percent).replace(".", ",") + "%" : ""}</b></div>`).join("")
+    : "";
+  const historico = (c.historico_diario || []).slice(0, 14).map(d =>
+    `<div class="linha-fin"><span>${esc(d.data)}</span><b>${d.uploads} upload(s) · vídeos ${d.videos} · fotos ${d.fotos} · documentos ${d.documentos} · ${String(d.mb_estimado).replace(".", ",")} MB</b></div>`).join("")
+    || `<p class="vazio">Nenhum upload registrado ainda.</p>`;
+  $("cloudinaryConsumoBox").innerHTML = `
+    <div class="resumo-preto" style="margin-bottom:12px">
+      ${oficial.disponivel && oficial.plano ? `<div class="linha-resumo"><span>Plano da conta (API)</span><b>${esc(oficial.plano)}</b></div>` : ""}
+      ${linhasOficial}
+      ${pct !== null && pct !== undefined ? `<div class="linha-resumo"><span>Uso do limite da conta (API)</span><b>${String(pct).replace(".", ",")}%</b></div>` : ""}
+      <div class="linha-resumo"><span>Uploads pelo sistema neste mês (${esc(c.mes)})</span><b>${t.uploads || 0}</b></div>
+      <div class="linha-resumo"><span>Vídeos da entrega</span><b>${t.videos || 0}</b></div>
+      <div class="linha-resumo"><span>Fotos</span><b>${t.fotos || 0}</b></div>
+      <div class="linha-resumo"><span>Documentos (frente/verso)</span><b>${t.documentos || 0}</b></div>
+      <div class="linha-resumo"><span>Tamanho estimado no mês</span><b>${String(c.mb_estimado_mes).replace(".", ",")} MB</b></div>
+    </div>
+    ${pct !== null && pct !== undefined ? `<div class="barra-consumo"><div class="${classe}" style="width:${largura}%"></div></div>` : ""}
+    <div class="faixa ${faixaClasse}">${esc(c.alerta_texto)}</div>
+    <p class="hint">${esc(c.aviso)}</p>
+    <h3>Histórico diário (sistema)</h3>${historico}`;
+}
+async function carregarConsumoCloudinary() {
+  try {
+    const r = await api("/api/admin/cloudinary/consumo");
+    if (r && r.consumo) desenharConsumoCloudinary(r.consumo);
+  } catch (e) {}
+}
+$("btnCloudinaryUploadTxt").onclick = () => $("cloudinaryArquivoTxt").click();
+$("cloudinaryArquivoTxt").addEventListener("change", async () => {
+  const arq = $("cloudinaryArquivoTxt").files[0];
+  if (!arq) return;
+  const form = new FormData();
+  form.append("arquivo", arq);
+  const r = await api("/api/admin/cloudinary/upload-txt", {method: "POST", body: form});
+  msg("msgCloudinary", r.ok ? r.mensagem : (r.erro || "Erro no arquivo .txt."), r.ok);
+  $("cloudinaryArquivoTxt").value = "";
+  carregarConfig();
+  carregarConsumoCloudinary();
+});
+$("btnAlertasResolver").onclick = async () => {
+  const r = await postJson("/api/admin/alertas/resolver-todos");
+  if (r.config) { CFG = r.config; desenharAlertasMotorista(CFG.alertas_motorista || []); }
+  else carregarConfig();
+};
+$("btnServicoSalvar").onclick = async () => {
+  const r = await postJson("/api/admin/config/servico-configuracao", {
+    whatsapp_compra: $("servicoWhatsapp").value,
+    mensagem: $("servicoMensagem").value});
+  msg("msgCompraConfiguracao", r.ok ? "Contato da compra salvo ✓ Preço fixo: R$ 25,00." : "Erro ao salvar.", r.ok);
+  carregarConfig();
+};
+$("btnComprarConfiguracao").onclick = async () => {
+  const r = await postJson("/api/admin/servico-configuracao/comprar");
+  if (r && r.link) {
+    if (r.mensagem) msg("msgCompraConfiguracao", r.mensagem, true);
+    window.open(r.link, "_blank", "noopener");
+  } else {
+    msg("msgCompraConfiguracao", "Configure o WhatsApp de compra aqui embaixo para o botão funcionar.", false);
+  }
+};
+$("btnCloudinarySalvar").onclick = async () => {
+  const r = await postJson("/api/admin/config/cloudinary", {
+    cloud_name: $("cloudName").value, upload_preset: $("cloudPreset").value});
+  const ativo = r.ok && r.config && r.config.cloudinary && r.config.cloudinary.ativo;
+  msg("msgCloudinary", r.ok
+    ? (ativo ? "Cloudinary ativo ✓ O vídeo da entrega sobe direto e fica salvo na corrida."
+             : "Cloudinary desligado: o vídeo da entrega vai pelo WhatsApp.")
+    : "Erro ao salvar.", r.ok);
+  carregarConfig();
+  carregarConsumoCloudinary();
+};
+$("btnMpSincronizar").onclick = async () => {
+  const btn = $("btnMpSincronizar");
+  btn.disabled = true; btn.textContent = "Sincronizando…";
+  const r = await postJson("/api/admin/mercadopago/sincronizar", {dias: 62});
+  btn.disabled = false; btn.textContent = "Sincronizar agora";
+  msg("msgMpSync", r.ok ? r.mensagem : (r.erro || "Não deu para sincronizar."), r.ok);
+  carregarConfig();
+  carregarRelatorio();
+};
+function carneParams() {
+  const v = $("carneMes").value; // AAAA-MM
+  if (!v) return "";
+  const [ano, mes] = v.split("-");
+  return `?ano=${ano}&mes=${Number(mes)}`;
+}
+async function carregarCarneLeao() {
+  if (!$("carneMes").value) {
+    const hoje = new Date();
+    $("carneMes").value = hoje.getFullYear() + "-" + String(hoje.getMonth() + 1).padStart(2, "0");
+  }
+  const params = carneParams();
+  $("btnCarneCsv").href = "/api/admin/carne-leao.csv" + params;
+  $("btnCarnePdf").href = "/api/admin/carne-leao.pdf" + params;
+  $("btnCarneHtml").href = "/api/admin/carne-leao.html" + params;
+  let r;
+  try { r = await api("/api/admin/carne-leao" + params); } catch (e) { return; }
+  if (!r || !r.resumo) return;
+  const rec = r.receitas_por_metodo, s = r.resumo, tx = r.transacoes_resumo;
+  const linhasTx = (r.transacoes_mp || []).map(t => `
+    <div class="linha-fin"><span>${esc(String(t.data).slice(0, 10))} · ${esc(t.metodo_rotulo)}<br><small>${esc(t.id)}${t.external_reference ? " · " + esc(t.external_reference) : ""}</small></span>
+    <b>${dinheiro(t.valor_bruto)}<br><small>taxa ${dinheiro(t.taxa_mp)} · líquido ${dinheiro(t.valor_liquido)}</small></b></div>`).join("")
+    || `<p class="vazio">Nenhuma transação aprovada sincronizada neste mês. Sincronize em Pagamentos.</p>`;
+  $("carneBox").innerHTML = `
+    <div class="resumo-preto">
+      <div class="linha-resumo"><span>Receita bruta (${s.corridas_finalizadas} corrida(s))</span><b>${dinheiro(s.receita_bruta)}</b></div>
+      ${s.preco_dinamico ? `<div class="linha-resumo"><span>· do qual preço dinâmico (horário de pico)</span><b>${dinheiro(s.preco_dinamico)}</b></div>` : ""}
+      <div class="linha-resumo"><span>− Taxas do Mercado Pago</span><b>${dinheiro(s.taxas_mercadopago)}</b></div>
+      <div class="linha-resumo"><span>− Comissão marketplace (${String(s.comissao_percent).replace(".", ",")}% — só Mercado Pago)</span><b>${dinheiro(s.comissao_marketplace)}</b></div>
+      <div class="linha-resumo"><span>− Combustível (${kmTxt(s.km_rodados)})</span><b>${dinheiro(s.combustivel)}</b></div>
+      <div class="linha-resumo"><span>− Outros gastos do veículo</span><b>${dinheiro(s.outros_gastos || 0)}</b></div>
+      <div class="linha-lucro"><span>= Líquido do mês</span><strong>${dinheiro(s.liquido)}</strong></div>
+    </div>
+    <div class="card"><h2>Receitas por método</h2>
+      <div class="linha-fin"><span>Pix</span><b>${dinheiro(rec.pix)}</b></div>
+      <div class="linha-fin"><span>Dinheiro</span><b>${dinheiro(rec.dinheiro)}</b></div>
+      <div class="linha-fin"><span>Cartão de crédito (Mercado Pago)</span><b>${dinheiro(rec.credit_card)}</b></div>
+      <div class="linha-fin"><span>Cartão de débito (Mercado Pago)</span><b>${dinheiro(rec.debit_card)}</b></div>
+      <div class="linha-fin"><span>Mercado Pago (método não identificado)</span><b>${dinheiro(rec.nao_identificado)}</b></div>
+    </div>
+    <div class="card"><h2>Transações aprovadas sincronizadas (${tx.quantidade})</h2>
+      <p class="sub">Bruto ${dinheiro(tx.bruto)} · taxas ${dinheiro(tx.taxas)} · líquido ${dinheiro(tx.liquido)}</p>
+      ${linhasTx}
+    </div>`;
+}
+$("btnCarneBuscar").onclick = carregarCarneLeao;
+$("carneMes").addEventListener("change", carregarCarneLeao);
+
+// ---------- corridas ----------
+const SELOS_CORRIDA = {
+  solicitada: ["Solicitada", "selo-amarelo"],
+  aceita: ["Aceita — a caminho", "selo-amarelo"],
+  aguardando: ["No local — esperando", "selo-laranja"],
+  em_andamento: ["Em andamento", "selo-azul"],
+  finalizada: ["Finalizada", "selo-verde"],
+  cancelada: ["Cancelada", "selo-vermelho"],
+};
+function enderecoCompleto(texto, numero, referencia) {
+  let r = String(texto || "").trim();
+  if (numero) r += `, nº ${numero}`;
+  if (referencia) r += ` · Ref.: ${referencia}`;
+  return r;
+}
+function rotaVerticalHtml(embarque, paradas, destino, det) {
+  det = det || {};
+  const pontos = [
+    {rotulo: "Embarque", texto: enderecoCompleto(embarque, det.embarqueNumero),
+     referencia: det.embarqueReferencia, marca: '<span class="ponto-azul"></span>'},
+    ...paradas.map((p, i) => ({rotulo: `Parada ${i + 1}`,
+      texto: enderecoCompleto(p, ((det.paradasDetalhes || [])[i] || {}).numero),
+      referencia: ((det.paradasDetalhes || [])[i] || {}).referencia,
+      marca: `<span class="circ-parada">${i + 1}</span>`})),
+    {rotulo: "Destino", texto: enderecoCompleto(destino, det.destinoNumero),
+     referencia: det.destinoReferencia, marca: '<span class="quad-preto"></span>'},
+  ];
+  return `<div class="rota-linha"></div>` + pontos.map(p => `
+    <div class="rota-ponto">
+      <span class="rota-marca">${p.marca}</span>
+      <div><small>${p.rotulo.toUpperCase()}</small><strong>${esc(p.texto)}</strong>${p.referencia ? `<span class="ref">📍 Ref.: ${esc(p.referencia)}</span>` : ""}</div>
+    </div>`).join("");
+}
+function detalhesDeCorrida(c) {
+  return {embarqueNumero: c.embarque_numero || "", embarqueReferencia: c.embarque_referencia || "",
+    paradasDetalhes: c.paradas_detalhes || [],
+    destinoNumero: c.destino_numero || "", destinoReferencia: c.destino_referencia || ""};
+}
+function mmss(segundos) {
+  segundos = Math.max(0, Math.floor(segundos));
+  return String(Math.floor(segundos / 60)).padStart(2, "0") + ":" + String(segundos % 60).padStart(2, "0");
+}
+function botoesCorrida(c) {
+  const b = [];
+  const pix = c.pix || {};
+  const pixGerada = pix.payload && !pix.confirmado_em;
+  const ativa = ["solicitada", "aceita", "aguardando", "em_andamento"].includes(c.status);
+  const semValor = ativa && ["aguardando_motorista", "aguardando_passageiro"].includes(c.valor_estado);
+  if (semValor) {
+    // Valor a confirmar: o motorista envia o valor que vai cobrar e
+    // o passageiro confirma na tela dele. Sem isso, NADA de Pix/MP/
+    // finalizar — não se cobra sem valor.
+    if (c.valor_estado === "aguardando_passageiro")
+      b.push(`<div class="faixa faixa-amarela" style="margin:0">💰 Valor de <b>${dinheiro(c.valor_proposto_motorista)}</b> enviado — <b>aguardando o passageiro concordar</b> no app dele. Só depois que ele concordar aparece o botão Aceitar. Para trocar, envie outro valor abaixo.</div>`);
+    else if (c.valor_recusado_em)
+      b.push(`<div class="faixa faixa-amarela" style="margin:0">⚠️ <b>O passageiro não concordou com o valor.</b> Envie outro valor abaixo ou recuse a corrida.</div>`);
+    else
+      b.push(`<div class="faixa faixa-amarela" style="margin:0">💰 <b>Valor a confirmar:</b> antes de aceitar, envie o valor que você vai cobrar. Se o passageiro concordar, aí libera o botão Aceitar. Corrida sem valor não se aceita.</div>`);
+    b.push(`<label class="rotulo" for="valorMotorista${c.id}" style="font-size:17px">Valor que você vai cobrar R$</label>
+      <input class="campo-input" id="valorMotorista${c.id}" inputmode="decimal" placeholder="Ex.: 25,00" autocomplete="off" style="font-size:22px;font-weight:900;padding:16px" value="${c.valor_proposto_motorista ? String(c.valor_proposto_motorista).replace(".", ",") : ""}" />
+      <button class="btn-pill btn-amarelo" data-acao="enviar-valor" data-id="${c.id}" type="button" style="font-size:17px;padding:16px">Enviar valor pro passageiro</button>`);
+  }
+  // Aceitar SÓ com valor definido/concordado: a confirmar sem
+  // concordância não mostra Aceitar, Cheguei nem Iniciar.
+  if (c.status === "solicitada" && !semValor)
+    b.push(`<button class="btn-pill btn-amarelo" data-acao="aceitar" data-id="${c.id}" type="button">${c.tipo === "entrega" ? "Aceitar entrega" : "Aceitar corrida"}</button>`);
+  if (c.status === "aceita" && !semValor)
+    b.push(`<button class="btn-pill btn-laranja" data-acao="cheguei" data-id="${c.id}" type="button">✋️ Cheguei no local</button>`);
+  if (["aceita", "aguardando"].includes(c.status) && !semValor)
+    b.push(`<button class="btn-pill btn-azul" data-acao="iniciar" data-id="${c.id}" type="button">Passageiro embarcou — iniciar corrida</button>`);
+  if (["aceita", "aguardando", "em_andamento"].includes(c.status) && c.pagamento === "Pix" && !pixGerada && !semValor && c.valor_total > 0)
+    b.push(`<button class="btn-pill btn-verde" data-acao="gerar-pix" data-id="${c.id}" type="button">Gerar cobrança Pix de ${dinheiro(c.valor_total)} (QR Code)</button>`);
+  if (["aceita", "aguardando", "em_andamento"].includes(c.status) && c.pagamento === "Pix" && pixGerada && !semValor) {
+    b.push(`<div class="faixa faixa-verde" style="margin:0">Cobrança Pix de ${dinheiro(pix.valor)} gerada — o QR Code está na tela do passageiro. Confira o recebimento no seu banco.</div>`);
+    b.push(`<button class="btn-pill btn-verde" data-acao="confirmar-pagamento-finalizar" data-id="${c.id}" type="button">Confirmar pagamento e finalizar corrida</button>`);
+    b.push(`<button class="btn-pill btn-cinza" data-acao="gerar-pix" data-id="${c.id}" type="button">Gerar QR de novo</button>`);
+  }
+  if (["aceita", "aguardando", "em_andamento"].includes(c.status) && c.pagamento !== "Pix" && !semValor) {
+    if (c.pagamento === "Mercado Pago")
+      b.push(`<label class="rotulo" for="metodoMp${c.id}">Como o cliente pagou no Mercado Pago?</label>
+        <select class="campo-input" id="metodoMp${c.id}">
+          <option value="" ${!c.metodo_mp ? "selected" : ""}>Ainda não sei (sincronização identifica)</option>
+          <option value="pix" ${c.metodo_mp === "pix" ? "selected" : ""}>Pix</option>
+          <option value="credit_card" ${c.metodo_mp === "credit_card" ? "selected" : ""}>Cartão de crédito</option>
+          <option value="debit_card" ${c.metodo_mp === "debit_card" ? "selected" : ""}>Cartão de débito</option>
+        </select>`);
+    b.push(`<button class="btn-pill btn-verde" data-acao="confirmar-pagamento-finalizar" data-id="${c.id}" type="button">Confirmar recebimento e finalizar</button>`);
+  }
+  if (c.status === "cancelada" && c.taxa_cancelamento > 0 && !pix.confirmado_em) {
+    if (pixGerada)
+      b.push(`<div class="faixa faixa-amarela" style="margin:0">Taxa de cancelamento de ${dinheiro(c.taxa_cancelamento)}: QR Code na tela do passageiro. Confira o recebimento no seu banco.</div>`);
+    b.push(`<button class="btn-pill btn-verde" data-acao="confirmar-pagamento-finalizar" data-id="${c.id}" type="button">Confirmar taxa de cancelamento recebida</button>`);
+  }
+  if (["aceita", "aguardando", "em_andamento"].includes(c.status)) {
+    const compartilhando = locWatch !== null;
+    b.push(`<div class="card-loc-preto">
+      <strong>📍 Sua localização</strong>
+      <span>${compartilhando ? "Localização ativada automaticamente: o passageiro vê seu carro no mapa, com o tempo diminuindo." : (locNegada ? "⚠️ Localização negada no navegador: libere a localização deste site para o passageiro ver seu carro chegando." : "Ativando sua localização automaticamente…")}</span>
+      <button class="btn-pill ${compartilhando ? "btn-cinza" : "btn-amarelo"}" data-loc="1" type="button">${compartilhando ? "Parar de compartilhar" : "Ativar localização"}</button>
+    </div>`);
+  }
+  if (["solicitada", "aceita", "aguardando", "em_andamento"].includes(c.status))
+    b.push(`<button class="btn-texto-vermelho" data-acao="cancelar-motorista" data-id="${c.id}" type="button">${c.status === "solicitada" ? "Recusar corrida" : "Cancelar corrida (sem taxa)"}</button>`);
+  // Código da entrega: campo para digitar o código pego com quem
+  // recebeu. Fica logo acima dos botões de finalizar (o servidor
+  // recusa finalizar com código errado ou sem código).
+  if (c.entrega_codigo_ativo && !c.entrega_codigo_confirmado_em &&
+      ["aceita", "aguardando", "em_andamento"].includes(c.status)) {
+    const campoCodigo = `<label class="rotulo" for="codigoEntrega${c.id}">🔐 Código da entrega (peça a quem receber)</label>
+      <input class="campo-input" id="codigoEntrega${c.id}" placeholder="Digite o código de quem recebeu" autocomplete="off" style="text-transform:uppercase;letter-spacing:2px;font-weight:900" />`;
+    const idxFinalizar = b.findIndex(x => x.includes("confirmar-pagamento-finalizar"));
+    if (idxFinalizar >= 0) b.splice(idxFinalizar, 0, campoCodigo);
+    else b.unshift(campoCodigo);
+  }
+  return b.length ? `<div class="botoes-empilhados">${b.join("")}</div>` : "";
+}
+function contagens() {
+  return {
+    solicitadas: CORRIDAS.filter(c => ["solicitada", "aceita", "aguardando", "em_andamento"].includes(c.status)).length,
+    finalizadas: CORRIDAS.filter(c => c.status === "finalizada").length,
+    canceladas: CORRIDAS.filter(c => c.status === "cancelada").length,
+    aguardando: CORRIDAS.filter(c => c.status === "solicitada").length,
+  };
+}
+function atualizarSeloMenuCorridas() {
+  const n = contagens().aguardando;
+  const selo = $("seloMenuCorridas");
+  selo.textContent = n ? `${n} AGUARDANDO` : "NENHUMA";
+  selo.className = "selo " + (n ? "selo-amarelo" : "selo-cinza");
+}
+function desenharAbas() {
+  const n = contagens();
+  const classes = {solicitadas: "sel-amarelo", finalizadas: "sel-verde", canceladas: "sel-vermelho"};
+  const rotulos = {solicitadas: "Solicitadas", finalizadas: "Finalizadas", canceladas: "Canceladas"};
+  document.querySelectorAll("#abas .aba").forEach(b => {
+    b.textContent = `${rotulos[b.dataset.aba]} (${n[b.dataset.aba]})`;
+    b.className = "aba" + (aba === b.dataset.aba ? " " + classes[aba] : "");
+  });
+}
+document.querySelectorAll("#abas .aba").forEach(b => b.onclick = () => { aba = b.dataset.aba; assinaturaCorridas = null; desenharCorridas(); });
+
+// Mapa da corrida no painel: passageiro, motorista e traço da rota
+// embarque→destino desenhados de verdade (antes o painel não tinha
+// mapa nenhum — o motorista não via localização nem rota).
+function iconeMapaAdmin(html, tamanho) {
+  return L.divIcon({className: "", html, iconSize: [tamanho, tamanho],
+    iconAnchor: [tamanho / 2, tamanho / 2]});
+}
+function desenharMapasCorridas() {
+  if (!window.L) return;
+  Object.values(mapasCorrida).forEach(m => { try { m.map.remove(); } catch (e) {} });
+  mapasCorrida = {};
+  CORRIDAS.filter(c => ["solicitada", "aceita", "aguardando", "em_andamento"].includes(c.status))
+  .forEach(c => {
+    const el = document.getElementById("mapaCorrida" + c.id);
+    if (!el) return;
+    const pontos = (c.pontos || []).filter(p => p && p.lat != null && p.lng != null);
+    const locPass = c.passageiro_loc || (pontos[0] ? {lat: pontos[0].lat, lng: pontos[0].lng} : null);
+    const locMot = locAtual || c.motorista_loc;
+    const centro = locPass || locMot || (pontos[0] ? [pontos[0].lat, pontos[0].lng] : null);
+    if (!centro) {
+      el.innerHTML = '<div style="display:grid;place-items:center;height:100%;padding:20px;text-align:center;color:#a1a1aa"><div><strong style="color:#f5f5f4">Mapa aguardando localização</strong><br>Assim que o passageiro liberar o GPS ou um endereço for localizado, passageiro, você e a rota aparecem aqui.</div></div>';
+      return;
+    }
+    const map = L.map(el, {zoomControl: true, attributionControl: true, scrollWheelZoom: false});
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+      {attribution: "© OpenStreetMap"}).addTo(map);
+    const alvos = [];
+    // Traço da rota embarque→destino (geometria salva ou pontos).
+    const traco = (c.geometria && c.geometria.length)
+      ? c.geometria.map(x => [x[1], x[0]])
+      : pontos.map(p => [p.lat, p.lng]);
+    let linhaRota = null;
+    if (traco.length >= 2) {
+      linhaRota = L.polyline(traco, {color: "#2563eb", weight: 6, opacity: .92}).addTo(map);
+      traco.forEach(x => alvos.push(x));
+    }
+    pontos.forEach((pt, i) => {
+      const destino = i === pontos.length - 1 && pontos.length > 1;
+      const html = destino
+        ? '<div style="width:16px;height:16px;margin:3px;border-radius:4px;background:#ffffff;border:3px solid #111111;box-shadow:0 2px 8px rgba(0,0,0,.35)"></div>'
+        : '<div style="width:16px;height:16px;margin:3px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35)"></div>';
+      L.marker([pt.lat, pt.lng], {icon: iconeMapaAdmin(html, 22)}).addTo(map)
+        .bindPopup(destino ? "<b>Destino</b>" : "<b>Embarque</b>");
+      alvos.push([pt.lat, pt.lng]);
+    });
+    let mkPass = null, mkMot = null, linhaMot = null;
+    if (locPass) {
+      const html = '<div style="width:36px;height:36px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);display:grid;place-items:center;font-size:17px">🧍</div>';
+      mkPass = L.marker([locPass.lat, locPass.lng], {icon: iconeMapaAdmin(html, 36)}).addTo(map)
+        .bindPopup(`<b>${esc(c.passageiro.nome || "Passageiro")}</b><br>Localização do passageiro`);
+      alvos.push([locPass.lat, locPass.lng]);
+    }
+    if (locMot) {
+      const html = '<div style="width:40px;height:40px;border-radius:50%;background:#ffd400;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);display:grid;place-items:center;font-size:19px">🚖</div>';
+      mkMot = L.marker([locMot.lat, locMot.lng], {icon: iconeMapaAdmin(html, 40)}).addTo(map)
+        .bindPopup("<b>Você (motorista)</b>");
+      alvos.push([locMot.lat, locMot.lng]);
+      if (locPass)
+        linhaMot = L.polyline([[locMot.lat, locMot.lng], [locPass.lat, locPass.lng]],
+          {color: "#ffd400", weight: 4, opacity: .9, dashArray: "8 8"}).addTo(map);
+    }
+    if (alvos.length > 1) map.fitBounds(alvos, {paddingTopLeft: [36, 56], paddingBottomRight: [36, 36], maxZoom: 17});
+    else map.setView(alvos[0], 16);
+    setTimeout(() => map.invalidateSize(), 60);
+    mapasCorrida[c.id] = {map, mkPass, mkMot, linhaMot, locPass};
+  });
+}
+function atualizarMapasCorridas() {
+  // Marcadores andando sem redesenhar o card (não apaga o que ele digitou).
+  CORRIDAS.forEach(c => {
+    const m = mapasCorrida[c.id];
+    if (!m) return;
+    if (c.passageiro_loc) {
+      if (m.mkPass) m.mkPass.setLatLng([c.passageiro_loc.lat, c.passageiro_loc.lng]);
+      m.locPass = c.passageiro_loc;
+    }
+    const locMot = locAtual || c.motorista_loc;
+    if (locMot && m.mkMot) m.mkMot.setLatLng([locMot.lat, locMot.lng]);
+    if (locMot && m.locPass && m.linhaMot)
+      m.linhaMot.setLatLngs([[locMot.lat, locMot.lng], [m.locPass.lat, m.locPass.lng]]);
+  });
+}
+function desenharCorridas() {
+  desenharAbas();
+  atualizarSeloMenuCorridas();
+  const filtro = c => aba === "solicitadas"
+    ? ["solicitada", "aceita", "aguardando", "em_andamento"].includes(c.status)
+    : aba === "finalizadas" ? c.status === "finalizada" : c.status === "cancelada";
+  const lista = CORRIDAS.filter(filtro);
+  esperaBases = {};
+  const digitados = {};
+  document.querySelectorAll("#listaCorridas input").forEach(i => { if (i.id) digitados[i.id] = i.value; });
+  $("listaCorridas").innerHTML = lista.map(c => {
+    const [seloTexto, seloClasse] = SELOS_CORRIDA[c.status] || [c.status, "selo-cinza"];
+    if (c.status === "aguardando") esperaBases[c.id] = {segundos: c.espera_segundos || 0, em: Date.now(), corrida: c};
+    return `<div class="corrida-card">
+      <div class="corrida-cab">
+        <div class="quem">
+          ${c.passageiro.foto_perfil_url ? `<img src="${esc(c.passageiro.foto_perfil_url)}" alt="Foto do passageiro" style="width:52px;height:52px;object-fit:cover;border-radius:50%;float:left;margin-right:11px" onerror="this.remove()" />` : ""}
+          <strong>${esc(c.passageiro.nome)} · ${esc(c.passageiro.telefone)}</strong>
+          <span class="quando">Corrida nº ${c.id} · ${new Date(c.criado_em).toLocaleString("pt-BR")}</span>
+        </div>
+        <span class="corrida-valor">${c.valor_estado === "aguardando_motorista" && c.status !== "cancelada" ? "A confirmar" : c.valor_estado === "aguardando_passageiro" ? dinheiro(c.valor_proposto_motorista) : dinheiro(c.valor_total)}</span>
+      </div>
+      <span class="selo ${seloClasse}">${seloTexto}</span>
+      ${c.tipo === "entrega" ? `<span class="selo selo-amarelo">📦 ENTREGA</span>` : ""}
+      ${c.dinamico ? `<span class="selo selo-amarelo">PREÇO DINÂMICO ${esc(c.dinamico.rotulo || "")}</span>` : ""}
+      ${c.distancia_a_confirmar ? `<span class="selo selo-amarelo">⚠️ DISTÂNCIA/VALOR A CONFIRMAR</span>` : ""}
+      ${c.avaliacao ? `<span class="selo selo-amarelo">⭐ ${c.avaliacao.estrelas}/5</span>` : ""}
+      ${c.tipo === "entrega" && c.video_url ? `<div class="entrega-video"><strong>🎥 Vídeo do que vai enviar${c.video_origem === "cloudinary" ? " (Cloudinary)" : ""}</strong><p>Assista antes de aceitar a entrega.</p><video controls playsinline preload="metadata" src="${esc(c.video_url)}"></video></div>` : ""}
+      ${c.tipo === "entrega" && c.video_origem === "whatsapp" ? `<div class="faixa faixa-amarela">🎥 <b>Vídeo via WhatsApp:</b> o cliente anexa o vídeo na conversa do WhatsApp. Assista lá antes de aceitar a entrega.</div>` : ""}
+      ${c.tipo === "entrega" && c.entrega_recebedor_nome ? `<div class="faixa faixa-amarela">📦 <b>Quem vai receber:</b> ${esc(c.entrega_recebedor_nome)}${c.entrega_recebedor_telefone ? ` · ${esc(c.entrega_recebedor_telefone)}` : ""}${c.entrega_codigo_ativo && !c.entrega_codigo_confirmado_em ? `<br>🔐 <b>Entrega com código:</b> peça o código a quem receber e digite abaixo para finalizar.` : ""}${c.entrega_codigo_confirmado_em ? `<br>✅ Código da entrega confirmado.` : ""}</div>` : ""}
+      ${c.passageiro && c.passageiro.documento && c.passageiro.documento.pendente ? `<div class="faixa faixa-amarela">🪪 <b>Documento pendente:</b> o passageiro se cadastrou sem Cloudinary configurado. Configure o Cloudinary no painel para receber frente e verso com segurança — documento não foi enviado por WhatsApp.</div>` : ""}
+      ${c.passageiro && c.passageiro.documento && !c.passageiro.documento.pendente ? `<div class="entrega-video"><strong>🪪 Documento de identificação do passageiro</strong><p>Frente e verso enviados com segurança (Cloudinary). Confira antes de aceitar.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><a href="${esc(c.passageiro.documento.frente_url)}" target="_blank" rel="noopener"><img src="${esc(c.passageiro.documento.frente_url)}" alt="Documento — frente" style="width:100%;border-radius:12px" /><span class="hint">Frente — toque para ampliar</span></a><a href="${esc(c.passageiro.documento.verso_url)}" target="_blank" rel="noopener"><img src="${esc(c.passageiro.documento.verso_url)}" alt="Documento — verso" style="width:100%;border-radius:12px" /><span class="hint">Verso — toque para ampliar</span></a></div></div>` : ""}
+      <div class="rota-vertical">${rotaVerticalHtml(c.embarque, c.paradas || [], c.destino, detalhesDeCorrida(c))}</div>
+      ${["solicitada", "aceita", "aguardando", "em_andamento"].includes(c.status)
+        ? `<div class="mapa-corrida" id="mapaCorrida${c.id}"></div>
+           <p class="hint" style="margin:-4px 0 10px">🧍 passageiro · 🚖 você · linha azul: rota embarque → destino · linha tracejada: você → passageiro</p>`
+        : ""}
+      ${c.distancia_a_confirmar ? `<div class="faixa faixa-amarela">⚠️ A rota/localização falhou: endereço como o passageiro digitou${c.endereco_confirmado ? " (ele confirmou endereço e número)" : ""}.${c.valor_estado === "aguardando_motorista" ? " <b>Envie abaixo o valor que vai cobrar</b> para ele concordar antes de você aceitar." : c.valor_estado === "aguardando_passageiro" ? " Valor enviado, aguardando ele concordar." : ""}</div>` : ""}
+      ${["solicitada", "aceita", "aguardando", "em_andamento"].includes(c.status) ? (c.passageiro_loc
+        ? `<div class="faixa faixa-verde">📍 <b>Localização do passageiro</b> compartilhada${c.passageiro_loc.precisao_m ? ` (precisão ~${c.passageiro_loc.precisao_m} m)` : ""}${c.passageiro_loc.atualizado_em ? ` · atualizada às ${new Date(c.passageiro_loc.atualizado_em).toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"})}` : ""}.<br><a class="btn-pill btn-preto" style="display:inline-block;margin-top:8px;text-decoration:none" href="https://www.google.com/maps?q=${c.passageiro_loc.lat},${c.passageiro_loc.lng}" target="_blank" rel="noopener">Ver onde o passageiro está no mapa</a></div>`
+        : c.passageiro_loc_status === "negada"
+          ? `<div class="faixa faixa-amarela">📍 <b>GPS do passageiro negado/desligado:</b> ele não compartilhou a localização — vale o endereço digitado acima.</div>`
+          : c.passageiro_loc_status === "indisponivel"
+            ? `<div class="faixa faixa-amarela">📍 <b>GPS do passageiro indisponível</b> neste aparelho — vale o endereço digitado acima.</div>`
+            : `<div class="faixa faixa-amarela">📍 Aguardando a localização do passageiro… se ele liberar o GPS, aparece aqui. Por enquanto vale o endereço digitado.</div>`) : ""}
+      ${c.avaliacao ? `<div class="faixa faixa-verde">⭐ <b>Avaliação do passageiro: ${"★".repeat(c.avaliacao.estrelas)}${"☆".repeat(5 - c.avaliacao.estrelas)} (${c.avaliacao.estrelas}/5)</b>${c.avaliacao.comentario ? `<br>“${esc(c.avaliacao.comentario)}”` : ""}</div>` : ""}
+      <div class="corrida-meta">
+        <span>Pagamento <b>${esc(c.pagamento)}</b></span>
+        ${c.distancia_km ? `<span>Distância <b>${kmTxt(c.distancia_km)}</b></span>` : c.distancia_a_confirmar ? `<span>Distância <b>a confirmar</b></span>` : ""}
+        ${c.valor_dinamico ? `<span>Dinâmico <b>+${dinheiro(c.valor_dinamico)}</b></span>` : ""}
+        ${c.valor_espera ? `<span>Espera <b>${dinheiro(c.valor_espera)}</b></span>` : ""}
+        ${c.taxa_cancelamento ? `<span>Taxa de cancelamento <b>${dinheiro(c.taxa_cancelamento)}</b></span>` : ""}
+      </div>
+      ${c.status === "aguardando" ? `<div class="espera-linha" data-espera="${c.id}"></div>` : ""}
+      ${botoesCorrida(c)}
+    </div>`;
+  }).join("") || `<div class="card"><p class="vazio">Nenhuma corrida aqui.</p></div>`;
+  desenharEsperas();
+  desenharMapasCorridas();
+  Object.entries(digitados).forEach(([id, valor]) => {
+    const campo = document.getElementById(id);
+    if (campo && valor) campo.value = valor;
+  });
+  document.querySelectorAll("[data-acao]").forEach(b => b.onclick = async () => {
+    if (b.dataset.acao === "cancelar-motorista" &&
+        !confirm("Cancelar esta corrida? Você cancelando nunca cobra taxa do passageiro.")) return;
+    b.disabled = true;
+    const selMetodo = document.getElementById("metodoMp" + b.dataset.id);
+    const campoCodigo = document.getElementById("codigoEntrega" + b.dataset.id);
+    const corpoAcao = {};
+    const campoValor = document.getElementById("valorMotorista" + b.dataset.id);
+    if (b.dataset.acao === "enviar-valor") {
+      if (!campoValor || !campoValor.value.trim()) {
+        alert("Informe o valor que você vai cobrar."); b.disabled = false; return;
+      }
+      corpoAcao.valor = campoValor.value.trim();
+    }
+    if (selMetodo && selMetodo.value) corpoAcao.metodo_mp = selMetodo.value;
+    if (campoCodigo && campoCodigo.value.trim())
+      corpoAcao.codigo_entrega = campoCodigo.value.trim();
+    const r = await postJson(`/api/admin/corridas/${b.dataset.id}/${b.dataset.acao}`,
+      corpoAcao);
+    if (!r.ok) alert(r.erro || "Não deu certo.");
+    else if (b.dataset.acao === "enviar-valor")
+      alert("Valor enviado. Aguardando o passageiro confirmar no app dele — só depois libera a cobrança.");
+    carregarCorridas();
+    carregarRelatorio();
+  });
+  document.querySelectorAll("[data-loc]").forEach(b => b.onclick = alternarLocalizacao);
+}
+function desenharEsperas() {
+  document.querySelectorAll("[data-espera]").forEach(el => {
+    const base = esperaBases[el.dataset.espera];
+    if (!base) return;
+    const segundos = base.segundos + Math.floor((Date.now() - base.em) / 1000);
+    const gratis = base.corrida.espera_gratis_segundos || 0;
+    const restantes = gratis - segundos;
+    if (!el.querySelector(".cron")) {
+      el.innerHTML = `✋️ Esperando o passageiro<br><span class="cron"></span><br><span class="espera-info"></span>`;
+    }
+    const cron = el.querySelector(".cron"), info = el.querySelector(".espera-info");
+    const txtCron = mmss(segundos);
+    if (cron.textContent !== txtCron) cron.textContent = txtCron;
+    const txtInfo = restantes > 0
+      ? `${mmss(restantes)} de espera grátis restantes`
+      : `Tempo grátis acabou — taxa de espera somando${base.corrida.valor_espera ? ` (${dinheiro(base.corrida.valor_espera)})` : ""}`;
+    if (info.textContent !== txtInfo) info.textContent = txtInfo;
+  });
+}
+setInterval(desenharEsperas, 1000);
+async function carregarCorridas() {
+  let r;
+  try { r = await api("/api/admin/corridas"); } catch (e) { return; }
+  if (r && r.redirect) { window.location.href = r.redirect; return; }
+  CORRIDAS = (r && r.corridas) || [];
+  AVALIACAO_MOTORISTA = (r && r.avaliacao_motorista) || null;
+  const cardAv = $("cardAvaliacaoMotorista");
+  if (cardAv) cardAv.innerHTML = AVALIACAO_MOTORISTA && AVALIACAO_MOTORISTA.total
+    ? `<strong style="font-size:17px">⭐ ${String(AVALIACAO_MOTORISTA.media).replace(".", ",")} de média</strong><p class="sub" style="margin:4px 0 0">${AVALIACAO_MOTORISTA.total} avaliação(ões) dos passageiros depois da corrida finalizada.</p>`
+    : `<strong style="font-size:17px">⭐ Avaliações</strong><p class="sub" style="margin:4px 0 0">Ainda nenhuma avaliação. O passageiro avalia depois que a corrida é finalizada.</p>`;
+  const ids = new Set(CORRIDAS.filter(c => c.status === "solicitada").map(c => c.id));
+  if (idsConhecidos && [...ids].some(id => !idsConhecidos.has(id))) tocar(4);
+  idsConhecidos = ids;
+  // Sem piscar: só redesenha se algo que aparece na tela mudou.
+  // (cronômetro de espera e GPS atualizam sozinhos, sem redesenhar)
+  const assinatura = JSON.stringify(CORRIDAS.map(c => [
+    c.id, c.status, c.valor_total, c.valor_espera, c.taxa_cancelamento, c.valor_dinamico, c.dinamico,
+    c.pagamento, c.distancia_km, c.embarque, c.paradas, c.destino,
+    c.embarque_numero, c.embarque_referencia, c.destino_numero, c.destino_referencia,
+    c.paradas_detalhes, c.entrega_recebedor_nome, c.entrega_recebedor_telefone,
+    c.entrega_codigo_ativo, c.entrega_codigo_confirmado_em,
+    c.passageiro, c.pix && c.pix.payload, c.pix && c.pix.confirmado_em,
+    c.video_origem, c.video_url, c.metodo_mp, c.distancia_a_confirmar, c.avaliacao,
+    c.valor_estado, c.valor_proposto_motorista, c.valor_recusado_em, c.passageiro_loc_status,
+    c.passageiro_loc ? [Math.round(c.passageiro_loc.lat * 1000), Math.round(c.passageiro_loc.lng * 1000)] : null,
+    locWatch !== null,
+  ])) + "|" + aba;
+  if (assinatura !== assinaturaCorridas) {
+    assinaturaCorridas = assinatura;
+    desenharCorridas();
+  } else {
+    atualizarMapasCorridas();
+  }
+  if (locAtual) enviarLocalizacao();
+}
+
+// ---------- relatório ----------
+document.querySelectorAll("#pillsPeriodo .pill-periodo").forEach(b => b.onclick = () => {
+  periodo = b.dataset.periodo;
+  document.querySelectorAll("#pillsPeriodo .pill-periodo").forEach(x =>
+    x.classList.toggle("sel", x === b));
+  $("btnCsv").href = "/api/admin/relatorio.csv?periodo=" + periodo;
+  carregarRelatorio();
+});
+async function carregarRelatorio() {
+  let r;
+  try { r = await api("/api/admin/relatorio?periodo=" + periodo); } catch (e) { return; }
+  if (!r || !r.resumo) return;
+  const assinatura = periodo + "|" + JSON.stringify(r.resumo) + "|" +
+    JSON.stringify((r.corridas || []).map(c => [c.id, c.bruto, c.taxa_mp, c.comissao, c.lucro]));
+  if (assinatura === assinaturaRelatorio) return;
+  assinaturaRelatorio = assinatura;
+  const s = r.resumo;
+  $("resumoRelatorio").innerHTML = `<div class="resumo-preto" style="margin-bottom:0">
+    <div class="linha-resumo"><span>Faturamento bruto</span><b>${dinheiro(s.faturamento_bruto)}</b></div>
+    ${s.preco_dinamico ? `<div class="linha-resumo"><span>· do qual preço dinâmico (horário de pico)</span><b>${dinheiro(s.preco_dinamico)}</b></div>` : ""}
+    <div class="linha-resumo"><span>− Taxa do Mercado Pago</span><b>${dinheiro(s.taxa_mercadopago)}</b></div>
+    <div class="linha-resumo"><span>− Comissão marketplace (${String(s.comissao_percent ?? 5).replace(".", ",")}% — só Mercado Pago)</span><b>${dinheiro(s.comissao_marketplace)}</b></div>
+    <div class="linha-resumo"><span>− Gasto combustível ⛽</span><b>${dinheiro(s.gasto_combustivel)}</b></div>
+    <div class="linha-resumo"><span>− Outros gastos do veículo</span><b>${dinheiro(s.outros_gastos || 0)}</b></div>
+    <div class="linha-lucro"><span>= Lucro</span><strong>${dinheiro(s.lucro)}</strong></div>
+  </div>`;
+  const consumoVeiculo = parseFloat(String($("finConsumo").value).replace(",", ".")) || 0;
+  const litrosVeiculo = consumoVeiculo ? (s.km_rodados || 0) / consumoVeiculo : 0;
+  $("gastoVeiculoResumo").textContent = `Gasto do veículo no período: ${dinheiro(s.gasto_veiculo ?? s.gasto_combustivel)} (combustível ${dinheiro(s.gasto_combustivel)} + outros ${dinheiro(s.outros_gastos || 0)}) · no card de consumo.`;
+  $("gastoVeiculoBox").innerHTML = `<div class="resumo-preto" style="margin-bottom:0">
+    <div class="linha-resumo"><span>Km rodados no período</span><b>${kmTxt(s.km_rodados)}</b></div>
+    <div class="linha-resumo"><span>Combustível gasto</span><b>${String(litrosVeiculo.toFixed(2)).replace(".", ",")} L · ${dinheiro(s.gasto_combustivel)}</b></div>
+    <div class="linha-resumo"><span>Outros gastos (óleo, manutenção…)</span><b>${dinheiro(s.outros_gastos || 0)}</b></div>
+    <div class="linha-lucro"><span>= Gasto do veículo</span><strong>${dinheiro(s.gasto_veiculo ?? s.gasto_combustivel)}</strong></div>
+  </div>`;
+  const porPagamento = Object.entries(s.por_pagamento || {})
+    .map(([nome, valor]) => `${nome}: ${dinheiro(valor)}`).join(" · ");
+  $("statsRelatorio").innerHTML = `<div class="stats-grid">
+    <div class="stat-card"><span>Km rodados</span><strong>${kmTxt(s.km_rodados)}</strong></div>
+    <div class="stat-card"><span>Ticket médio</span><strong>${dinheiro(s.ticket_medio)}</strong></div>
+    <div class="stat-card"><span>A receber</span><strong>${dinheiro(s.a_receber)}</strong></div>
+    <div class="stat-card"><span>Finalizadas</span><strong>${s.corridas_finalizadas}</strong></div>
+  </div>` + (porPagamento ? `<p class="sub" style="margin:0 2px 6px">Por pagamento: ${esc(porPagamento)}</p>` : "");
+  $("tituloDetalhadas").textContent = `Cada corrida detalhada (${(r.corridas || []).length})`;
+  $("relatorioCorridas").innerHTML = (r.corridas || []).map(c => `
+    <div class="corrida-card">
+      <div class="corrida-cab">
+        <div class="quem">
+          <strong>${esc(c.passageiro.nome)} · ${esc(c.passageiro.telefone)}</strong>
+          <span class="quando">Corrida nº ${c.id} · ${new Date(c.criado_em).toLocaleString("pt-BR")}</span>
+        </div>
+        <span class="selo selo-verde">Finalizada</span>
+      </div>
+      <div class="rota-vertical">${rotaVerticalHtml(c.embarque, c.paradas || [], c.destino, detalhesDeCorrida(c))}</div>
+      <div class="tabela-fin">
+        <div class="linha-fin"><span>Bruto (${esc(c.metodo_rotulo || c.pagamento)}${c.distancia_km ? " · " + kmTxt(c.distancia_km) : ""})</span><b>${dinheiro(c.bruto)}</b></div>
+        ${c.valor_dinamico ? `<div class="linha-fin"><span>⚡ Preço dinâmico incluído no bruto${c.dinamico && c.dinamico.nome ? ` (${esc(c.dinamico.nome)})` : ""}</span><b>+${dinheiro(c.valor_dinamico)}</b></div>` : ""}
+        <div class="linha-fin"><span>− Taxa do Mercado Pago${c.taxa_mp_real ? " (real da API)" : c.taxa_mp_percent ? ` (${String(c.taxa_mp_percent).replace(".", ",")}%)` : ""}</span><b>${dinheiro(c.taxa_mp)}</b></div>
+        <div class="linha-fin"><span>− Comissão marketplace (${String(c.comissao_percent ?? 5).replace(".", ",")}%${c.comissao_aplica ? " — Mercado Pago" : " — não se aplica"})</span><b>${dinheiro(c.comissao)}</b></div>
+        <div class="linha-fin"><span>− Combustível (${String(c.litros).replace(".", ",")} L)</span><b>${dinheiro(c.combustivel)}</b></div>
+        <div class="linha-fin lucro"><span>= Lucro da corrida</span><b>${dinheiro(c.lucro)}</b></div>
+      </div>
+    </div>`).join("") || `<div class="card"><p class="vazio">Nenhuma corrida finalizada neste período.</p></div>`;
+}
+
+// ---------- localização compartilhada ----------
+async function enviarLocalizacao() {
+  if (!locAtual) return;
+  postJson("/api/admin/localizacao", {...locAtual, online: true}).catch(() => {});
+  const ativas = CORRIDAS.filter(c => ["aceita", "aguardando", "em_andamento"].includes(c.status));
+  for (const c of ativas) {
+    await postJson(`/api/admin/corridas/${c.id}/localizacao`, locAtual);
+  }
+}
+let locNegada = false, locDesligadaManual = false;
+function ligarLocalizacao() {
+  if (locWatch !== null || !navigator.geolocation) return;
+  locWatch = navigator.geolocation.watchPosition(pos => {
+    locNegada = false;
+    locAtual = {lat: pos.coords.latitude, lng: pos.coords.longitude};
+    atualizarMapasCorridas();
+    enviarLocalizacao();
+  }, () => {
+    locNegada = true; locWatch = null;
+    assinaturaCorridas = null; desenharCorridas();
+  }, {enableHighAccuracy: true, maximumAge: 5000});
+}
+function alternarLocalizacao() {
+  if (locWatch !== null) {
+    navigator.geolocation.clearWatch(locWatch);
+    locWatch = null; locAtual = null; locDesligadaManual = true;
+    assinaturaCorridas = null; desenharCorridas(); return;
+  }
+  locDesligadaManual = false;
+  if (!navigator.geolocation) { alert("GPS não disponível neste aparelho."); return; }
+  ligarLocalizacao();
+  assinaturaCorridas = null; desenharCorridas();
+}
+
+// ---------- push (notificação com app fechado) ----------
+function chavePushBytes(b64) {
+  const pad = "=".repeat((4 - b64.length % 4) % 4);
+  const raw = atob((b64 + pad).replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from([...raw].map(c => c.charCodeAt(0)));
+}
+async function assinarPush() {
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+    msg("msgPush", "Este navegador não suporta notificação push. No iPhone, instale o app (Compartilhar → Adicionar à Tela de Início) e abra por ele. Som e vibração com a página aberta continuam valendo.", false);
+    return false;
+  }
+  const permissao = await Notification.requestPermission();
+  if (permissao !== "granted") {
+    msg("msgPush", "Permissão de notificação negada. Libere nas configurações do navegador/app para receber corrida nova com o app fechado.", false);
+    return false;
+  }
+  const reg = await navigator.serviceWorker.ready;
+  const chave = await api("/api/push/chave-publica");
+  if (!chave.chave_publica) { msg("msgPush", "Push ainda não configurado no servidor.", false); return false; }
+  let sub = await reg.pushManager.getSubscription();
+  if (sub && sub.options && sub.options.applicationServerKey) {
+    const atual = btoa(String.fromCharCode(...new Uint8Array(sub.options.applicationServerKey))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    if (atual !== chave.chave_publica) { await sub.unsubscribe(); sub = null; }
+  }
+  if (!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: chavePushBytes(chave.chave_publica)});
+  const r = await postJson("/api/push/assinar", {papel: "motorista", subscription: sub.toJSON()});
+  carregarStatusPush();
+  if (r.ok) { $("textoPush").textContent = "✅ Notificações ativadas neste aparelho: corrida nova avisa com foto e dados do passageiro, mesmo com o app fechado."; $("btnPush").textContent = "Notificações ativadas ✓"; }
+  return r.ok;
+}
+$("btnPush").onclick = assinarPush;
+async function carregarStatusPush() {
+  try {
+    const r = await api("/api/push/status?papel=motorista");
+    $("statusPush").textContent = r.assinaturas
+      ? `✅ Assinado de verdade no servidor: ${r.assinaturas} aparelho(s) recebendo corrida nova.`
+      : "⚠️ Nenhum aparelho assinado ainda: toque em Ativar notificações neste aparelho.";
+  } catch (e) {}
+}
+$("btnPushTeste").onclick = async () => {
+  await assinarPush();
+  const r = await postJson("/api/push/testar", {papel: "motorista"});
+  msg("msgPush", r.ok ? "✅ Teste enviado: a notificação deve aparecer agora, mesmo com o app fechado."
+                      : (r.erro || "Teste não chegou."), !!r.ok);
+  carregarStatusPush();
+};
+carregarStatusPush();
+
+// ---------- contratar motorista ----------
+async function carregarContratados() {
+  const r = await api("/api/admin/contratados");
+  if (!r.ok) return;
+  $("seloMenuContratar").textContent = `${r.contratados.length} DE ${r.limite}`;
+  $("contratarResumo").innerHTML =
+    `<div class="faixa faixa-amarela">${r.contratados.length} de ${r.limite} motoristas contratados · serviço de <b>${String(r.servico_percentual_total).replace(".", ",")}%</b> (1% por motorista cadastrado)${r.comissao_que_pago_percentual ? ` · você paga <b>${String(r.comissao_que_pago_percentual).replace(".", ",")}%</b> de comissão ao seu principal` : ""}</div>`;
+  $("listaContratados").innerHTML = r.contratados.map(m => `
+    <div class="card">
+      <h2>${m.foto_perfil ? `<img src="${esc(m.foto_perfil)}" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover;vertical-align:middle" onerror="this.remove()" /> ` : ""}${esc(m.nome)} <span class="selo ${m.online ? "selo-verde" : "selo-cinza"}">${m.online ? "ONLINE" : "OFFLINE"}</span></h2>
+      <p class="sub">${esc(m.veiculo.modelo || "")} · ${esc(m.veiculo.cor || "")} · Placa <b>${esc(m.placa)}</b> · endereço do passageiro: <b>/${esc(m.placa_rota)}</b><br>
+      Sua comissão: <b>${String(m.comissao_percentual).replace(".", ",")}%</b> por corrida</p>
+      <div class="faixa faixa-verde">Hoje: <b>${m.corridas_hoje} corrida(s)</b> · faturamento <b>${dinheiro(m.faturamento_hoje)}</b> · sua comissão <b>${dinheiro(m.comissao_hoje)}</b><br>
+      Total: ${m.corridas_total} corrida(s) · ${dinheiro(m.faturamento_total)} · comissão ${dinheiro(m.comissao_total)}</div>
+      ${m.corridas.length ? `<p class="sub" style="margin-top:10px"><b>Corridas dele (tempo real):</b></p>` + m.corridas.slice(0, 10).map(c =>
+        `<div class="linha-fin"><span>${esc(c.data)} · ${esc(c.passageiro)} · ${esc(c.embarque)} → ${esc(c.destino)} (${esc(c.status)})</span><b>${dinheiro(c.valor)}</b></div>`).join("") : `<p class="vazio">Nenhuma corrida ainda.</p>`}
+    </div>`).join("") || `<div class="card"><p class="vazio">Nenhum motorista contratado ainda. Gere o link de convite acima e mande para ele.</p></div>`;
+  const cob = (r.cobrancas || []).map(c => `
+    <div class="linha-fin"><span>${c.tipo === "servico" ? "🧾 Serviço" : "🤝 Comissão"} · ${esc(c.data)}${c.motorista_nome ? " · " + esc(c.motorista_nome) : ""}${c.tipo === "servico" ? ` (${c.contratados} motorista(s) = ${String(c.percentual_total).replace(".", ",")}%)` : ` (${(c.corridas || []).length} corrida(s), bruto ${dinheiro(c.total_bruto || 0)})`} · <b>${c.status === "paga" ? "PAGA ✅" : "PENDENTE"}</b></span><b>${dinheiro(c.total)}</b>
+    ${c.status !== "paga" ? `<button class="btn-pill btn-cinza" data-cobranca-paga="${esc(c.id)}" type="button">Marcar paga</button>` : ""}</div>`).join("");
+  $("listaCobrancas").innerHTML = cob || `<p class="vazio">Nenhuma cobrança gerada ainda.</p>`;
+  document.querySelectorAll("[data-cobranca-paga]").forEach(b => b.onclick = async () => {
+    await postJson(`/api/admin/cobrancas/${b.dataset.cobrancaPaga}/paga`, {});
+    carregarContratados();
+  });
+  if ((r.minhas_cobrancas || []).length) {
+    $("minhasCobrancas").innerHTML = `<p class="sub" style="margin-top:14px"><b>Comissão que você deve ao seu principal:</b></p>` +
+      r.minhas_cobrancas.map(c => `<div class="linha-fin"><span>${esc(c.data)} · ${(c.corridas || []).length} corrida(s) · bruto ${dinheiro(c.total_bruto || 0)} · ${c.status === "paga" ? "PAGA ✅" : "PENDENTE"}</span><b>${dinheiro(c.total)}</b></div>`).join("");
+  }
+}
+$("btnGerarConvite").onclick = async () => {
+  const r = await postJson("/api/admin/contratar/convite",
+    {comissao_percentual: $("comissaoContratado").value});
+  if (!r.ok) { msg("msgContratar", r.erro || "Não deu para gerar o convite.", false); return; }
+  $("conviteBox").classList.remove("oculto");
+  $("linkConvite").textContent = r.link_convite;
+  $("btnWhatsConvite").href = "https://wa.me/?text=" + encodeURIComponent(
+    "Olá! Faça seu registro de motorista aqui para começar a receber corridas: " + r.link_convite);
+  msg("msgContratar", "Link gerado: mande para o motorista se registrar. Vale uma vez só.", true);
+};
+$("btnCopiarConvite").onclick = () => navigator.clipboard && navigator.clipboard.writeText($("linkConvite").textContent);
+$("btnGerarCobrancas").onclick = async () => {
+  await postJson("/api/admin/cobrancas/gerar", {});
+  carregarContratados();
+};
+setInterval(() => { if (secaoAtual === "contratar") carregarContratados(); }, 10000);
+carregarContratados();
+
+// ---------- início ----------
+desenharSom();
+ligarLocalizacao();  // já ativada ao abrir o painel, sem ficar ligando
+if ("Notification" in window && Notification.permission === "granted") assinarPush();
+const _params = new URLSearchParams(location.search);
+if (_params.get("secao")) mostrarSecao(_params.get("secao"));
+carregarConfig();
+carregarCorridas();
+carregarRelatorio();
+setInterval(carregarCorridas, 5000);
+setInterval(carregarRelatorio, 30000);
+</script>
+
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js", {scope: "/"}).catch(() => {});</script>
+</body>
+</html>

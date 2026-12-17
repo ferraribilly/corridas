@@ -1,0 +1,2248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta name="google-site-verification" content="ovWX4kf3e55z6NzYnPNL1wzxv-gALdvP_68O4ACgwnI" />
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-N27T992C"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#ffd400" />
+<link rel="manifest" href="/manifest.json" />
+<link rel="apple-touch-icon" href="/static/icons/icon-192.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+<title>{{ seo.title }}</title>
+{% include "seo_meta.html" %}
+<link rel="stylesheet" href="/static/vendor/leaflet.css" />
+<script src="/static/vendor/leaflet.js"></script>
+<style>
+:root{color-scheme:dark;--amarelo:#ffd400;--preto:#111111;--fundo:#0c0c0d;--folha:#161618;--superficie:#1a1a1c;--superficie2:#111111;--texto:#f5f5f4;--verde:#1ebe5d;--azul:#2563eb;--azul-claro:#60a5fa;--mp:#009ee3;--laranja:#f97316;--vermelho:#dc2626;--cinza:#a1a1aa;--borda:#2c2c2f}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--fundo);color:var(--texto)}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+.oculto{display:none!important}
+
+/* moldura: mapa no topo + folha PRETA sobreposta */
+.layout{display:flex;flex-direction:column;height:100dvh;background:var(--fundo)}
+.mapa-wrap{position:relative;height:38dvh;flex:none;background:var(--superficie)}
+#map{position:absolute;inset:0;z-index:1}
+.mapa-fallback{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:var(--superficie);color:var(--cinza);z-index:0}
+.mapa-fallback strong{display:block;font-size:17px;font-weight:900;color:var(--texto);margin-bottom:4px}
+.mapa-fallback span{font-size:14px}
+.mapa-topo{position:absolute;top:0;left:0;right:0;z-index:600;display:flex;align-items:flex-start;justify-content:space-between;padding:14px}
+.btn-circular{width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.35);flex:none}
+.btn-voltar{background:#fff;color:var(--preto)}
+.btn-pessoa{background:var(--amarelo);color:var(--preto)}
+.mapa-direita{display:flex;align-items:center;gap:8px}
+.pill-placa{display:flex;align-items:center;gap:7px;background:rgba(10,10,11,.94);color:#fff;border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:10px 14px;font-weight:900;font-size:14px;letter-spacing:.4px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.pill-placa svg{color:var(--amarelo)}
+.pill-rota{position:absolute;left:50%;transform:translateX(-50%);bottom:30px;z-index:600;background:rgba(10,10,11,.85);color:#fff;border:1px solid rgba(255,255,255,.10);border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:700;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+.folha{position:relative;z-index:700;flex:1;overflow-y:auto;background:var(--folha);color:var(--texto);border-radius:28px 28px 0 0;margin-top:-20px;box-shadow:0 -10px 36px rgba(0,0,0,.45);padding:10px 20px calc(22px + env(safe-area-inset-bottom))}
+.alca{width:44px;height:5px;border-radius:99px;background:#3f3f46;margin:2px auto 16px}
+@media(min-width:900px){
+  .layout{display:grid;grid-template-columns:1fr 480px}
+  .mapa-wrap{height:100dvh}
+  .folha{margin-top:0;border-radius:0;border-left:1px solid var(--borda);box-shadow:-12px 0 36px rgba(0,0,0,.35);padding:22px 26px 28px}
+  .alca{display:none}
+  .pill-rota{bottom:18px}
+}
+.leaflet-control-attribution{font-size:9px!important;background:rgba(12,12,13,.78)!important;color:#a1a1aa!important}
+.leaflet-control-attribution a{color:#d4d4d8!important}
+
+/* textos e peças comuns */
+.eyebrow{font-size:11.5px;font-weight:900;letter-spacing:1.6px;color:var(--cinza);text-transform:uppercase;margin:0 0 6px}
+h1{font-size:30px;font-weight:900;letter-spacing:-.5px;margin:0 0 14px;line-height:1.12;color:var(--texto)}
+h2{font-size:19px;font-weight:900;margin:0 0 10px;color:var(--texto)}
+.sub{color:var(--cinza);font-size:14px;line-height:1.5;margin:0 0 14px}
+.sub b{color:var(--texto)}
+.card{background:var(--superficie);border:1px solid var(--borda);border-radius:24px;padding:18px;margin-bottom:14px;color:var(--texto)}
+.card-cinza{background:var(--superficie);border:1px solid var(--borda);border-radius:24px;padding:16px;margin-bottom:14px;color:var(--texto)}
+.btn-pill{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:999px;padding:16px 20px;font-size:16px;font-weight:900;text-decoration:none}
+.btn-amarelo{background:var(--amarelo);color:var(--preto)}
+.btn-mp{background:#009ee3;color:#fff}
+.btn-verde{background:var(--verde);color:#fff}
+.btn-cinza{background:#26262a;border:1px solid var(--borda);color:var(--texto)}
+.btn-preto{background:#0c0c0d;border:1.5px solid var(--borda);color:#fff}
+.btn-preto-borda{background:#0c0c0d;border:1.5px solid var(--borda);color:#fff}
+.btn-outline-vermelho{background:rgba(220,38,38,.12);border:1.5px solid rgba(220,38,38,.55);color:#f87171}
+.btn-pill:disabled{opacity:.45;cursor:default}
+.btn-pequeno{width:auto;padding:10px 16px;font-size:13.5px}
+.selo{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:900;letter-spacing:.3px;text-transform:uppercase}
+.selo-amarelo{background:var(--amarelo);color:var(--preto)}
+.selo-preto{background:#26262a;border:1px solid var(--borda);color:#fff}
+.selo-verde{background:rgba(30,190,93,.16);border:1px solid rgba(30,190,93,.45);color:#4ade80}
+.selo-vermelho{background:rgba(220,38,38,.14);border:1px solid rgba(220,38,38,.5);color:#f87171}
+.selo-cinza{background:#26262a;border:1px solid var(--borda);color:#d4d4d8}
+label.rotulo{display:block;font-size:13px;font-weight:800;color:#d4d4d8;margin:0 0 6px}
+.campo-input{width:100%;border:1.5px solid var(--borda);background:var(--superficie2);border-radius:16px;padding:14px 16px;font-size:16px;font-weight:600;color:var(--texto);outline:0}
+.campo-input::placeholder{color:#71717a}
+.campo-input:focus{border-color:var(--amarelo);box-shadow:0 0 0 3px rgba(255,212,0,.28);background:var(--superficie)}
+.erro-campo{color:#f87171;font-size:13px;font-weight:700;margin:6px 2px 0}
+.legenda{color:var(--cinza);font-size:12.5px;line-height:1.5;text-align:center;margin:10px 6px 0}
+
+/* passo 1 */
+.linha-topo-passo1{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.linha-topo-passo1 .eyebrow{margin:0}
+.titulo-passo1{font-size:36px;line-height:1.08;letter-spacing:-.8px;max-width:320px;margin-bottom:18px}
+.pill-perfil{display:inline-flex;align-items:center;gap:9px;background:#0c0c0d;border:1px solid var(--borda);color:#fff;border-radius:999px;padding:5px 16px 5px 5px;font-size:15px;font-weight:900;white-space:nowrap}
+.pill-perfil .avatar-mini{width:36px;height:36px;border-radius:50%;background:var(--amarelo);color:var(--preto);display:grid;place-items:center;font-size:16px;font-weight:900;flex:none}
+.card-trajeto{background:#111111;border:1px solid var(--borda);border-radius:26px;padding:10px 16px;margin-bottom:14px}
+.linha-endereco{display:flex;align-items:center;gap:12px;padding:4px 2px}
+.linha-endereco input{flex:1;min-width:0;border:0;background:transparent;outline:0;font-size:16px;font-weight:600;padding:10px 0;color:var(--texto)}
+.linha-endereco input::placeholder{color:#a1a1aa;font-weight:500}
+.ponto-azul{width:13px;height:13px;border-radius:50%;background:var(--azul);box-shadow:0 0 0 4px rgba(37,99,235,.28);flex:none;margin:0 4px}
+.quad-branco{width:13px;height:13px;border-radius:3px;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.16);flex:none;margin:0 4px}
+.circ-parada{width:22px;height:22px;border-radius:50%;background:var(--amarelo);color:var(--preto);display:grid;place-items:center;font-size:12px;font-weight:900;flex:none}
+.btn-x{width:30px;height:30px;border-radius:50%;border:1px solid var(--borda);background:#26262a;color:#d4d4d8;font-weight:900;flex:none;display:grid;place-items:center}
+.sep-endereco{height:1px;background:var(--borda);margin:2px 0 2px 34px}
+.linha-endereco .input-numero{flex:none;width:92px;border:1.5px solid var(--borda);background:var(--superficie2);border-radius:12px;padding:9px 10px;font-size:15px;text-align:center}
+.linha-referencia{margin:0 0 6px 34px}
+.linha-referencia input{width:100%;border:0;border-bottom:1px dashed var(--borda);background:transparent;outline:0;font-size:14px;font-weight:500;padding:6px 2px;color:var(--texto)}
+.linha-referencia input::placeholder{color:#71717a}
+.rota-ponto .ref{display:block;font-size:12.5px;color:var(--cinza);font-weight:600;margin-top:1px}
+.codigo-entrega-grande{font-size:34px;font-weight:900;letter-spacing:4px;color:var(--amarelo)}
+.botoes-trajeto{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-bottom:12px}
+.botoes-trajeto .btn-pill{width:auto;padding:14px 22px;font-size:15px}
+.botoes-trajeto .btn-amarelo{box-shadow:0 6px 24px rgba(255,212,0,.18)}
+.texto-paradas{color:var(--cinza);font-size:13.5px;line-height:1.55;margin:0 0 12px}
+.link-azul{background:none;border:0;color:var(--azul-claro);font-size:14.5px;font-weight:800;padding:0;display:inline-flex;align-items:center;gap:6px}
+.texto-distancia{color:var(--cinza);font-size:13px;line-height:1.5;margin:10px 0 14px}
+.caixa-estado{border-radius:18px;padding:14px 16px;margin-bottom:14px;font-size:14px;font-weight:700;line-height:1.5}
+.caixa-azul{background:rgba(37,99,235,.16);border:1px solid rgba(59,130,246,.5);color:#bfdbfe}
+.caixa-verde{background:rgba(30,190,93,.14);border:1px solid rgba(30,190,93,.5);color:#bbf7d0}
+.caixa-amarela{background:rgba(255,212,0,.12);border:1px solid rgba(255,212,0,.5);color:#fde68a}
+.caixa-estado button{margin-top:10px}
+.card-veiculo{display:flex;align-items:center;gap:14px}
+.icone-veiculo{width:54px;height:54px;border-radius:16px;background:var(--amarelo);color:var(--preto);display:grid;place-items:center;flex:none}
+.veiculo-info{flex:1;min-width:0}
+.veiculo-info strong{font-size:16.5px;font-weight:900;display:block;color:var(--texto)}
+.veiculo-info span{color:var(--cinza);font-size:13px}
+.veiculo-valor{text-align:right;flex:none}
+.veiculo-valor strong{font-size:19px;font-weight:900;display:block;color:var(--texto)}
+.veiculo-valor span{color:var(--cinza);font-size:12px}
+
+/* passo 2 */
+.rota-vertical{position:relative;padding-left:2px}
+.rota-linha{position:absolute;left:10px;top:14px;bottom:14px;border-left:2px dashed #3f3f46}
+.rota-ponto{position:relative;display:flex;gap:14px;padding:7px 0;align-items:flex-start}
+.rota-marca{width:22px;height:22px;flex:none;display:grid;place-items:center;z-index:1}
+.rota-ponto small{display:block;font-size:10.5px;font-weight:900;letter-spacing:1.2px;color:var(--cinza)}
+.rota-ponto strong{font-size:15px;font-weight:800;line-height:1.35;color:var(--texto)}
+.alterar-trajeto{margin-left:auto;flex:none;background:none;border:0;color:var(--azul-claro);font-weight:800;font-size:13.5px;padding:6px 0}
+.linha-tarifa{display:flex;justify-content:space-between;gap:14px;padding:7px 0;font-size:14px;color:#d4d4d8}
+.linha-tarifa b{color:var(--texto);text-align:right;white-space:nowrap}
+.total-tarifa{display:flex;justify-content:space-between;align-items:center;border-top:1.5px solid var(--borda);margin-top:9px;padding-top:13px}
+.total-tarifa span{font-weight:900;font-size:15px;color:var(--texto)}
+.total-tarifa strong{font-size:26px;font-weight:900;color:var(--texto)}
+.pag-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}
+.pag-card{border:1.5px solid var(--borda);background:var(--superficie);border-radius:20px;padding:15px 8px 13px;text-align:center;color:var(--texto)}
+.pag-card svg{margin-bottom:7px}
+.pag-card strong{display:block;font-size:13.5px;font-weight:900;line-height:1.25}
+.pag-card span{display:block;font-size:11px;color:var(--cinza);line-height:1.35;margin-top:3px}
+.pag-card.sel{background:rgba(255,212,0,.14);border-color:var(--amarelo);box-shadow:0 0 0 1px var(--amarelo)}
+.pag-card.sel svg{color:var(--amarelo)}
+.pag-card:disabled{opacity:.45;cursor:default}
+.tipo-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 14px}
+.tipo-card{border:1.5px solid var(--borda);background:var(--superficie);border-radius:20px;padding:14px 10px;text-align:center;color:var(--texto)}
+.tipo-card strong{display:block;font-size:15px;font-weight:900}
+.tipo-card span{display:block;font-size:11.5px;color:var(--cinza);margin-top:3px;line-height:1.35}
+.tipo-card.sel{background:rgba(255,212,0,.14);border-color:var(--amarelo);box-shadow:0 0 0 1px var(--amarelo)}
+.caixa-video{background:rgba(255,212,0,.10);border:1.5px solid var(--amarelo);border-radius:18px;padding:14px 16px;margin-bottom:14px}
+.caixa-video strong{font-size:15px;font-weight:900}
+.caixa-video p{font-size:13px;color:var(--cinza);line-height:1.5;margin:5px 0 11px}
+.caixa-video video{width:100%;border-radius:14px;background:#000;margin-top:11px;max-height:300px}
+.caixa-pix{background:rgba(30,190,93,.14);border:1px solid rgba(30,190,93,.5);color:#bbf7d0;border-radius:18px;padding:14px 16px;font-size:13.5px;font-weight:700;line-height:1.55;margin-bottom:14px}
+.card-identidade{display:flex;align-items:center;gap:13px}
+.avatar-amarelo{width:52px;height:52px;border-radius:50%;background:var(--amarelo);color:var(--preto);display:grid;place-items:center;font-size:21px;font-weight:900;flex:none}
+.card-identidade .quem{flex:1;min-width:0}
+.card-identidade strong{display:block;font-size:16px;font-weight:900;color:var(--texto)}
+.card-identidade span{color:var(--cinza);font-size:13px}
+details.mensagem{margin-bottom:16px}
+details.mensagem summary{cursor:pointer;font-weight:800;font-size:14.5px;color:var(--azul-claro);list-style:none}
+details.mensagem summary::-webkit-details-marker{display:none}
+.balao-whats{background:#dcf8c6;border-radius:18px;border-top-left-radius:4px;padding:14px 16px;margin-top:11px;font-size:13.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word;color:#14532d}
+
+/* corrida ativa */
+.ativa-topo{text-align:center;padding-top:4px}
+.circulo-status{width:80px;height:80px;border-radius:50%;background:rgba(255,212,0,.16);border:1px solid rgba(255,212,0,.45);color:var(--amarelo);display:grid;place-items:center;margin:0 auto 15px}
+.circulo-status.verde{background:rgba(30,190,93,.16);border-color:rgba(30,190,93,.5);color:#4ade80}
+.circulo-status.vermelho{background:rgba(220,38,38,.14);border-color:rgba(220,38,38,.5);color:#f87171}
+.ativa-topo h1{margin-bottom:8px}
+.ativa-topo p{color:var(--cinza);font-size:14px;line-height:1.6;margin:0 auto 14px;max-width:420px}
+.pill-som{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--borda);background:var(--superficie);color:var(--texto);border-radius:999px;padding:9px 16px;font-weight:800;font-size:13.5px;margin-bottom:16px}
+.card-espera{background:rgba(245,158,11,.10);border:1.5px solid rgba(245,158,11,.55);border-radius:24px;padding:18px;text-align:center;margin-bottom:14px}
+.card-espera strong.titulo-espera{display:block;font-size:16px;font-weight:900;color:#fbbf24}
+.cronometro{font-size:48px;font-weight:900;letter-spacing:1px;line-height:1.15;color:var(--texto);font-variant-numeric:tabular-nums}
+.caixa-espera-info{background:var(--superficie);border:1px solid var(--borda);border-radius:14px;padding:11px 14px;font-size:13.5px;font-weight:700;color:#fde68a;line-height:1.55}
+.caixa-espera-info.vermelha{background:rgba(220,38,38,.12);color:#fca5a5;border:1px solid rgba(220,38,38,.5)}
+.card-preto{background:#111111;border:1px solid var(--borda);color:#fff;border-radius:24px;padding:18px;margin-bottom:14px;text-align:center}
+.card-preto strong{font-size:18px;font-weight:900;display:block}
+.card-preto span{color:var(--cinza);font-size:13px}
+.card-pix-aguardando{text-align:center}
+.card-pix-qr{background:var(--superficie);border:2px solid var(--verde);color:var(--texto);border-radius:24px;padding:20px;text-align:center;margin-bottom:14px}
+.card-pix-qr h2{margin-bottom:2px}
+.pix-valor{font-size:30px;font-weight:900;margin:2px 0 12px;color:var(--texto)}
+.pix-qr-img{width:208px;height:208px;max-width:78vw;background:#fff;border-radius:12px;padding:8px}
+.copia-cola{background:#111111;border:1px solid var(--borda);border-radius:14px;padding:11px 13px;font-size:11px;word-break:break-all;text-align:left;margin:13px 0 10px;color:#d4d4d8}
+.faixa{border-radius:14px;padding:12px 14px;font-size:13.5px;font-weight:800;line-height:1.55;margin-top:13px;text-align:center}
+.faixa-amarela{background:rgba(255,212,0,.12);border:1px solid rgba(255,212,0,.5);color:#fde68a}
+.faixa-verde{background:rgba(30,190,93,.14);border:1px solid rgba(30,190,93,.5);color:#bbf7d0}
+.corrida-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.corrida-cab strong{font-size:12px;font-weight:900;letter-spacing:1.4px;color:var(--cinza)}
+.corrida-rodape{display:flex;flex-wrap:wrap;gap:6px 16px;border-top:1px solid var(--borda);margin-top:10px;padding-top:12px;font-size:13.5px;color:#d4d4d8}
+.corrida-rodape b{color:var(--texto)}
+.ativa-rodape{display:grid;gap:10px;margin-top:14px}
+.link-rodape{background:none;border:0;font-weight:800;font-size:14.5px;color:var(--texto);padding:8px;text-align:center;text-decoration:none;display:block}
+.link-rodape.azul{color:var(--azul-claro)}
+
+/* perfil e histórico */
+.card-perfil-preto{background:#111111;border:1px solid var(--borda);color:#fff;border-radius:24px;padding:20px;display:flex;align-items:center;gap:15px;margin-bottom:16px}
+.card-perfil-preto .avatar-amarelo{width:64px;height:64px;font-size:26px}
+.card-perfil-preto strong{display:block;font-size:19px;font-weight:900}
+.card-perfil-preto .perfil-sub{color:var(--cinza);font-size:13.5px;display:block;margin:2px 0 7px}
+.card-perfil-preto .avatar-amarelo{color:var(--preto)}
+.card-perfil-preto .selo-amarelo{color:var(--preto)}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:14px}
+.stat-card{background:var(--superficie);border:1px solid var(--borda);border-radius:20px;padding:15px}
+.stat-card span{font-size:11px;font-weight:900;letter-spacing:.8px;text-transform:uppercase;color:var(--cinza);display:block}
+.stat-card strong{font-size:23px;font-weight:900;display:block;margin-top:4px;color:var(--texto)}
+.estrelas{display:flex;gap:6px;justify-content:center;margin:8px 0 12px}
+.estrela{background:none;border:0;font-size:38px;line-height:1;color:#4b4b50;cursor:pointer;padding:2px}
+.estrela.sel{color:#ffd400}
+.confirm-endereco{border:1.5px solid rgba(255,212,0,.65);background:rgba(255,212,0,.10);border-radius:24px;padding:18px;margin-bottom:14px;color:var(--texto)}
+.hist-card{border:1px solid var(--borda);border-radius:20px;padding:16px;margin-bottom:11px;background:var(--superficie);color:var(--texto)}
+.hist-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.hist-cab span{font-size:13px;color:var(--cinza);font-weight:700}
+.hist-qr{text-align:center;margin-top:12px}
+.hist-qr img{width:180px;height:180px;max-width:70vw;background:#fff;border-radius:12px;padding:8px}
+
+/* entrada / escolha (tela separada, fora da tela do passageiro) */
+.entrada{position:fixed;inset:0;z-index:1000;overflow-y:auto;background:var(--fundo);color:var(--texto)}
+.entrada-topo{background:var(--amarelo);color:var(--preto);padding:34px 22px 68px}
+.entrada-icone-carro{width:72px;height:72px;border-radius:20px;background:#0c0c0d;color:var(--amarelo);display:grid;place-items:center;margin-bottom:20px}
+.entrada-titulo{font-size:46px;font-weight:900;letter-spacing:-1px;line-height:1.05;margin:0 0 8px;color:#0c0c0d}
+.entrada-sub{font-size:17px;font-weight:600;color:rgba(0,0,0,.62);margin:0}
+.entrada-corpo{padding:0 20px calc(28px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
+.entrada-card{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:var(--superficie);border:1px solid var(--borda);border-radius:28px;padding:20px;margin-bottom:16px;color:var(--texto);text-decoration:none}
+.entrada-card-passageiro{margin-top:-38px;position:relative;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.entrada-icone{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;flex:none}
+.entrada-icone-amarelo{background:var(--amarelo);color:var(--preto)}
+.entrada-icone-cinza{background:#2a2a2d;color:var(--amarelo)}
+.entrada-texto{flex:1;min-width:0}
+.entrada-texto strong{display:block;font-size:20px;white-space:nowrap;font-weight:900;line-height:1.2;margin-bottom:4px;color:#fff}
+.entrada-texto span{display:block;font-size:15px;line-height:1.45;color:var(--cinza)}
+.entrada-chevron{flex:none;color:#d4d4d8;display:grid;place-items:center}
+.btn-baixar-app{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;border:0;border-radius:999px;padding:16px 20px;font-size:16px;font-weight:900;background:var(--amarelo);color:var(--preto);margin-top:14px;cursor:pointer}
+.entrada-rodape{text-align:center;color:var(--cinza);font-size:15px;line-height:1.55;margin:22px 8px 0}
+@media(min-width:900px){
+  .entrada-topo{padding-left:max(22px,calc(50vw - 280px));padding-right:max(22px,calc(50vw - 280px))}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+  <div class="mapa-wrap">
+    <div class="mapa-fallback" id="mapaFallback">
+      <div><strong>Mapa indisponível aqui</strong><span>Sem problema: preencha embarque e destino abaixo.</span></div>
+    </div>
+    <div id="map"></div>
+    <div class="mapa-topo">
+      <button class="btn-circular btn-voltar" id="btnVoltar" type="button" aria-label="Voltar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+      </button>
+      <div class="mapa-direita">
+        <span class="pill-placa">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11"/><path d="M3 17v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4"/><path d="M3 17h18"/><circle cx="7" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/></svg>
+          <span id="placaPill"></span>
+        </span>
+        <button class="btn-circular btn-pessoa" id="btnPessoa" type="button" aria-label="Meu perfil e histórico">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="pill-rota oculto" id="pillRota"></div>
+  </div>
+
+  <main class="folha" id="folha">
+    <div class="alca"></div>
+
+    <!-- PASSO 1 · TRAJETO -->
+    <section id="view-passo1">
+      <div class="linha-topo-passo1">
+        <p class="eyebrow">Passo 1 de 2 · Trajeto</p>
+        <div id="pillPerfilSalvo"></div>
+      </div>
+      <h1 class="titulo-passo1" id="tituloPasso1">Para onde você vai?</h1>
+      <div class="tipo-grid" role="group" aria-label="Tipo de pedido">
+        <button class="tipo-card sel" id="tipoCorrida" type="button"><strong>🚖 Corrida</strong><span>Você vai junto</span></button>
+        <button class="tipo-card" id="tipoEntrega" type="button"><strong>📦 É entrega</strong><span>Enviar algo pelo motorista</span></button>
+      </div>
+      <div class="caixa-video oculto" id="caixaVideo">
+        <strong>🎥 Vídeo do que vai enviar (obrigatório)</strong>
+        <p id="textoVideoEntrega">Grave agora ou envie um vídeo curto (até 2 minutos, máx. 50 MB) mostrando o que vai entregar. Sem vídeo não confirma a entrega.</p>
+        <input type="file" id="videoEntrega" accept="video/*" capture="environment" class="oculto" />
+        <button class="btn-pill btn-amarelo" id="btnVideo" type="button">Gravar / enviar vídeo</button>
+        <video id="videoPrevia" class="oculto" controls playsinline></video>
+        <p class="erro-campo oculto" id="erroVideo"></p>
+        <button class="link-azul oculto" id="btnTrocarVideo" type="button">Trocar o vídeo</button>
+      </div>
+
+      <div class="card-trajeto">
+        <div class="linha-endereco">
+          <span class="ponto-azul"></span>
+          <input id="embarque" placeholder="De onde você sai? (rua)" autocomplete="street-address" />
+          <input id="embarqueNumero" class="input-numero" placeholder="Nº" inputmode="numeric" autocomplete="off" aria-label="Número do embarque" />
+        </div>
+        <div class="linha-referencia">
+          <input id="embarqueReferencia" placeholder="Ponto de referência (opcional)" autocomplete="off" aria-label="Ponto de referência do embarque" />
+        </div>
+        <p class="erro-campo oculto" id="erroEmbarque"></p>
+        <div id="paradasBox"></div>
+        <div class="sep-endereco"></div>
+        <div class="linha-endereco">
+          <span class="quad-branco"></span>
+          <input id="destino" placeholder="Para onde você vai? (rua)" autocomplete="street-address" />
+          <input id="destinoNumero" class="input-numero" placeholder="Nº" inputmode="numeric" autocomplete="off" aria-label="Número do destino" />
+        </div>
+        <div class="linha-referencia">
+          <input id="destinoReferencia" placeholder="Ponto de referência (opcional)" autocomplete="off" aria-label="Ponto de referência do destino" />
+        </div>
+        <p class="erro-campo oculto" id="erroDestino"></p>
+      </div>
+
+      <div class="caixa-video oculto" id="caixaRecebedor">
+        <strong>📦 Quem vai receber a entrega?</strong>
+        <p>Nome e WhatsApp/contato de quem recebe, para o motorista entregar na pessoa certa.</p>
+        <label class="rotulo" for="recebedorNome">Nome de quem vai receber</label>
+        <input class="campo-input" id="recebedorNome" placeholder="Nome de quem recebe" autocomplete="off" style="margin-bottom:11px" />
+        <label class="rotulo" for="recebedorTel">WhatsApp/contato de quem vai receber</label>
+        <input class="campo-input" id="recebedorTel" placeholder="(00) 00000-0000" inputmode="tel" autocomplete="off" />
+        <label style="display:flex;gap:10px;align-items:flex-start;margin-top:15px;font-size:14px;font-weight:700;line-height:1.45">
+          <input type="checkbox" id="usarCodigoEntrega" style="width:20px;height:20px;flex:none;margin-top:1px" />
+          <span>Usar código da entrega (opcional): o motorista só finaliza digitando o código que pegar com quem receber. Passe o código só para quem vai receber — ele não vai na mensagem do motorista.</span>
+        </label>
+        <div id="codigoEntregaBox" class="oculto" style="margin-top:11px">
+          <label class="rotulo" for="codigoEntrega">Código da entrega</label>
+          <div style="display:flex;gap:9px">
+            <input class="campo-input" id="codigoEntrega" placeholder="Digite ou gere o código" autocomplete="off" style="text-transform:uppercase;letter-spacing:2px;font-weight:900" />
+            <button class="btn-pill btn-amarelo btn-pequeno" id="btnGerarCodigo" type="button" style="flex:none">Gerar código</button>
+          </div>
+        </div>
+        <p class="erro-campo oculto" id="erroRecebedor" style="margin-top:10px"></p>
+      </div>
+
+      <div class="botoes-trajeto">
+        <button class="btn-pill btn-amarelo" id="btnParada" type="button">+ Adicionar parada</button>
+        <button class="btn-pill btn-preto-borda" id="btnInverter" type="button">⇅ Inverter trajeto</button>
+      </div>
+      <p class="texto-paradas">Vai passar em mais lugares? Adicione paradas (mais destinos) na ordem — o motorista vê tudo certinho na mensagem.</p>
+      <button class="link-azul" id="btnGps" type="button">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>
+        Usar minha localização no embarque
+      </button>
+      <p class="texto-distancia">A distância e o valor calculam sozinhos quando você preenche embarque e destino.</p>
+
+      <div id="caixaDistancia"></div>
+
+      <div class="card card-veiculo">
+        <span class="icone-veiculo">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11"/><path d="M3 17v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4"/><path d="M3 17h18"/><circle cx="7" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/></svg>
+        </span>
+        <div class="veiculo-info">
+          <strong id="veiculoNome1"></strong>
+          <span id="veiculoDetalhe1"></span>
+        </div>
+        <div class="veiculo-valor">
+          <strong id="veiculoValor1"></strong>
+          <span id="veiculoValorLegenda1">a partir de</span>
+        </div>
+      </div>
+
+      <button class="btn-pill btn-amarelo" id="btnContinuar" type="button">Continuar</button>
+    </section>
+
+    <!-- PASSO 2 · CONFIRMAR -->
+    <section id="view-passo2" class="oculto">
+      <p class="eyebrow">Passo 2 de 2 · Confirmar</p>
+      <h1 id="tituloPasso2">Confirmar corrida</h1>
+
+      <div class="card">
+        <div style="display:flex;align-items:flex-start">
+          <div class="rota-vertical" id="rotaConfirmar" style="flex:1"></div>
+          <button class="alterar-trajeto" id="btnAlterarTrajeto" type="button">Alterar trajeto</button>
+        </div>
+      </div>
+
+      <div class="card card-veiculo">
+        <span class="icone-veiculo">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11"/><path d="M3 17v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4"/><path d="M3 17h18"/><circle cx="7" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/></svg>
+        </span>
+        <div class="veiculo-info">
+          <strong id="veiculoNome2"></strong>
+          <span id="veiculoDetalhe2"></span>
+        </div>
+        <span class="selo selo-preto" id="seloPlaca2"></span>
+      </div>
+
+      <div class="card" id="cardTarifa"></div>
+
+      <h2>Forma de pagamento</h2>
+      <div class="pag-grid" id="pagGrid"></div>
+      <div class="caixa-pix oculto" id="caixaPixInfo">
+        Pagando com Pix, o QR Code aparece aqui nesta tela quando o motorista gerar a cobrança. Você paga pelo seu banco e o motorista confirma — não precisa mandar comprovante no WhatsApp.
+      </div>
+
+      <div id="identidadeBox"></div>
+
+      <details class="mensagem" id="detailsMensagem">
+        <summary>Ver a mensagem que vai no WhatsApp</summary>
+        <div class="balao-whats" id="balaoMensagem"></div>
+      </details>
+
+      <div class="confirm-endereco oculto" id="confirmEndereco">
+        <h2 style="margin-top:0">Está correto o endereço e número?</h2>
+        <div class="rota-vertical" id="confirmEnderecoRota"></div>
+        <p class="sub">Confira rua e número do embarque, das paradas e do destino. Se a localização falhar, a corrida vai mesmo assim com o endereço digitado.</p>
+        <button class="btn-pill btn-amarelo" id="btnConfirmarEndereco" type="button">✅ Está correto, enviar</button>
+        <button class="btn-pill btn-cinza" id="btnCorrigirEndereco" type="button" style="margin-top:10px">Corrigir endereço</button>
+      </div>
+      <p class="erro-campo oculto" id="erroEnviar" style="margin-bottom:10px"></p>
+      <button class="btn-pill btn-verde" id="btnEnviar" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5Z"/><path d="M9 9.5c.5 2.5 3 5 5.5 5.5l1.5-1.5 2.5 1c-.3 1.5-1.5 2.5-3 2.3C10.7 16.3 7.7 13.3 7.2 8.5 7 7 8 5.8 9.5 5.5l1 2.5L9 9.5Z" fill="currentColor" stroke="none"/></svg>
+        Enviar corrida no WhatsApp
+      </button>
+      <p class="legenda">Abre o WhatsApp do motorista com tudo preenchido e salva a corrida no seu histórico.</p>
+    </section>
+
+    <!-- CORRIDA ATIVA -->
+    <section id="view-ativa" class="oculto">
+      <div class="ativa-topo">
+        <div class="circulo-status" id="circuloStatus"></div>
+        <h1 id="ativaTitulo">Sua corrida está ativa</h1>
+        <p>Sua corrida fica salva aqui nesta tela: voltar do WhatsApp não limpa nada. Se o pagamento for Pix, o QR Code aparece aqui e quem confirma o pagamento é o motorista.</p>
+        <button class="pill-som" id="btnSom" type="button"></button>
+      </div>
+      <div id="ativaConteudo"></div>
+    </section>
+
+    <!-- REGISTRO DO PASSAGEIRO (primeiro acesso) -->
+    <section id="view-registro" class="oculto">
+      <p class="eyebrow">Passageiro · Primeiro acesso</p>
+      <h1>Seu registro</h1>
+      <p class="sub">Preencha uma vez só. Se você já se registrou antes (mesmo em outro aparelho), digite seu WhatsApp que puxamos seu cadastro salvo: nome, foto, documento e pagamento.</p>
+      <label class="rotulo" for="registroNome">Seu nome</label>
+      <input class="campo-input" id="registroNome" placeholder="Seu nome completo" autocomplete="name" style="margin-bottom:13px" />
+      <label class="rotulo" for="registroTel">Seu WhatsApp</label>
+      <input class="campo-input" id="registroTel" placeholder="(00) 00000-0000" inputmode="tel" autocomplete="tel" style="margin-bottom:16px" />
+      <div class="caixa-video">
+        <strong>📷 Sua foto de perfil (por segurança)</strong>
+        <p>O motorista vê sua foto antes de aceitar, para reconhecer você no embarque. A foto vai para o Cloudinary (ou servidor, se ele ainda não configurou) — nunca pelo WhatsApp.</p>
+        <img id="fotoPerfilPrevia" alt="Sua foto de perfil" class="oculto" style="width:110px;height:110px;object-fit:cover;border-radius:50%;margin:8px auto;display:block" />
+        <button class="btn-pill btn-amarelo" id="btnFotoPerfilRegistro" type="button">Enviar minha foto de perfil</button>
+        <input type="file" id="fotoPerfilRegistro" accept="image/*" capture="user" class="oculto" />
+        <p class="erro-campo oculto" id="erroFotoPerfil" style="margin-top:10px"></p>
+      </div>
+      <div class="caixa-video oculto" id="caixaDocumento">
+        <strong>🪪 Documento de identificação (frente e verso)</strong>
+        <p id="textoDocumento">O motorista exige documento para a segurança dele. Envie a frente e o verso: o envio é seguro, direto para o motorista ver no painel — nunca pelo WhatsApp.</p>
+        <button class="btn-pill btn-amarelo" id="btnDocFrente" type="button">Enviar FRENTE do documento</button>
+        <input type="file" id="docFrente" accept="image/*" capture="environment" class="oculto" />
+        <img id="docFrentePrevia" alt="Frente do documento" class="oculto" style="width:100%;border-radius:14px;margin-top:11px;max-height:240px;object-fit:cover" />
+        <button class="btn-pill btn-preto" id="btnDocVerso" type="button" style="margin-top:11px">Enviar VERSO do documento</button>
+        <input type="file" id="docVerso" accept="image/*" capture="environment" class="oculto" />
+        <img id="docVersoPrevia" alt="Verso do documento" class="oculto" style="width:100%;border-radius:14px;margin-top:11px;max-height:240px;object-fit:cover" />
+        <p class="erro-campo oculto" id="erroDocumento" style="margin-top:10px"></p>
+      </div>
+      <h2>Forma de pagamento preferida</h2>
+      <div class="pag-grid" id="pagGridRegistro" style="margin-bottom:6px"></div>
+      <p class="sub" style="font-size:12.5px">Já vem escolhida quando você pede a corrida. Dá para trocar na hora de confirmar e também no final da corrida, antes de pagar.</p>
+      <p class="sub oculto" id="avisoReconhecido" style="margin-bottom:10px"></p>
+      <p class="erro-campo oculto" id="erroRegistro" style="margin-bottom:10px"></p>
+      <button class="btn-pill btn-amarelo" id="btnSalvarRegistro" type="button">Salvar registro e pedir corrida</button>
+      <p class="legenda">Sem registro não dá para chamar corrida: o motorista precisa do seu nome e WhatsApp.</p>
+    </section>
+
+    <!-- PERFIL + HISTÓRICO -->
+    <section id="view-perfil" class="oculto">
+      <p class="eyebrow">Passageiro</p>
+      <h1>Meu perfil</h1>
+      <div id="perfilCabecalho"></div>
+
+      <label class="rotulo" for="perfilNome">Seu nome</label>
+      <input class="campo-input" id="perfilNome" placeholder="Seu nome" autocomplete="name" style="margin-bottom:13px" />
+      <label class="rotulo" for="perfilTel">Seu telefone / WhatsApp</label>
+      <input class="campo-input" id="perfilTel" placeholder="(00) 00000-0000" inputmode="tel" autocomplete="tel" style="margin-bottom:16px" />
+
+      <div class="caixa-video">
+        <strong>📷 Foto de perfil</strong>
+        <p>O motorista vê sua foto na corrida, por segurança.</p>
+        <img id="fotoPerfilPrevia2" alt="Sua foto de perfil" class="oculto" style="width:110px;height:110px;object-fit:cover;border-radius:50%;margin:8px auto;display:block" />
+        <button class="btn-pill btn-amarelo" id="btnFotoPerfilPerfil" type="button">Enviar / trocar minha foto</button>
+        <input type="file" id="fotoPerfilPerfil" accept="image/*" capture="user" class="oculto" />
+      </div>
+      <div class="caixa-video">
+        <strong>🔔 Notificações</strong>
+        <p>Receba aviso quando o motorista aceitar, chegar e finalizar, mesmo com o app fechado. No iPhone, instale o app na tela de início primeiro.</p>
+        <button class="btn-pill btn-amarelo" id="btnPushPassageiro" type="button">Ativar notificações</button>
+        <button class="btn-pill btn-cinza" id="btnPushTeste" type="button" style="margin-top:10px">Testar notificação</button>
+        <p class="erro-campo oculto" id="erroPush" style="margin-top:10px"></p>
+      </div>
+      <h2>Forma de pagamento preferida</h2>
+      <div class="pag-grid" id="pagGridPerfil" style="margin-bottom:6px"></div>
+      <p class="sub" style="font-size:12.5px">Esta forma já vem escolhida quando você pede a corrida. Dá para trocar na hora de confirmar.</p>
+      <p class="erro-campo oculto" id="erroPerfil" style="margin-bottom:10px"></p>
+      <button class="btn-pill btn-amarelo" id="btnSalvarPerfil" type="button">Salvar perfil</button>
+
+      <h2 style="margin-top:26px">Minhas corridas</h2>
+      <div id="historicoBox"><p class="sub">Carregando…</p></div>
+      <button class="btn-pill btn-preto" id="btnPedirCorrida" type="button" style="margin-top:6px">Pedir corrida</button>
+      <button class="btn-pill btn-outline-vermelho" id="btnSairConta" type="button" style="margin-top:14px">Sair da conta</button>
+      <p class="legenda">Sair apaga seu registro deste aparelho. Para pedir outra corrida, é só registrar de novo.</p>
+    </section>
+  </main>
+</div>
+
+<!-- ENTRADA / ESCOLHA: primeira tela ao abrir -->
+<section id="view-entrada" class="entrada oculto">
+  <div class="entrada-topo">
+    <div class="entrada-icone-carro">
+      <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11"/><path d="M3 17v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4"/><path d="M3 17h18"/><circle cx="7" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/></svg>
+    </div>
+    <h1 class="entrada-titulo">Corridas</h1>
+    <p class="entrada-sub">Escolha como você quer entrar</p>
+  </div>
+  <div class="entrada-corpo">
+    <button class="entrada-card entrada-card-passageiro" id="btnEntradaPassageiro" type="button">
+      <span class="entrada-icone entrada-icone-amarelo">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.8"/></svg>
+      </span>
+      <span class="entrada-texto"><strong>Passageiro</strong><span>Pedir corrida, perfil e histórico</span></span>
+      <span class="entrada-chevron"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>
+    </button>
+    <a class="entrada-card" href="/motorista_admin">
+      <span class="entrada-icone entrada-icone-cinza">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="17" cy="17" r="2.2"/></svg>
+      </span>
+      <span class="entrada-texto"><strong>Motorista</strong><span>Registro e login do motorista: corridas, pagamentos, Google Maps, QR Code do carro e dados do veículo</span></span>
+      <span class="entrada-chevron"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>
+    </a>
+    <button class="btn-baixar-app" id="btnBaixarApp" type="button">⬇ Baixar app</button>
+    <p class="entrada-rodape" id="textoBaixarApp"></p>
+    <p class="entrada-rodape">Passageiro e motorista em telas separadas.</p>
+  </div>
+</section>
+
+<script>
+const CONFIG = {{ config|tojson }};
+// Device id do Mercado Pago (antifraude): script oficial gera a sessão.
+if (CONFIG.mercadopago_ativo) {
+  const sc = document.createElement("script");
+  sc.src = "https://www.mercadopago.com/v2/security.js";
+  sc.setAttribute("view", "checkout");
+  document.head.appendChild(sc);
+}
+function deviceIdMercadoPago() {
+  return window.MP_DEVICE_SESSION_ID || "";
+}
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dinheiro = v => Number(v || 0).toLocaleString("pt-BR", {style:"currency", currency:"BRL"});
+const kmTxt = v => String(Number(v || 0).toFixed(1)).replace(".", ",") + " km";
+
+const ICONES = {
+  carro: '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11"/><path d="M3 17v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4"/><path d="M3 17h18"/><circle cx="7" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/></svg>',
+  check: '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  x: '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  dinheiro: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5h.01M18 14.5h.01"/></svg>',
+  pix: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 20.5 12 12 20.5 3.5 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>',
+  cartao: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19"/></svg>',
+  somLigado: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9.5 9.5 0 0 1 0 13"/></svg>',
+  somDesligado: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4Z"/><path d="m16 9 5 6M21 9l-5 6"/></svg>',
+};
+
+let viewAtual = "passo1";
+let viewAnteriorPerfil = "passo1";
+let rota = null;            // resultado de /api/rota
+let rotaAssinatura = "";    // textos usados no cálculo
+let gpsPonto = null;
+let pagamento = "Dinheiro";
+let tipoPedido = "corrida";
+let arquivoVideo = null;
+let pagamentoPerfil = "Dinheiro";
+let identidadeEditando = false;
+let corridaAtiva = JSON.parse(localStorage.getItem("corridaAtiva") || "null");
+let ultimaCorrida = null;
+let ultimoStatus = null;
+let qrVisto = false;
+let pollTimer = null, assinaturaAtiva = null;
+let locWatchPassageiro = null, locUltimoEnvioTs = 0, locStatusEnviado = "";
+let esperaBase = null;      // {segundos, em: timestamp} p/ cronômetro local
+let somLigado = localStorage.getItem("som") !== "off";
+let debounceTimer = null;
+
+// ---------- som + vibração (só com página aberta, após toque) ----------
+let audioCtx = null;
+function tocar(vezes = 2) {
+  if (!somLigado) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    for (let i = 0; i < vezes; i++) {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination);
+      const t = audioCtx.currentTime + i * 0.28;
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.exponentialRampToValueAtTime(0.25, t + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+      o.start(t); o.stop(t + 0.26);
+    }
+  } catch (e) {}
+  if (navigator.vibrate) navigator.vibrate([180, 90, 180]);
+}
+function desenharBotaoSom() {
+  $("btnSom").innerHTML = (somLigado ? ICONES.somLigado : ICONES.somDesligado) +
+    (somLigado ? "Som ligado" : "Som desligado");
+}
+$("btnSom").onclick = () => {
+  somLigado = !somLigado;
+  localStorage.setItem("som", somLigado ? "on" : "off");
+  desenharBotaoSom();
+  if (somLigado) tocar(1);
+};
+
+// ---------- mapa ----------
+let map = null, marcadores = [], linha = null, marcadorMotorista = null, marcadorPassageiro = null;
+if (window.L) {
+  try {
+    // Abre no Brasil; ao pegar GPS/endereço, zoom perto da rua (17).
+    map = L.map("map", {zoomControl: false, attributionControl: true}).setView([-14.235, -51.9253], 5);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {attribution: "© OpenStreetMap"}).addTo(map);
+    $("mapaFallback").style.display = "none";
+  } catch (e) { map = null; }
+}
+function iconeMarcador(html, tamanho) {
+  return L.divIcon({className: "", html, iconSize: [tamanho, tamanho], iconAnchor: [tamanho / 2, tamanho / 2]});
+}
+function desenharPontos(pontos, geometria) {
+  pontos = (pontos || []).filter(p => p && p.lat != null && p.lng != null);
+  if (!map || !pontos.length) return;
+  marcadores.forEach(m => map.removeLayer(m)); marcadores = [];
+  if (linha) { map.removeLayer(linha); linha = null; }
+  pontos.forEach((p, i) => {
+    let html;
+    if (i === 0) html = '<div style="width:16px;height:16px;margin:3px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35)"></div>';
+    else if (i === pontos.length - 1) html = '<div style="width:16px;height:16px;margin:3px;border-radius:4px;background:#ffffff;border:3px solid #111111;box-shadow:0 2px 8px rgba(0,0,0,.35)"></div>';
+    else html = `<div style="width:22px;height:22px;border-radius:50%;background:#ffd400;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);display:grid;place-items:center;font:900 12px system-ui;color:#111">${i}</div>`;
+    marcadores.push(L.marker([p.lat, p.lng], {icon: iconeMarcador(html, 22)}).addTo(map));
+  });
+  const latlngs = (geometria && geometria.length) ? geometria.map(c => [c[1], c[0]]) : pontos.map(p => [p.lat, p.lng]);
+  linha = L.polyline(latlngs, {color: "#2563eb", weight: 6, opacity: .92}).addTo(map);
+  if (pontos.length === 1) map.setView([pontos[0].lat, pontos[0].lng], 17);
+  else map.fitBounds(linha.getBounds(), {paddingTopLeft: [42, 96], paddingBottomRight: [42, 42], maxZoom: 17});
+}
+function desenharPassageiro(loc) {
+  if (!map || !loc || loc.lat == null) return;
+  const html = '<div style="width:34px;height:34px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);display:grid;place-items:center;font-size:16px">🧍</div>';
+  if (marcadorPassageiro) marcadorPassageiro.setLatLng([loc.lat, loc.lng]);
+  else marcadorPassageiro = L.marker([loc.lat, loc.lng], {icon: iconeMarcador(html, 34)}).addTo(map).bindPopup("<b>Você está aqui</b>");
+}
+function desenharMotorista(loc) {
+  if (!map || !loc || loc.lat == null) return;
+  const html = '<div style="width:38px;height:38px;border-radius:50%;background:#ffd400;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);display:grid;place-items:center;color:#111">' +
+    '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11"/><path d="M3 17v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4"/><path d="M3 17h18"/><circle cx="7" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/></svg></div>';
+  if (marcadorMotorista) marcadorMotorista.setLatLng([loc.lat, loc.lng]);
+  else {
+    marcadorMotorista = L.marker([loc.lat, loc.lng], {icon: iconeMarcador(html, 38)}).addTo(map)
+      .bindPopup("<b>Seu motorista</b>");
+    // Primeira vez que o carro aparece: enquadra carro + rota/passageiro.
+    const alvos = [[loc.lat, loc.lng]];
+    if (marcadorPassageiro) alvos.push(marcadorPassageiro.getLatLng());
+    if (linha) { try { map.fitBounds(linha.getBounds().extend([loc.lat, loc.lng]), {paddingTopLeft: [42, 96], paddingBottomRight: [42, 42], maxZoom: 17}); } catch (e) {} }
+    else if (alvos.length > 1) map.fitBounds(alvos, {paddingTopLeft: [42, 96], paddingBottomRight: [42, 42], maxZoom: 17});
+    else map.setView([loc.lat, loc.lng], 16);
+  }
+}
+let marcadoresOnline = [];
+async function atualizarMapaOnline() {
+  if (!map || !window.L) return;
+  try {
+    const r = await (await fetch("/api/mapa/online")).json();
+    marcadoresOnline.forEach(m => map.removeLayer(m)); marcadoresOnline = [];
+    (r.motoristas || []).forEach(m => {
+      const html = '<div style="width:40px;height:40px;border-radius:50%;background:#ffd400;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);display:grid;place-items:center;font-size:19px">🚖</div>';
+      const mk = L.marker([m.lat, m.lng], {icon: iconeMarcador(html, 40)}).addTo(map);
+      const av = m.avaliacao && m.avaliacao.media ? `⭐ ${String(m.avaliacao.media).replace(".", ",")} (${m.avaliacao.total})` : "Sem avaliações ainda";
+      mk.bindPopup(`<b>${esc(m.nome)}</b><br>${esc(m.veiculo.modelo || "")} · ${esc(m.veiculo.cor || "")}<br>Placa <b>${esc(m.placa)}</b><br>${av}<br><a href="/${esc(m.placa_rota)}" style="font-weight:900">Pedir corrida com este motorista</a>`);
+      marcadoresOnline.push(mk);
+    });
+    (r.passageiros || []).forEach(p => {
+      const html = '<div style="width:34px;height:34px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);display:grid;place-items:center;font-size:16px">🧍</div>';
+      const mk = L.marker([p.lat, p.lng], {icon: iconeMarcador(html, 34)}).addTo(map);
+      mk.bindPopup(`<b>${esc(p.nome)}</b><br>Passageiro · corrida ${esc(p.status)}`);
+      marcadoresOnline.push(mk);
+    });
+  } catch (e) {}
+}
+atualizarMapaOnline();
+setInterval(atualizarMapaOnline, 15000);
+function atualizarPillRota(km) {
+  const pill = $("pillRota");
+  if (km) {
+    pill.textContent = `Linha azul: embarque → destino · ${kmTxt(km)} est.`;
+    pill.classList.remove("oculto");
+  } else pill.classList.add("oculto");
+}
+
+// ---------- perfil salvo uma vez ----------
+function perfil() {
+  const p = JSON.parse(localStorage.getItem("perfilPassageiro") || "null");
+  // blob:/data: morre ao recarregar — nunca é foto salva de verdade.
+  if (p && /^(blob:|data:)/.test(p.foto_perfil_url || "")) p.foto_perfil_url = "";
+  return p;
+}
+function fotoOuInicial(url, nome, classe, tamanho) {
+  const inicial = esc((nome || "?").trim()[0].toUpperCase());
+  if (!url || /^(blob:|data:)/.test(url)) return `<span class="${classe}">${inicial}</span>`;
+  // onerror: URL morta vira inicial, nunca ícone de imagem quebrada.
+  return `<img src="${esc(url)}" alt="" style="width:${tamanho}px;height:${tamanho}px;object-fit:cover;border-radius:50%" onerror="fotoQuebrou(this,'${inicial}','${classe}')" />`;
+}
+function fotoQuebrou(img, inicial, classe) {
+  const span = document.createElement("span");
+  span.className = classe; span.textContent = inicial;
+  img.replaceWith(span);
+}
+async function recuperarFotoServidor() {
+  const p = perfil();
+  if (!p || !p.telefone) return;
+  try {
+    const r = await (await fetch("/api/passageiro/perfil?telefone=" +
+      encodeURIComponent(p.telefone))).json();
+    if (!r.ok || !r.encontrado) return;
+    let mudou = false;
+    if (r.foto_perfil_url && r.foto_perfil_url !== p.foto_perfil_url) {
+      p.foto_perfil_url = r.foto_perfil_url; fotoPerfilUrl = r.foto_perfil_url; mudou = true;
+    }
+    if (r.pagamento_preferido && !p.pagamento) { p.pagamento = r.pagamento_preferido; mudou = true; }
+    if (r.documento_salvo && !p.documento_salvo) {
+      p.documento_salvo = true; documentoSalvoServidor = true; mudou = true;
+    }
+    if (mudou) {
+      localStorage.setItem("perfilPassageiro", JSON.stringify(p));
+      desenharPillPerfil();
+    }
+  } catch (e) {}
+}
+function salvarPerfilLocal(nome, telefone, pagPref) {
+  const atual = perfil() || {};
+  const pendente = documentoExigido() && !(CONFIG.cloudinary && CONFIG.cloudinary.ativo) &&
+    !documentoSalvoServidor && !atual.documento_salvo &&
+    !((documentoFrenteUrl || atual.documento_frente_url) &&
+      (documentoVersoUrl || atual.documento_verso_url));
+  localStorage.setItem("perfilPassageiro", JSON.stringify({
+    nome, telefone, pagamento: pagPref || pagamento,
+    foto_perfil_url: fotoPerfilUrl || (perfil() || {}).foto_perfil_url || "", documento_frente_url: documentoFrenteUrl || atual.documento_frente_url || "",
+    documento_verso_url: documentoVersoUrl || atual.documento_verso_url || "",
+    documento_pendente: pendente,
+    documento_salvo: documentoSalvoServidor || !!atual.documento_salvo,
+    foto_perfil_url: fotoPerfilUrl || atual.foto_perfil_url || "",
+  }));
+}
+let cloudinaryUploadsPendentes = [];
+async function registrarUsoCloudinary(tipo, url, bytes) {
+  // Contador interno do painel. Se falhar, o upload vai junto da corrida
+  // e o servidor conta lá. Nunca trava o cadastro/corrida.
+  try {
+    const r = await (await fetch("/api/cloudinary/uso", {method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({tipo, url, bytes})})).json();
+    if (!r.ok) throw new Error("uso");
+  } catch (e) {
+    cloudinaryUploadsPendentes.push({tipo, url, bytes});
+  }
+}
+async function alertarMotoristaCloudinary(contexto) {
+  try {
+    await fetch("/api/alertas/cloudinary", {method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({contexto})});
+  } catch (e) {}
+}
+let documentoFrenteUrl = "", documentoVersoUrl = "", fotoPerfilUrl = "";
+let documentoSalvoServidor = false; // documento já no banco (reconhecido pelo telefone)
+function documentoExigido() { return !!CONFIG.exigir_documento_passageiro; }
+function documentoOk() {
+  if (!documentoExigido()) return true;
+  // Sem Cloudinary o cadastro PROSEGUE com documento pendente e o
+  // motorista recebe alerta no painel. Documento nunca vai por WhatsApp.
+  if (!(CONFIG.cloudinary && CONFIG.cloudinary.ativo)) return true;
+  const p = perfil() || {};
+  return documentoSalvoServidor || !!p.documento_salvo ||
+    !!((documentoFrenteUrl || p.documento_frente_url) &&
+       (documentoVersoUrl || p.documento_verso_url));
+}
+async function subirDocumentoCloudinary(arquivo) {
+  // Documento SÓ pelo Cloudinary (upload unsigned, sem api_secret).
+  // Nunca por WhatsApp, por segurança.
+  const cl = CONFIG.cloudinary || {};
+  if (!cl.ativo) return "";
+  const fd = new FormData();
+  fd.append("file", arquivo);
+  fd.append("upload_preset", cl.upload_preset);
+  const resp = await fetch(
+    `https://api.cloudinary.com/v1_1/${encodeURIComponent(cl.cloud_name)}/image/upload`,
+    {method: "POST", body: fd});
+  const dados = await resp.json();
+  const url = dados.secure_url || "";
+  if (url) registrarUsoCloudinary("documento", url, arquivo.size);
+  else console.error("[cloudinary] documento recusado:", dados);
+  if (!url) throw new Error((dados.error && dados.error.message) || "sem url");
+  return url;
+}
+function ligarUploadDocumento(inputId, btnId, previaId, rotulo, guardar) {
+  $(btnId).onclick = () => $(inputId).click();
+  $(inputId).addEventListener("change", async () => {
+    const f = $(inputId).files[0];
+    const erro = $("erroDocumento");
+    erro.classList.add("oculto");
+    if (!f) return;
+    if (!f.type.startsWith("image/")) {
+      erro.textContent = "Envie uma foto do documento (frente e verso).";
+      erro.classList.remove("oculto"); return;
+    }
+    const previa = $(previaId);
+    previa.src = URL.createObjectURL(f);
+    previa.classList.remove("oculto");
+    $(btnId).disabled = true;
+    $(btnId).textContent = "Enviando " + rotulo + " com segurança…";
+    try {
+      const url = await subirDocumentoCloudinary(f);
+      if (!url) throw new Error("sem url");
+      guardar(url);
+      $(btnId).textContent = "✅ " + rotulo + " enviada";
+    } catch (e) {
+      guardar("");
+      $(btnId).textContent = "Enviar " + rotulo + " do documento";
+      erro.textContent = "Não consegui enviar o documento agora (" + (e.message || "erro") + "). Confira a internet e tente de novo — documento não vai por WhatsApp. Se repetir, o motorista precisa conferir o preset unsigned do Cloudinary.";
+      erro.classList.remove("oculto");
+    }
+    $(btnId).disabled = false;
+  });
+}
+function desenharPillPerfil() {
+  const p = perfil();
+  $("pillPerfilSalvo").innerHTML = (p && p.nome)
+    ? `<span class="pill-perfil">${fotoOuInicial(p.foto_perfil_url, p.nome, "avatar-mini", 36)}${esc(p.nome.trim().split(/\s+/)[0])}</span>`
+    : "";
+}
+
+// ---------- navegação ----------
+function mostrar(view) {
+  viewAtual = view;
+  ["passo1", "passo2", "ativa", "perfil", "registro"].forEach(v =>
+    $("view-" + v).classList.toggle("oculto", v !== view));
+  $("view-entrada").classList.toggle("oculto", view !== "entrada");
+  if (view !== "entrada") $("folha").scrollTop = 0;
+  if (map && view !== "entrada") setTimeout(() => map.invalidateSize(), 60);
+}
+$("btnVoltar").onclick = () => {
+  if (viewAtual === "passo2") mostrar("passo1");
+  else if (viewAtual === "registro") mostrar("entrada");
+  else if (viewAtual === "perfil") mostrar(viewAnteriorPerfil);
+  else if (viewAtual === "ativa") mostrar("passo1");
+  else if (viewAtual === "passo1") {
+    const temCorridaAtiva = corridaAtiva &&
+      !(ultimaCorrida && ["finalizada", "cancelada"].includes(ultimaCorrida.status));
+    if (temCorridaAtiva) { mostrar("ativa"); atualizarAtiva(); }
+    else mostrar("entrada");
+  }
+};
+
+function perfilValido() {
+  const p = perfil();
+  return !!(p && p.nome && String(p.telefone || "").replace(/\D/g, "").length >= 10 && documentoOk());
+}
+let pagamentoRegistro = "Dinheiro";
+function abrirRegistro() {
+  const p = perfil();
+  $("registroNome").value = p ? (p.nome || "") : "";
+  $("registroTel").value = p ? (p.telefone || "") : "";
+  pagamentoRegistro = (p && p.pagamento) || pagamento;
+  fotoPerfilUrl = (p && p.foto_perfil_url) || "";
+  if (fotoPerfilUrl) { const pv = $("fotoPerfilPrevia"); pv.onerror = () => pv.classList.add("oculto"); pv.src = fotoPerfilUrl; pv.classList.remove("oculto"); $("btnFotoPerfilRegistro").textContent = "✅ Foto de perfil enviada — trocar"; }
+  documentoFrenteUrl = (p && p.documento_frente_url) || "";
+  documentoVersoUrl = (p && p.documento_verso_url) || "";
+  $("caixaDocumento").classList.toggle("oculto", !documentoExigido());
+  if (documentoExigido()) {
+    const clAtivo = CONFIG.cloudinary && CONFIG.cloudinary.ativo;
+    $("textoDocumento").textContent = clAtivo
+      ? "O motorista exige documento para a segurança dele. Envie a frente e o verso: o envio é seguro, direto para o motorista ver no painel — nunca pelo WhatsApp."
+      : "O motorista exige documento, mas o envio seguro (Cloudinary) ainda não foi configurado no painel dele. Seu cadastro prossegue com o documento pendente e o motorista recebe um alerta para configurar. Documento não vai por WhatsApp, por segurança.";
+    $("btnDocFrente").textContent = documentoFrenteUrl ? "✅ FRENTE enviada — trocar" : "Enviar FRENTE do documento";
+    $("btnDocVerso").textContent = documentoVersoUrl ? "✅ VERSO enviado — trocar" : "Enviar VERSO do documento";
+    $("btnDocFrente").disabled = !clAtivo;
+    $("btnDocVerso").disabled = !clAtivo;
+  }
+  desenharPagGridRegistro();
+  mostrar("registro");
+}
+function desenharPagGridRegistro() {
+  if (typeof desenharPagGrid === "function") {
+    desenharPagGrid("pagGridRegistro", pagamentoRegistro, nome => {
+      pagamentoRegistro = nome;
+      desenharPagGridRegistro();
+    });
+  }
+}
+function entrarPassageiro() {
+  if (corridaAtiva && !(ultimaCorrida && ["finalizada", "cancelada"].includes(ultimaCorrida.status))) {
+    mostrar("ativa"); iniciarPoll(); return;
+  }
+  if (!perfilValido()) { abrirRegistro(); return; }
+  mostrar("passo1");
+}
+$("btnEntradaPassageiro").onclick = entrarPassageiro;
+ligarUploadDocumento("docFrente", "btnDocFrente", "docFrentePrevia", "FRENTE", url => documentoFrenteUrl = url);
+ligarUploadDocumento("docVerso", "btnDocVerso", "docVersoPrevia", "VERSO", url => documentoVersoUrl = url);
+async function subirFotoPerfil(arquivo, nome, telefone) {
+  const fd = new FormData();
+  fd.append("foto_perfil", arquivo); fd.append("nome", nome || "");
+  fd.append("telefone", telefone || "");
+  const r = await (await fetch("/api/passageiro/foto-perfil", {method: "POST", body: fd})).json();
+  if (!r.ok) throw new Error(r.erro || "Não consegui enviar a foto.");
+  return r;
+}
+function ligarFotoPerfil(btnId, inputId, previaId, nomeId, telId) {
+  $(btnId).onclick = () => $(inputId).click();
+  $(inputId).addEventListener("change", async () => {
+    const f = $(inputId).files[0]; if (!f) return;
+    const nome = $(nomeId).value.trim(), telefone = $(telId).value.trim();
+    if (telefone.replace(/\D/g, "").length < 10) {
+      alert("Preencha seu WhatsApp primeiro, depois envie a foto."); return;
+    }
+    $(previaId).src = URL.createObjectURL(f);
+    $(previaId).classList.remove("oculto");
+    $(btnId).disabled = true; $(btnId).textContent = "Enviando foto…";
+    try {
+      const r = await subirFotoPerfil(f, nome, telefone);
+      fotoPerfilUrl = r.foto_perfil_url;
+      $(previaId).src = fotoPerfilUrl;
+      $(btnId).textContent = "✅ Foto de perfil enviada — trocar";
+      const p = perfil();
+      if (p) { p.foto_perfil_url = fotoPerfilUrl; localStorage.setItem("perfilPassageiro", JSON.stringify(p)); desenharPillPerfil(); }
+    } catch (e) {
+      $(btnId).textContent = "Enviar minha foto de perfil";
+      alert(e.message);
+    }
+    $(btnId).disabled = false;
+  });
+}
+ligarFotoPerfil("btnFotoPerfilRegistro", "fotoPerfilRegistro", "fotoPerfilPrevia", "registroNome", "registroTel");
+ligarFotoPerfil("btnFotoPerfilPerfil", "fotoPerfilPerfil", "fotoPerfilPrevia2", "perfilNome", "perfilTel");
+function chavePushBytes(b64) {
+  const pad = "=".repeat((4 - b64.length % 4) % 4);
+  const raw = atob((b64 + pad).replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from([...raw].map(c => c.charCodeAt(0)));
+}
+async function assinarPushPassageiro() {
+  const erro = $("erroPush");
+  const mostrarErro = t => { if (erro) { erro.textContent = t; erro.classList.remove("oculto"); } };
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+    mostrarErro("Este navegador não suporta notificação push. No iPhone, instale o app (Compartilhar → Adicionar à Tela de Início) e abra por ele. Som com a página aberta continua valendo.");
+    return false;
+  }
+  const permissao = await Notification.requestPermission();
+  if (permissao !== "granted") { mostrarErro("Permissão de notificação negada. Libere nas configurações do navegador/app."); return false; }
+  const reg = await navigator.serviceWorker.ready;
+  const chave = await (await fetch("/api/push/chave-publica")).json();
+  if (!chave.chave_publica) { mostrarErro("Push ainda não configurado no servidor."); return false; }
+  let sub = await reg.pushManager.getSubscription();
+  // Se a chave VAPID do servidor mudou, a assinatura velha nunca recebe:
+  // cancela e assina de novo com a chave atual.
+  if (sub && sub.options && sub.options.applicationServerKey) {
+    const atual = btoa(String.fromCharCode(...new Uint8Array(sub.options.applicationServerKey))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    if (atual !== chave.chave_publica) { await sub.unsubscribe(); sub = null; }
+  }
+  if (!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: chavePushBytes(chave.chave_publica)});
+  const p = perfil() || {};
+  const r = await (await fetch("/api/push/assinar", {method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({papel: "passageiro", telefone: p.telefone || $("perfilTel").value || "", subscription: sub.toJSON()})})).json();
+  if (r.ok) { $("btnPushPassageiro").textContent = "Notificações ativadas ✓"; mostrarErro(""); }
+  else mostrarErro(r.erro || "Não consegui ativar. Tente de novo.");
+  return r.ok;
+}
+$("btnPushPassageiro").onclick = assinarPushPassageiro;
+$("btnPushTeste").onclick = async () => {
+  await assinarPushPassageiro();
+  const p = perfil() || {};
+  const r = await (await fetch("/api/push/testar", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({papel: "passageiro", telefone: p.telefone || $("perfilTel").value || ""})})).json();
+  $("erroPush").textContent = r.ok ? "✅ Teste enviado: a notificação deve aparecer agora." : (r.erro || "Teste não chegou.");
+  $("erroPush").classList.remove("oculto");
+};
+let _reconhecidoTel = "";
+async function reconhecerPeloTelefone() {
+  const telefone = $("registroTel").value.trim();
+  if (telefone.replace(/\D/g, "").length < 10 || telefone === _reconhecidoTel) return;
+  _reconhecidoTel = telefone;
+  try {
+    const r = await (await fetch("/api/passageiro/perfil?telefone=" +
+      encodeURIComponent(telefone))).json();
+    const aviso = $("avisoReconhecido");
+    if (!r.ok || !r.encontrado) { aviso.classList.add("oculto"); return; }
+    // Cadastro achado: puxa nome, foto, pagamento e documento salvo.
+    if (r.nome) $("registroNome").value = r.nome;
+    if (r.foto_perfil_url) {
+      fotoPerfilUrl = r.foto_perfil_url;
+      const pv = $("fotoPerfilPrevia");
+      pv.onerror = () => pv.classList.add("oculto");
+      pv.src = fotoPerfilUrl; pv.classList.remove("oculto");
+      $("btnFotoPerfilRegistro").textContent = "✅ Foto de perfil já salva — trocar";
+    }
+    if (r.pagamento_preferido) { pagamentoRegistro = r.pagamento_preferido; desenharPagGridRegistro(); }
+    if (r.documento_salvo) {
+      documentoSalvoServidor = true;
+      $("btnDocFrente").textContent = "✅ FRENTE já enviada — trocar";
+      $("btnDocVerso").textContent = "✅ VERSO já enviado — trocar";
+    }
+    aviso.textContent = "✅ Cadastro encontrado pelo seu WhatsApp: puxamos seu nome, foto, documento e pagamento salvos. Não precisa enviar tudo de novo.";
+    aviso.classList.remove("oculto");
+  } catch (e) {}
+}
+$("registroTel").addEventListener("blur", reconhecerPeloTelefone);
+let _reconTimer = null;
+$("registroTel").addEventListener("input", () => {
+  clearTimeout(_reconTimer);
+  _reconTimer = setTimeout(reconhecerPeloTelefone, 700);
+});
+$("btnSalvarRegistro").onclick = async () => {
+  const nome = $("registroNome").value.trim();
+  const telefone = $("registroTel").value.trim();
+  const erro = $("erroRegistro");
+  if (!nome || telefone.replace(/\D/g, "").length < 10) {
+    erro.textContent = "Preencha seu nome e WhatsApp com DDD para se registrar.";
+    erro.classList.remove("oculto");
+    return;
+  }
+  if (documentoExigido() && CONFIG.cloudinary && CONFIG.cloudinary.ativo &&
+      !documentoSalvoServidor && !(documentoFrenteUrl && documentoVersoUrl)) {
+    erro.textContent = "O motorista exige documento de identificação: envie a FRENTE e o VERSO para concluir o registro.";
+    erro.classList.remove("oculto");
+    $("caixaDocumento").scrollIntoView({behavior: "smooth", block: "center"});
+    return;
+  }
+  if (documentoExigido() && !(CONFIG.cloudinary && CONFIG.cloudinary.ativo)) {
+    // Cadastro prossegue; alerta registrado para o motorista configurar.
+    alertarMotoristaCloudinary("documento");
+  }
+  erro.classList.add("oculto");
+  // Registro/reconhecimento no servidor (MongoDB): mesmo telefone
+  // puxa o cadastro salvo e NÃO cria outro.
+  try {
+    const r = await (await fetch("/api/passageiro/registro", {method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({nome, telefone, pagamento: pagamentoRegistro,
+        documento_frente_url: documentoFrenteUrl,
+        documento_verso_url: documentoVersoUrl,
+        foto_perfil_url: fotoPerfilUrl || (perfil() || {}).foto_perfil_url || ""})})).json();
+    if (r.ok) {
+      if (r.foto_perfil_url) fotoPerfilUrl = r.foto_perfil_url;
+      if (r.pagamento_preferido) pagamentoRegistro = r.pagamento_preferido;
+      if (r.documento_salvo) documentoSalvoServidor = true;
+    }
+  } catch (e) {}
+  if ("Notification" in window && Notification.permission === "granted") assinarPushPassageiro();
+  salvarPerfilLocal(nome, telefone, pagamentoRegistro);
+  pagamento = pagamentoRegistro;
+  desenharPillPerfil();
+  mostrar("passo1");
+};
+$("btnPessoa").onclick = () => {
+  if (!perfilValido()) { abrirRegistro(); return; }
+  if (viewAtual !== "perfil") viewAnteriorPerfil = viewAtual;
+  abrirPerfil();
+};
+$("btnAlterarTrajeto").onclick = () => mostrar("passo1");
+$("btnPedirCorrida").onclick = () => { if (!perfilValido()) { abrirRegistro(); return; } mostrar(corridaAtiva && ultimaCorrida && !["finalizada", "cancelada"].includes(ultimaCorrida.status) ? "ativa" : "passo1"); };
+
+// ---------- passo 1: trajeto ----------
+$("placaPill").textContent = CONFIG.veiculo.placa;
+function desenharVeiculo1() {
+  $("veiculoNome1").textContent = `${CONFIG.veiculo.modelo} · ${CONFIG.veiculo.cor}`;
+  $("veiculoDetalhe1").textContent = `Placa ${CONFIG.veiculo.placa} · ${dinheiro(CONFIG.taxa_base)} base + ${dinheiro(CONFIG.preco_km)}/km`;
+  const av = CONFIG.avaliacao_motorista;
+  if (av && av.total) $("veiculoDetalhe1").textContent += ` · ⭐ ${String(av.media).replace(".", ",")} (${av.total})`;
+  const dinAgora = (rota && rota.dinamico) || CONFIG.dinamico_agora;
+  if (dinAgora) $("veiculoDetalhe1").textContent += ` · ⚡ Preço dinâmico ${dinAgora.rotulo} agora`;
+  if (rota && rota.a_confirmar) {
+    $("veiculoValor1").textContent = "A confirmar";
+    $("veiculoValorLegenda1").textContent = "distância e valor";
+  } else if (rota) {
+    $("veiculoValor1").textContent = dinheiro(rota.valor);
+    $("veiculoValorLegenda1").textContent = kmTxt(rota.distancia_km);
+  } else {
+    $("veiculoValor1").textContent = dinheiro(CONFIG.taxa_base);
+    $("veiculoValorLegenda1").textContent = "a partir de";
+  }
+}
+function inputsParadas() { return [...document.querySelectorAll(".parada-input")]; }
+function enderecoCompleto(texto, numero, referencia) {
+  let r = String(texto || "").trim();
+  if (numero) r += `, nº ${numero}`;
+  if (referencia) r += ` · Ref.: ${referencia}`;
+  return r;
+}
+function textosPontos() {
+  const paradas = [], paradasDetalhes = [];
+  document.querySelectorAll(".parada-linha").forEach(linha => {
+    const texto = linha.querySelector(".parada-input").value.trim();
+    if (!texto) return;
+    paradas.push(texto);
+    paradasDetalhes.push({
+      numero: linha.querySelector(".parada-numero").value.trim(),
+      referencia: linha.querySelector(".parada-referencia").value.trim(),
+    });
+  });
+  return {
+    embarque: $("embarque").value.trim(),
+    embarqueNumero: $("embarqueNumero").value.trim(),
+    embarqueReferencia: $("embarqueReferencia").value.trim(),
+    paradas, paradasDetalhes,
+    destino: $("destino").value.trim(),
+    destinoNumero: $("destinoNumero").value.trim(),
+    destinoReferencia: $("destinoReferencia").value.trim(),
+  };
+}
+function detalhesDeTextos(t) {
+  return {embarqueNumero: t.embarqueNumero, embarqueReferencia: t.embarqueReferencia,
+    paradasDetalhes: t.paradasDetalhes,
+    destinoNumero: t.destinoNumero, destinoReferencia: t.destinoReferencia};
+}
+function detalhesDeCorrida(c) {
+  return {embarqueNumero: c.embarque_numero || "", embarqueReferencia: c.embarque_referencia || "",
+    paradasDetalhes: c.paradas_detalhes || [],
+    destinoNumero: c.destino_numero || "", destinoReferencia: c.destino_referencia || ""};
+}
+function assinaturaAtual() {
+  const t = textosPontos();
+  return [t.embarque, t.embarqueNumero,
+    ...t.paradas.flatMap((p, i) => [p, (t.paradasDetalhes[i] || {}).numero || ""]),
+    t.destino, t.destinoNumero].join("|").toLowerCase();
+}
+function dadosEntrega() {
+  if (tipoPedido !== "entrega") return {};
+  return {
+    entrega_recebedor_nome: $("recebedorNome").value.trim(),
+    entrega_recebedor_telefone: $("recebedorTel").value.trim(),
+    entrega_codigo: $("usarCodigoEntrega").checked
+      ? $("codigoEntrega").value.replace(/[^A-Za-z0-9]/g, "").toUpperCase() : "",
+  };
+}
+function entregaOk() {
+  if (tipoPedido !== "entrega") return true;
+  const d = dadosEntrega();
+  const erro = $("erroRecebedor");
+  let msg = "";
+  if (!d.entrega_recebedor_nome || d.entrega_recebedor_telefone.replace(/\D/g, "").length < 10)
+    msg = "Informe o nome e o WhatsApp/contato de quem vai receber a entrega.";
+  else if ($("usarCodigoEntrega").checked && (d.entrega_codigo.length < 4 || d.entrega_codigo.length > 12))
+    msg = "Código da entrega: gere um código ou digite de 4 a 12 letras/números.";
+  erro.textContent = msg;
+  erro.classList.toggle("oculto", !msg);
+  if (msg) $("caixaRecebedor").scrollIntoView({behavior: "smooth", block: "center"});
+  return !msg;
+}
+function renumerarParadas() {
+  const total = inputsParadas().length;
+  inputsParadas().forEach((input, i) => {
+    input.placeholder = `Parada ${i + 1}: passar onde?`;
+    input.closest(".parada-linha").querySelector(".circ-parada").textContent = i + 1;
+  });
+  $("destino").placeholder = total ? "Destino final: termina onde?" : "Para onde você vai?";
+  $("btnParada").disabled = total >= 4;
+}
+$("btnParada").onclick = () => {
+  if (inputsParadas().length >= 4) return;
+  const div = document.createElement("div");
+  div.className = "parada-linha";
+  div.innerHTML = `<div class="sep-endereco"></div>
+    <div class="linha-endereco">
+      <span class="circ-parada">1</span>
+      <input class="parada-input" autocomplete="street-address" />
+      <input class="input-numero parada-numero" placeholder="Nº" inputmode="numeric" autocomplete="off" aria-label="Número da parada" />
+      <button class="btn-x" type="button" aria-label="Remover parada">✕</button>
+    </div>
+    <div class="linha-referencia">
+      <input class="parada-referencia" placeholder="Ponto de referência (opcional)" autocomplete="off" aria-label="Ponto de referência da parada" />
+    </div>`;
+  div.querySelector(".btn-x").onclick = () => { div.remove(); renumerarParadas(); agendarCalculo(); };
+  div.querySelector(".parada-input").addEventListener("input", agendarCalculo);
+  div.querySelector(".parada-numero").addEventListener("input", agendarCalculo);
+  $("paradasBox").appendChild(div);
+  renumerarParadas();
+  div.querySelector("input").focus();
+};
+$("btnInverter").onclick = () => {
+  const t = textosPontos();
+  $("embarque").value = t.destino;
+  $("embarqueNumero").value = t.destinoNumero;
+  $("embarqueReferencia").value = t.destinoReferencia;
+  $("destino").value = t.embarque;
+  $("destinoNumero").value = t.embarqueNumero;
+  $("destinoReferencia").value = t.embarqueReferencia;
+  const invertidas = [...t.paradas].reverse();
+  const invertidosDet = [...t.paradasDetalhes].reverse();
+  document.querySelectorAll(".parada-linha").forEach((linha, i) => {
+    linha.querySelector(".parada-input").value = invertidas[i] || "";
+    linha.querySelector(".parada-numero").value = (invertidosDet[i] || {}).numero || "";
+    linha.querySelector(".parada-referencia").value = (invertidosDet[i] || {}).referencia || "";
+  });
+  gpsPonto = null;
+  agendarCalculo(true);
+};
+$("btnGps").onclick = () => {
+  if (!navigator.geolocation) { caixaDistancia("amarela", "GPS não disponível neste aparelho. Digite o endereço de embarque."); return; }
+  caixaDistancia("azul", "Pegando sua localização…");
+  navigator.geolocation.getCurrentPosition(async pos => {
+    gpsPonto = {lat: pos.coords.latitude, lng: pos.coords.longitude};
+    $("embarque").value = "Minha localização atual";
+    if (map) map.setView([gpsPonto.lat, gpsPonto.lng], 17);
+    try {
+      const d = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${gpsPonto.lat}&lon=${gpsPonto.lng}`)).json();
+      if (d.display_name) $("embarque").value = d.display_name.split(",").slice(0, 3).join(",");
+    } catch (e) {}
+    caixaDistancia("", "");
+    agendarCalculo(true);
+  }, err => { locStatusEnviado = err && err.code === 1 ? "negada" : "indisponivel";
+    caixaDistancia("amarela", "Não consegui pegar o GPS. Digite o endereço de embarque."); },
+  {enableHighAccuracy: true, timeout: 10000});
+};
+function caixaDistancia(tipo, texto, comRetry) {
+  const box = $("caixaDistancia");
+  if (!tipo) { box.innerHTML = ""; return; }
+  box.innerHTML = `<div class="caixa-estado caixa-${tipo}">${esc(texto)}` +
+    (comRetry ? `<br><button class="btn-pill btn-cinza btn-pequeno" id="btnRetryDistancia" type="button">Tentar buscar de novo</button>` : "") +
+    `</div>`;
+  if (comRetry) $("btnRetryDistancia").onclick = () => calcularDistancia();
+}
+function agendarCalculo(imediato) {
+  rota = null;
+  desenharVeiculo1();
+  atualizarPillRota(null);
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(calcularDistancia, imediato ? 60 : 900);
+}
+async function calcularDistancia() {
+  const t = textosPontos();
+  if (!t.embarque || !t.destino) { caixaDistancia("", ""); return null; }
+  const assinatura = assinaturaAtual();
+  caixaDistancia("azul", "Buscando endereços e calculando a distância…");
+  const pontos = [
+    {texto: enderecoCompleto(t.embarque, t.embarqueNumero), ...(gpsPonto ? {lat: gpsPonto.lat, lng: gpsPonto.lng} : {})},
+    ...t.paradas.map((p, i) => ({texto: enderecoCompleto(p, (t.paradasDetalhes[i] || {}).numero)})),
+    {texto: enderecoCompleto(t.destino, t.destinoNumero)},
+  ];
+  let r;
+  try {
+    r = await (await fetch("/api/rota", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({pontos, placa: CONFIG.placa_rota || ""})})).json();
+  } catch (e) {
+    r = {ok: true, a_confirmar: true, distancia_km: null, duracao_min: null, valor: 0, pontos: []};
+  }
+  if (assinatura !== assinaturaAtual()) return null; // texto mudou no meio
+  if (!r.ok) r = {ok: true, a_confirmar: true, distancia_km: null, duracao_min: null, valor: 0, pontos: []};
+  rota = r;
+  rotaAssinatura = assinatura;
+  if (r.a_confirmar) {
+    caixaDistancia("amarela", "Não consegui localizar o endereço agora, mas não trava: confira se está correto o endereço e número e envie mesmo assim. Distância e valor ficam a confirmar com o motorista.", true);
+    desenharVeiculo1();
+    atualizarPillRota(null);
+    return r;
+  }
+  caixaDistancia("verde", `Distância encontrada: ${kmTxt(r.distancia_km)} · cerca de ${r.duracao_min} min · valor estimado ${dinheiro(r.valor)}${r.dinamico ? ` · ⚡ preço dinâmico ${r.dinamico.rotulo} incluído (horário de pico)` : ""}.`);
+  desenharVeiculo1();
+  desenharPontos(r.pontos, r.geometria);
+  atualizarPillRota(r.distancia_km);
+  return r;
+}
+$("embarque").addEventListener("input", () => { gpsPonto = null; $("erroEmbarque").classList.add("oculto"); agendarCalculo(); });
+$("destino").addEventListener("input", () => { $("erroDestino").classList.add("oculto"); agendarCalculo(); });
+$("embarqueNumero").addEventListener("input", agendarCalculo);
+$("destinoNumero").addEventListener("input", agendarCalculo);
+$("usarCodigoEntrega").addEventListener("change", () => {
+  $("codigoEntregaBox").classList.toggle("oculto", !$("usarCodigoEntrega").checked);
+  if ($("usarCodigoEntrega").checked && !$("codigoEntrega").value.trim()) gerarCodigoEntrega();
+  atualizarMensagem();
+});
+function gerarCodigoEntrega() {
+  $("codigoEntrega").value = String(Math.floor(100000 + Math.random() * 900000));
+  atualizarMensagem();
+}
+$("btnGerarCodigo").onclick = gerarCodigoEntrega;
+["recebedorNome", "recebedorTel", "codigoEntrega"].forEach(id =>
+  $(id).addEventListener("input", atualizarMensagem));
+
+function escolherTipo(tipo) {
+  tipoPedido = tipo;
+  $("tipoCorrida").classList.toggle("sel", tipo === "corrida");
+  $("tipoEntrega").classList.toggle("sel", tipo === "entrega");
+  $("caixaVideo").classList.toggle("oculto", tipo !== "entrega");
+  $("caixaRecebedor").classList.toggle("oculto", tipo !== "entrega");
+  $("tituloPasso1").textContent = tipo === "entrega" ? "Entregar onde?" : "Para onde você vai?";
+  const clAtivo = CONFIG.cloudinary && CONFIG.cloudinary.ativo;
+  $("textoVideoEntrega").textContent = clAtivo
+    ? "Grave agora ou envie um vídeo curto (até 2 minutos, máx. 50 MB) mostrando o que vai entregar. O vídeo sobe direto para o motorista assistir no painel antes de aceitar. Sem vídeo não confirma a entrega."
+    : "Grave agora ou envie um vídeo curto (até 2 minutos, máx. 50 MB) mostrando o que vai entregar. Ao confirmar, você anexa esse vídeo na conversa do WhatsApp do motorista. Sem vídeo não confirma a entrega.";
+}
+$("tipoCorrida").onclick = () => escolherTipo("corrida");
+$("tipoEntrega").onclick = () => escolherTipo("entrega");
+$("btnVideo").onclick = () => $("videoEntrega").click();
+$("btnTrocarVideo").onclick = () => $("videoEntrega").click();
+$("videoEntrega").addEventListener("change", () => {
+  const f = $("videoEntrega").files[0];
+  const erro = $("erroVideo");
+  erro.classList.add("oculto");
+  if (!f) return;
+  if (!f.type.startsWith("video/") && !/\.(mp4|webm|mov|3gp|m4v)$/i.test(f.name)) {
+    erro.textContent = "Isso não é vídeo. Grave ou envie um vídeo do que vai enviar.";
+    erro.classList.remove("oculto"); return;
+  }
+  if (f.size > 50 * 1024 * 1024) {
+    erro.textContent = "Vídeo muito grande (máx. 50 MB). Grave um vídeo curto, de até 2 minutos.";
+    erro.classList.remove("oculto"); return;
+  }
+  arquivoVideo = f;
+  const previa = $("videoPrevia");
+  previa.src = URL.createObjectURL(f);
+  previa.classList.remove("oculto");
+  $("btnVideo").textContent = "✅ Vídeo pronto — " + f.name;
+  $("btnTrocarVideo").classList.remove("oculto");
+  previa.onloadedmetadata = () => {
+    if (previa.duration > 130) {
+      erro.textContent = "Vídeo longo demais. Grave até 2 minutos mostrando o que vai enviar.";
+      erro.classList.remove("oculto");
+      arquivoVideo = null;
+    }
+  };
+});
+function videoObrigatorioOk() {
+  if (tipoPedido !== "entrega") return true;
+  if (arquivoVideo) return true;
+  const erro = $("erroVideo");
+  erro.textContent = "É entrega: grave o vídeo do que vai enviar. Sem vídeo não confirma.";
+  erro.classList.remove("oculto");
+  $("caixaVideo").scrollIntoView({behavior: "smooth", block: "center"});
+  return false;
+}
+$("btnContinuar").onclick = async () => {
+  const t = textosPontos();
+  let ok = true;
+  if (!t.embarque) { $("erroEmbarque").textContent = "Informe de onde você sai."; $("erroEmbarque").classList.remove("oculto"); ok = false; }
+  if (!t.destino) { $("erroDestino").textContent = "Informe para onde você vai."; $("erroDestino").classList.remove("oculto"); ok = false; }
+  if (!ok) return;
+  if (!videoObrigatorioOk()) return;
+  if (!entregaOk()) return;
+  if (!rota || rotaAssinatura !== assinaturaAtual()) {
+    $("btnContinuar").disabled = true;
+    $("btnContinuar").textContent = "Calculando…";
+    await calcularDistancia();
+    $("btnContinuar").disabled = false;
+    $("btnContinuar").textContent = "Continuar";
+  }
+  if (!rota) return;
+  if (!perfilValido()) { abrirRegistro(); return; }
+  abrirPasso2();
+};
+
+// ---------- passo 2: confirmar ----------
+const PAGAMENTOS = [
+  {nome: "Dinheiro", icone: "dinheiro", hint: "Pagar ao motorista", ativo: () => true, hintOff: ""},
+  {nome: "Pix", icone: "pix", hint: "QR Code do motorista", ativo: () => CONFIG.pix_ativo, hintOff: "Motorista não configurou o Pix"},
+  {nome: "Mercado Pago", icone: "cartao", hint: "Cartão / online", ativo: () => CONFIG.mercadopago_ativo, hintOff: "Motorista não configurou o Mercado Pago"},
+];
+function desenharPagGrid(containerId, selecionado, aoEscolher) {
+  $(containerId).innerHTML = PAGAMENTOS.map(p => {
+    const ativo = p.ativo();
+    return `<button type="button" class="pag-card ${selecionado === p.nome ? "sel" : ""}" data-pag="${p.nome}" ${ativo ? "" : "disabled"}>
+      ${ICONES[p.icone]}<strong>${p.nome}</strong><span>${ativo ? p.hint : p.hintOff}</span>
+    </button>`;
+  }).join("");
+  $(containerId).querySelectorAll("[data-pag]").forEach(b => b.onclick = () => aoEscolher(b.dataset.pag));
+}
+function rotaVerticalHtml(embarque, paradas, destino, det) {
+  det = det || {};
+  const pontos = [
+    {rotulo: "Embarque", texto: enderecoCompleto(embarque, det.embarqueNumero),
+     referencia: det.embarqueReferencia, marca: '<span class="ponto-azul" style="margin:0"></span>'},
+    ...paradas.map((p, i) => ({rotulo: `Parada ${i + 1}`,
+      texto: enderecoCompleto(p, ((det.paradasDetalhes || [])[i] || {}).numero),
+      referencia: ((det.paradasDetalhes || [])[i] || {}).referencia,
+      marca: `<span class="circ-parada">${i + 1}</span>`})),
+    {rotulo: "Destino", texto: enderecoCompleto(destino, det.destinoNumero),
+     referencia: det.destinoReferencia, marca: '<span class="quad-branco" style="margin:0"></span>'},
+  ];
+  return `<div class="rota-linha"></div>` + pontos.map(p => `
+    <div class="rota-ponto">
+      <span class="rota-marca">${p.marca}</span>
+      <div><small>${p.rotulo.toUpperCase()}</small><strong>${esc(p.texto)}</strong>${p.referencia ? `<span class="ref">📍 Ref.: ${esc(p.referencia)}</span>` : ""}</div>
+    </div>`).join("");
+}
+function abrirPasso2() {
+  const t = textosPontos();
+  const p = perfil();
+  if (p && p.pagamento && PAGAMENTOS.find(x => x.nome === p.pagamento && x.ativo())) pagamento = p.pagamento;
+  identidadeEditando = !(p && p.nome && p.telefone);
+  $("rotaConfirmar").innerHTML = rotaVerticalHtml(t.embarque, t.paradas, t.destino, detalhesDeTextos(t));
+  $("veiculoNome2").textContent = `${CONFIG.veiculo.modelo} · ${CONFIG.veiculo.cor}`;
+  $("veiculoDetalhe2").textContent = `Placa ${CONFIG.veiculo.placa}`;
+  $("seloPlaca2").textContent = CONFIG.veiculo.placa;
+  const espera = CONFIG.espera;
+  $("confirmEndereco").classList.add("oculto");
+  $("cardTarifa").innerHTML = rota.a_confirmar ? `
+    <div class="faixa faixa-amarela" style="margin:0 0 12px">⚠️ Não consegui calcular a distância agora. A corrida vai mesmo assim com o endereço digitado — <b>distância e valor a confirmar</b> com o motorista (${dinheiro(CONFIG.taxa_base)} base + ${dinheiro(CONFIG.preco_km)}/km).</div>
+    ${rota.dinamico ? `<div class="faixa faixa-amarela" style="margin:0 0 12px">⚡ <b>Preço dinâmico ${esc(rota.dinamico.rotulo)}</b> valendo agora (horário de pico): entra no valor a confirmar com o motorista.</div>` : ""}
+    <div class="linha-tarifa"><span>Paradas no caminho</span><b>${t.paradas.length ? t.paradas.length + (t.paradas.length > 1 ? " paradas" : " parada") : "Nenhuma"}</b></div>
+    <div class="linha-tarifa"><span>Distância</span><b>A confirmar</b></div>
+    <div class="total-tarifa"><span>Valor</span><strong>A confirmar</strong></div>` : `
+    ${rota.dinamico ? `<div class="faixa faixa-amarela" style="margin:0 0 12px">⚡ <b>Preço dinâmico ${esc(rota.dinamico.rotulo)}</b> valendo agora (horário de pico) — já incluído no valor estimado.</div>` : ""}
+    <div class="linha-tarifa"><span>Taxa base (bandeirada)</span><b>${dinheiro(CONFIG.taxa_base)}</b></div>
+    <div class="linha-tarifa"><span>Paradas no caminho</span><b>${t.paradas.length ? t.paradas.length + (t.paradas.length > 1 ? " paradas" : " parada") : "Nenhuma"}</b></div>
+    <div class="linha-tarifa"><span>Distância pela rota</span><b>${kmTxt(rota.distancia_km)}</b></div>
+    <div class="linha-tarifa"><span>Preço por km</span><b>${dinheiro(CONFIG.preco_km)}/km</b></div>
+    ${rota.dinamico ? `<div class="linha-tarifa"><span>⚡ Preço dinâmico (${esc(rota.dinamico.nome || "horário de pico")})</span><b>+${dinheiro(rota.dinamico.acrescimo)}</b></div>` : ""}
+    <div class="linha-tarifa"><span>Espera no local (${espera.minutos_gratis} min grátis)</span><b>${dinheiro(espera.taxa_minuto)}/min depois</b></div>
+    <div class="linha-tarifa"><span>Cancelamento após o motorista aceitar</span><b>${dinheiro(CONFIG.taxa_cancelamento)}</b></div>
+    <div class="total-tarifa"><span>Valor estimado</span><strong>${dinheiro(rota.valor)}</strong></div>`;
+  $("tituloPasso2").textContent = tipoPedido === "entrega" ? "Confirmar entrega 📦" : "Confirmar corrida";
+  desenharPagamento2();
+  desenharIdentidade();
+  atualizarMensagem();
+  mostrar("passo2");
+}
+function desenharPagamento2() {
+  desenharPagGrid("pagGrid", pagamento, nome => {
+    pagamento = nome;
+    desenharPagamento2();
+    atualizarMensagem();
+  });
+  $("caixaPixInfo").classList.toggle("oculto", pagamento !== "Pix");
+}
+function identidadeAtual() {
+  if (!identidadeEditando) {
+    const p = perfil();
+    return {nome: p ? p.nome : "", telefone: p ? p.telefone : ""};
+  }
+  return {nome: $("idNome").value.trim(), telefone: $("idTel").value.trim()};
+}
+function desenharIdentidade() {
+  const p = perfil();
+  const box = $("identidadeBox");
+  if (!identidadeEditando && p && p.nome && p.telefone) {
+    box.innerHTML = `<div class="card card-identidade">
+      ${fotoOuInicial(p.foto_perfil_url, p.nome, "avatar-amarelo", 64)}
+      <div class="quem"><strong>${esc(p.nome)}</strong><span>${esc(p.telefone)} · salvo neste aparelho</span></div>
+      <button class="btn-pill btn-cinza btn-pequeno" id="btnAlterarIdentidade" type="button">Alterar</button>
+    </div>`;
+    $("btnAlterarIdentidade").onclick = () => { identidadeEditando = true; desenharIdentidade(); };
+    return;
+  }
+  box.innerHTML = `
+    <label class="rotulo" for="idNome">Seu nome</label>
+    <input class="campo-input" id="idNome" placeholder="Seu nome" autocomplete="name" value="${esc(p ? p.nome : "")}" style="margin-bottom:13px" />
+    <label class="rotulo" for="idTel">Seu telefone / WhatsApp</label>
+    <input class="campo-input" id="idTel" placeholder="(00) 00000-0000" inputmode="tel" autocomplete="tel" value="${esc(p ? p.telefone : "")}" />
+    <p class="sub" style="font-size:12.5px;margin-top:9px">Preencha uma vez: fica salvo neste aparelho e não pede de novo.</p>`;
+  $("idNome").addEventListener("input", atualizarMensagem);
+  $("idTel").addEventListener("input", atualizarMensagem);
+}
+function mensagemWhatsApp(corrida) {
+  const t = textosPontos();
+  const {nome} = identidadeAtual();
+  const valor = corrida ? corrida.valor_total : (rota ? rota.valor : 0);
+  const pontos = (corrida ? corrida.pontos : (rota ? rota.pontos : [])).filter(p => p && p.lat != null && p.lng != null);
+  const aConfirmar = corrida ? corrida.distancia_a_confirmar : (rota && rota.a_confirmar);
+  let mapa = "";
+  const detMsg = corrida ? detalhesDeCorrida(corrida) : detalhesDeTextos(t);
+  const embTxt = enderecoCompleto(corrida ? corrida.embarque : t.embarque, detMsg.embarqueNumero, detMsg.embarqueReferencia);
+  const paradasTxt = (corrida ? (corrida.paradas || []) : t.paradas).map((p, i) =>
+    enderecoCompleto(p, ((detMsg.paradasDetalhes || [])[i] || {}).numero, ((detMsg.paradasDetalhes || [])[i] || {}).referencia));
+  const destTxt = enderecoCompleto(corrida ? corrida.destino : t.destino, detMsg.destinoNumero, detMsg.destinoReferencia);
+  if (aConfirmar) {
+    const meioTxt = paradasTxt.map(p => encodeURIComponent(p)).join("|");
+    mapa = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(embTxt)}&destination=${encodeURIComponent(destTxt)}` +
+      (meioTxt ? `&waypoints=${meioTxt}` : "");
+  } else if (pontos && pontos.length >= 2) {
+    const origem = pontos[0], fim = pontos[pontos.length - 1];
+    const meio = pontos.slice(1, -1).map(p => `${p.lat},${p.lng}`).join("|");
+    mapa = `https://www.google.com/maps/dir/?api=1&origin=${origem.lat},${origem.lng}&destination=${fim.lat},${fim.lng}` +
+      (meio ? `&waypoints=${encodeURIComponent(meio)}` : "");
+  }
+  const entrega = (corrida && corrida.tipo === "entrega") || (!corrida && tipoPedido === "entrega");
+  return [
+    entrega ? "📦 *NOVA ENTREGA*" : "🚖 *NOVA CORRIDA*",
+    ...(entrega ? ["Tipo: Entrega (não vai passageiro)",
+      corrida && corrida.video_origem === "cloudinary"
+        ? "🎥 Vídeo do que vai enviar: está no painel do motorista, assista antes de aceitar"
+        : corrida && corrida.video_origem === "whatsapp"
+          ? "🎥 Vídeo do que vai enviar: vou anexar o vídeo aqui nesta conversa do WhatsApp — assista antes de aceitar"
+          : "🎥 Vídeo do que vai enviar: assista antes de aceitar"] : []),
+    `Nome: ${nome || "—"}`,
+    (aConfirmar && !(corrida && corrida.valor_total)) ? "Valor: a confirmar — envie o valor que vai cobrar no painel, para eu confirmar aqui no app" : `Valor: ${dinheiro(valor)}`,
+    ...(((corrida && corrida.dinamico) || (!corrida && rota && rota.dinamico))
+      ? [`⚡ Preço dinâmico: ${((corrida && corrida.dinamico) || rota.dinamico).rotulo} (horário de pico${aConfirmar ? " — entra no valor a confirmar" : ", já incluído no valor"})`]
+      : []),
+    ...(aConfirmar
+      ? ["Distância: a confirmar (endereço digitado pelo passageiro — a localização falhou, confira o endereço e número)"]
+      : (((corrida && corrida.distancia_km) || (rota && rota.distancia_km))
+        ? [`Distância: ${kmTxt(corrida ? corrida.distancia_km : rota.distancia_km)}`] : [])),
+    `Embarque: ${embTxt}`,
+    ...paradasTxt.map((p, i) => `Parada ${i + 1}: ${p}`),
+    `Destino: ${destTxt}`,
+    ...(entrega ? [
+      `Quem recebe: ${(corrida ? corrida.entrega_recebedor_nome : dadosEntrega().entrega_recebedor_nome) || "—"}`,
+      `Contato de quem recebe: ${(corrida ? corrida.entrega_recebedor_telefone : dadosEntrega().entrega_recebedor_telefone) || "—"}`,
+      ...(((corrida && corrida.entrega_codigo_ativo) || (!corrida && dadosEntrega().entrega_codigo))
+        ? ["🔐 Entrega com código: peça o código a quem receber para finalizar (o código não vai nesta mensagem)."]
+        : []),
+    ] : []),
+    ...(corrida && corrida.passageiro_loc
+      ? [`📍 Minha localização: https://www.google.com/maps?q=${corrida.passageiro_loc.lat},${corrida.passageiro_loc.lng}`] : []),
+    `Forma de pagamento: ${pagamento}`,
+    ...(mapa ? [`Mapa da rota: ${mapa}`] : []),
+  ].join("\n");
+}
+function atualizarMensagem() {
+  $("balaoMensagem").textContent = mensagemWhatsApp(null);
+}
+function numeroWhatsApp() {
+  let numero = String(CONFIG.whatsapp).replace(/\D/g, "");
+  if (!numero.startsWith("55")) numero = "55" + numero;
+  return numero;
+}
+async function subirVideoCloudinary() {
+  // Upload unsigned direto do navegador (sem api_secret). Se falhar,
+  // retorna "" e a entrega cai para o vídeo pelo WhatsApp, sem travar.
+  const cl = CONFIG.cloudinary || {};
+  if (!cl.ativo || !arquivoVideo) return "";
+  try {
+    const fd = new FormData();
+    fd.append("file", arquivoVideo);
+    fd.append("upload_preset", cl.upload_preset);
+    const resp = await fetch(
+      `https://api.cloudinary.com/v1_1/${encodeURIComponent(cl.cloud_name)}/video/upload`,
+      {method: "POST", body: fd});
+    const dados = await resp.json();
+    const url = dados.secure_url || "";
+    if (url) registrarUsoCloudinary("video", url, arquivoVideo.size);
+    else {
+      console.error("[cloudinary] vídeo recusado:", dados);
+      window.__erroVideoCloudinary = (dados.error && dados.error.message) || "upload recusado";
+    }
+    return url;
+  } catch (e) { window.__erroVideoCloudinary = e.message || "sem conexão"; return ""; }
+}
+$("btnCorrigirEndereco").onclick = () => mostrar("passo1");
+$("btnConfirmarEndereco").onclick = () => enviarCorrida();
+$("btnEnviar").onclick = async () => {
+  const {nome, telefone} = identidadeAtual();
+  const erro = $("erroEnviar");
+  if (!nome || telefone.replace(/\D/g, "").length < 10) {
+    erro.textContent = "Informe seu nome e telefone / WhatsApp com DDD para o motorista te reconhecer.";
+    erro.classList.remove("oculto");
+    if (!identidadeEditando) { identidadeEditando = true; desenharIdentidade(); }
+    return;
+  }
+  if (!videoObrigatorioOk()) { mostrar("passo1"); return; }
+  if (!entregaOk()) { mostrar("passo1"); return; }
+  const t = textosPontos();
+  $("confirmEnderecoRota").innerHTML = rotaVerticalHtml(t.embarque, t.paradas, t.destino, detalhesDeTextos(t));
+  $("confirmEndereco").classList.remove("oculto");
+  $("confirmEndereco").scrollIntoView({behavior: "smooth", block: "center"});
+};
+async function enviarCorrida() {
+  tocar(1); // desbloqueia o som no toque
+  const erro = $("erroEnviar");
+  erro.classList.add("oculto");
+  const {nome, telefone} = identidadeAtual();
+  if (!nome || telefone.replace(/\D/g, "").length < 10) {
+    erro.textContent = "Informe seu nome e telefone / WhatsApp com DDD para o motorista te reconhecer.";
+    erro.classList.remove("oculto");
+    if (!identidadeEditando) { identidadeEditando = true; desenharIdentidade(); }
+    return;
+  }
+  if (!rota || rotaAssinatura !== assinaturaAtual()) {
+    await calcularDistancia();
+    if (!rota) rota = {ok: true, a_confirmar: true, distancia_km: null, valor: 0, pontos: []};
+  }
+  if (!videoObrigatorioOk()) { mostrar("passo1"); return; }
+  salvarPerfilLocal(nome, telefone, pagamento);
+  desenharPillPerfil();
+  const t = textosPontos();
+  const pontos = [
+    {texto: enderecoCompleto(t.embarque, t.embarqueNumero), ...(gpsPonto ? {lat: gpsPonto.lat, lng: gpsPonto.lng} : {})},
+    ...t.paradas.map((p, i) => ({texto: enderecoCompleto(p, (t.paradasDetalhes[i] || {}).numero)})),
+    {texto: enderecoCompleto(t.destino, t.destinoNumero)},
+  ];
+  $("btnEnviar").disabled = true;
+  let r;
+  try {
+    if (tipoPedido === "entrega") {
+      const textoOriginal = $("btnEnviar").innerHTML;
+      let videoUrl = "";
+      if (CONFIG.cloudinary && CONFIG.cloudinary.ativo) {
+        $("btnEnviar").textContent = "Enviando o vídeo…";
+        videoUrl = await subirVideoCloudinary();
+      }
+      // Cloudinary ok: URL salva na corrida. Sem Cloudinary ou upload
+      // falhou: vídeo pelo WhatsApp (anexa na conversa), sem travar.
+      r = await (await fetch("/api/corridas", {method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({nome, telefone, embarque: t.embarque, paradas: t.paradas,
+          embarque_numero: t.embarqueNumero, embarque_referencia: t.embarqueReferencia,
+          paradas_detalhes: t.paradasDetalhes,
+          destino_numero: t.destinoNumero, destino_referencia: t.destinoReferencia,
+          ...dadosEntrega(), destino: t.destino, pagamento, tipo: "entrega", pontos, endereco_confirmado: true, placa: CONFIG.placa_rota || "",
+          ...(gpsPonto ? {passageiro_loc: {lat: gpsPonto.lat, lng: gpsPonto.lng}} : {passageiro_loc_status: locStatusEnviado || ""}),
+          ...(videoUrl ? {video_cloudinary_url: videoUrl} : {video_via_whatsapp: true}),
+          foto_perfil_url: fotoPerfilUrl || (perfil() || {}).foto_perfil_url || "", documento_frente_url: documentoFrenteUrl || (perfil() || {}).documento_frente_url || "",
+          documento_verso_url: documentoVersoUrl || (perfil() || {}).documento_verso_url || "",
+          cloudinary_uploads: cloudinaryUploadsPendentes})})).json();
+      $("btnEnviar").innerHTML = textoOriginal;
+    } else {
+      r = await (await fetch("/api/corridas", {method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({nome, telefone, embarque: t.embarque, paradas: t.paradas, embarque_numero: t.embarqueNumero, embarque_referencia: t.embarqueReferencia,
+          paradas_detalhes: t.paradasDetalhes,
+          destino_numero: t.destinoNumero, destino_referencia: t.destinoReferencia,
+          ...dadosEntrega(), destino: t.destino, pagamento, tipo: "corrida", pontos, endereco_confirmado: true, placa: CONFIG.placa_rota || "",
+          ...(gpsPonto ? {passageiro_loc: {lat: gpsPonto.lat, lng: gpsPonto.lng}} : {passageiro_loc_status: locStatusEnviado || ""}),
+          foto_perfil_url: fotoPerfilUrl || (perfil() || {}).foto_perfil_url || "", documento_frente_url: documentoFrenteUrl || (perfil() || {}).documento_frente_url || "",
+          documento_verso_url: documentoVersoUrl || (perfil() || {}).documento_verso_url || "",
+          cloudinary_uploads: cloudinaryUploadsPendentes})})).json();
+    }
+  } catch (e) { r = {ok: false, erro: "Sem conexão para registrar a corrida. Tente de novo."}; }
+  $("btnEnviar").disabled = false;
+  if (!r.ok) {
+    erro.textContent = r.erro || "Não consegui registrar a corrida.";
+    erro.classList.remove("oculto");
+    return;
+  }
+  cloudinaryUploadsPendentes = [];
+  corridaAtiva = {id: r.corrida.id, codigo: r.codigo,
+    entrega_codigo: r.entrega_codigo || ""};
+  localStorage.setItem("corridaAtiva", JSON.stringify(corridaAtiva));
+  ultimoStatus = null;
+  qrVisto = false;
+  mostrarAtiva(r.corrida);
+  compartilharLocalizacaoPassageiro();
+  window.open(`https://wa.me/${numeroWhatsApp()}?text=${encodeURIComponent(mensagemWhatsApp(r.corrida))}`, "_blank", "noopener");
+  iniciarPoll();
+};
+
+// ---------- corrida ativa ----------
+const TITULOS_ATIVA = {
+  solicitada: "Sua corrida está ativa",
+  aceita: "Motorista aceitou sua corrida",
+  aguardando: "Motorista chegou!",
+  em_andamento: "Corrida em andamento",
+  finalizada: "Corrida finalizada",
+  cancelada: "Corrida cancelada",
+};
+const SELOS_ATIVA = {
+  solicitada: ["Aguardando motorista", "selo-amarelo"],
+  aceita: ["Motorista a caminho", "selo-amarelo"],
+  aguardando: ["Motorista no local", "selo-amarelo"],
+  em_andamento: ["Em andamento", "selo-verde"],
+  finalizada: ["Finalizada", "selo-verde"],
+  cancelada: ["Cancelada", "selo-vermelho"],
+};
+function mmss(segundos) {
+  segundos = Math.max(0, Math.floor(segundos));
+  return String(Math.floor(segundos / 60)).padStart(2, "0") + ":" + String(segundos % 60).padStart(2, "0");
+}
+function esperaAgora(c) {
+  if (c.status === "aguardando" && esperaBase) {
+    return esperaBase.segundos + Math.floor((Date.now() - esperaBase.em) / 1000);
+  }
+  return c.espera_segundos || 0;
+}
+// Localização do passageiro pro motorista: GPS (com permissão)
+// enviado e atualizado enquanto a corrida está ativa. Negou o GPS:
+// avisa o servidor e o painel mostra que vale o endereço digitado.
+async function enviarLocalizacaoPassageiro(corpo) {
+  if (!corridaAtiva) return;
+  try {
+    await fetch(`/api/corridas/${corridaAtiva.id}/localizacao-passageiro`, {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({codigo: corridaAtiva.codigo, ...corpo})});
+  } catch (e) {}
+}
+function compartilharLocalizacaoPassageiro() {
+  if (locWatchPassageiro !== null || !corridaAtiva) return;
+  if (!navigator.geolocation) {
+    if (locStatusEnviado !== "indisponivel") {
+      locStatusEnviado = "indisponivel";
+      enviarLocalizacaoPassageiro({status: "indisponivel"});
+    }
+    return;
+  }
+  locWatchPassageiro = navigator.geolocation.watchPosition(pos => {
+    gpsPonto = {lat: pos.coords.latitude, lng: pos.coords.longitude};
+    desenharPassageiro(gpsPonto);
+    locStatusEnviado = "compartilhando";
+    const agoraTs = Date.now();
+    if (agoraTs - locUltimoEnvioTs < 8000) return;
+    locUltimoEnvioTs = agoraTs;
+    enviarLocalizacaoPassageiro({lat: gpsPonto.lat, lng: gpsPonto.lng,
+      precisao_m: pos.coords.accuracy || 0});
+  }, err => {
+    const status = err && err.code === 1 ? "negada" : "indisponivel";
+    if (locStatusEnviado !== status) {
+      locStatusEnviado = status;
+      enviarLocalizacaoPassageiro({status});
+    }
+    if (status === "negada" && locWatchPassageiro !== null) {
+      navigator.geolocation.clearWatch(locWatchPassageiro);
+      locWatchPassageiro = null;
+    }
+  }, {enableHighAccuracy: true, maximumAge: 5000, timeout: 15000});
+}
+function pararLocalizacaoPassageiro() {
+  if (locWatchPassageiro !== null && navigator.geolocation)
+    navigator.geolocation.clearWatch(locWatchPassageiro);
+  locWatchPassageiro = null;
+}
+function mostrarAtiva(c) {
+  // Sem piscar: se nada que aparece na tela mudou, não redesenha.
+  // O cronômetro de espera e o carro no mapa atualizam sozinhos.
+  const assinatura = JSON.stringify([
+    c.id, c.status, c.valor_total, c.valor_espera, c.taxa_cancelamento, c.valor_dinamico,
+    c.pagamento, c.distancia_km, c.eta_min, c.embarque, c.paradas, c.destino,
+    c.embarque_numero, c.embarque_referencia, c.destino_numero, c.destino_referencia,
+    c.paradas_detalhes, c.entrega_recebedor_nome, c.entrega_codigo_ativo, c.entrega_codigo_confirmado_em,
+    c.pix && c.pix.payload, c.pix && c.pix.valor, c.pix && c.pix.confirmado_em,
+    c.mercadopago && c.mercadopago.init_point, c.video_origem, c.distancia_a_confirmar, c.avaliacao,
+    c.valor_estado, c.valor_proposto_motorista, c.passageiro_loc_status,
+  ]);
+  if (assinatura === assinaturaAtiva && viewAtual === "ativa" &&
+      $("ativaConteudo").children.length) {
+    ultimaCorrida = c;
+    desenharPassageiro(c.passageiro_loc || gpsPonto);
+    desenharMotorista(c.motorista_loc);
+    return;
+  }
+  assinaturaAtiva = assinatura;
+  ultimaCorrida = c;
+  mostrar("ativa");
+  const pix = c.pix || {};
+  const pixPendente = pix.payload && !pix.confirmado_em && c.status !== "finalizada";
+  $("ativaTitulo").textContent = (pixPendente && c.pagamento === "Pix" && c.status !== "cancelada")
+    ? "Pague com Pix" : (TITULOS_ATIVA[c.status] || "Sua corrida está ativa");
+  const circulo = $("circuloStatus");
+  circulo.className = "circulo-status" + (c.status === "finalizada" ? " verde" : c.status === "cancelada" ? " vermelho" : "");
+  circulo.innerHTML = c.status === "finalizada" ? ICONES.check : c.status === "cancelada" ? ICONES.x : ICONES.carro;
+  desenharBotaoSom();
+  if (c.status === "aguardando") esperaBase = {segundos: c.espera_segundos || 0, em: Date.now()};
+  else esperaBase = null;
+
+  const [seloTexto, seloClasse] = SELOS_ATIVA[c.status] || [c.status, "selo-cinza"];
+  if (["solicitada", "aceita", "aguardando", "em_andamento"].includes(c.status))
+    compartilharLocalizacaoPassageiro();
+  else pararLocalizacaoPassageiro();
+  const valorAguardandoMotorista = c.valor_estado === "aguardando_motorista" &&
+    !["finalizada", "cancelada"].includes(c.status);
+  const valorAguardandoPassageiro = c.valor_estado === "aguardando_passageiro" &&
+    !["finalizada", "cancelada"].includes(c.status);
+  let html = "";
+  if (valorAguardandoMotorista) {
+    html += `<div class="card card-cinza"><h2 style="margin-top:0">💰 Valor a confirmar</h2>
+      <p class="sub" style="margin-bottom:0">A localização/rota falhou, então o valor ficou <b>a confirmar</b>. <b>Aguardando o motorista enviar o valor que vai cobrar</b> — ele aparece aqui pra você concordar antes dele aceitar. Sem valor concordado, nada é cobrado.</p></div>`;
+  }
+  if (valorAguardandoPassageiro) {
+    html += `<div class="card" style="text-align:center"><h2 style="margin-top:0">💰 Motorista propôs ${dinheiro(c.valor_proposto_motorista)}</h2>
+      <div class="pix-valor">${dinheiro(c.valor_proposto_motorista)}</div>
+      <p class="sub">A distância não calculou, então o motorista mandou o valor que vai cobrar. Se você concordar, aí ele aceita a corrida.</p>
+      <button class="btn-pill btn-amarelo" id="btnConfirmarValor" type="button" style="font-size:17px;padding:16px">Concordo com ${dinheiro(c.valor_proposto_motorista)}</button>
+      <button class="btn-pill btn-cinza" id="btnRecusarValor" type="button" style="margin-top:10px">Não concordo</button>
+      <p class="erro-campo oculto" id="erroValor" style="margin-top:10px"></p></div>`;
+  }
+  if (c.valor_estado === "confirmado" && !["finalizada", "cancelada"].includes(c.status)) {
+    html += `<div class="faixa faixa-verde" style="margin:0 0 14px">✅ Valor concordado por você: <b>${dinheiro(c.valor_corrida)}</b>.</div>`;
+  }
+  if (c.passageiro_loc_status === "negada" && !["finalizada", "cancelada"].includes(c.status)) {
+    html += `<div class="faixa faixa-amarela" style="margin:0 0 14px">📍 Sua localização está desligada/negada: o motorista vai pelo endereço digitado. Para ele ver onde você está, libere a localização deste site no navegador.</div>`;
+  }
+
+  if (c.status === "aguardando") {
+    html += `<div class="card-espera" id="cardEspera"></div>`;
+  }
+  if (c.status === "aceita" || c.status === "em_andamento") {
+    let textoEta, subEta;
+    if (c.eta_min) {
+      textoEta = c.status === "em_andamento"
+        ? `Chegada ao destino em ${c.eta_min} min`
+        : `Motorista a ${c.eta_min} min de você`;
+      subEta = c.status === "em_andamento" ? "Acompanhe o carro no mapa." : "Ele está a caminho do embarque.";
+    } else {
+      textoEta = "Aguardando a localização do motorista";
+      subEta = "Assim que ele compartilhar, o tempo aparece aqui.";
+    }
+    html += `<div class="card-preto"><strong>${textoEta}</strong><span>${subEta}</span></div>`;
+  }
+
+  // Pix: passageiro só paga; quem confirma é o motorista.
+  if (c.pagamento === "Pix" && !["finalizada", "cancelada"].includes(c.status) &&
+      !valorAguardandoMotorista && !valorAguardandoPassageiro) {
+    if (pixPendente) {
+      html += `<div class="card-pix-qr">
+        <h2>Pague com Pix</h2>
+        <div class="pix-valor">${dinheiro(pix.valor)}</div>
+        <img class="pix-qr-img" src="/api/qr.png?texto=${encodeURIComponent(pix.payload)}" alt="QR Code Pix" />
+        <div class="copia-cola">${esc(pix.payload)}</div>
+        <button class="btn-pill btn-cinza" type="button" data-copiar="${esc(pix.payload)}">Copiar código Pix</button>
+        <div class="faixa faixa-amarela">Depois de pagar, aguarde aqui: o motorista confirma o recebimento e finaliza a corrida.</div>
+      </div>`;
+    } else if (!pix.confirmado_em) {
+      html += `<div class="card card-cinza card-pix-aguardando">
+        <h2>Pagamento Pix</h2>
+        <p class="sub" style="margin-bottom:12px">Aguardando o motorista gerar a cobrança. O QR Code aparece aqui nesta tela, sem precisar voltar ao WhatsApp.</p>
+        <button class="btn-pill btn-preto" id="btnVerificarQr" type="button">Já gerou? Verificar QR Code</button>
+      </div>`;
+    }
+  }
+  if (c.tipo === "entrega" && c.video_origem === "whatsapp" && !["finalizada", "cancelada"].includes(c.status)) {
+    html += `<div class="faixa faixa-amarela" style="margin:0 0 14px">🎥 <b>Envie o vídeo da entrega pelo WhatsApp:</b> abra a conversa do motorista e anexe o vídeo do que vai enviar. Ele assiste antes de aceitar.</div>`;
+  }
+  if (c.tipo === "entrega" && c.video_origem === "cloudinary" && !["finalizada", "cancelada"].includes(c.status)) {
+    html += `<div class="faixa faixa-verde" style="margin:0 0 14px">🎥 Vídeo da entrega enviado: o motorista assiste no painel antes de aceitar.</div>`;
+  }
+  if (c.tipo === "entrega" && (c.entrega_recebedor_nome || c.entrega_codigo_ativo)) {
+    const codigoLocal = (corridaAtiva && corridaAtiva.id === c.id)
+      ? (corridaAtiva.entrega_codigo || "") : "";
+    html += `<div class="card" style="text-align:center">
+      <h2 style="margin-top:0">📦 Entrega</h2>
+      ${c.entrega_recebedor_nome ? `<p class="sub">Quem recebe: <b>${esc(c.entrega_recebedor_nome)}</b>${c.entrega_recebedor_telefone ? ` · ${esc(c.entrega_recebedor_telefone)}` : ""}</p>` : ""}
+      ${c.entrega_codigo_ativo && !c.entrega_codigo_confirmado_em ? (codigoLocal
+        ? `<p class="sub" style="margin-bottom:2px">Código da entrega — passe só para quem vai receber:</p><div class="codigo-entrega-grande">${esc(codigoLocal)}</div><p class="sub">O motorista só finaliza digitando esse código, que ele pega com quem receber.</p>`
+        : `<p class="sub">🔐 Entrega com código: quem receber passa o código ao motorista para ele finalizar.</p>`) : ""}
+      ${c.entrega_codigo_confirmado_em ? `<p class="sub">✅ Código da entrega confirmado pelo motorista.</p>` : ""}
+    </div>`;
+  }
+  if (pix.confirmado_em) {
+    html += `<div class="faixa faixa-verde" style="margin:0 0 14px">Pagamento Pix confirmado pelo motorista. Obrigado!</div>`;
+  }
+  if (c.status === "cancelada" && c.taxa_cancelamento > 0 && pixPendente) {
+    html += `<div class="card-pix-qr">
+      <h2>Taxa de cancelamento</h2>
+      <div class="pix-valor">${dinheiro(c.taxa_cancelamento)}</div>
+      <img class="pix-qr-img" src="/api/qr.png?texto=${encodeURIComponent(pix.payload)}" alt="QR Code Pix da taxa" />
+      <div class="copia-cola">${esc(pix.payload)}</div>
+      <button class="btn-pill btn-cinza" type="button" data-copiar="${esc(pix.payload)}">Copiar código Pix</button>
+      <div class="faixa faixa-amarela">Pague a taxa pelo QR Code. O motorista confirma o recebimento.</div>
+    </div>`;
+  }
+
+  if (c.pagamento === "Mercado Pago" && ["aceita", "aguardando", "em_andamento"].includes(c.status) &&
+      !valorAguardandoMotorista && !valorAguardandoPassageiro && c.valor_total > 0) {
+    html += `<div class="card card-cinza card-pix-aguardando">
+      <h2>Pagar com Mercado Pago</h2>
+      <p class="sub" style="margin-bottom:12px">Pix ou cartão, em parcela única. Você paga na tela segura do Mercado Pago e volta para cá.</p>
+      <button class="btn-pill btn-mp" id="btnPagarMp" type="button">Pagar ${dinheiro(c.valor_total)} — Pix ou cartão</button>
+      <p class="erro-campo oculto" id="erroMp" style="margin-top:10px"></p>
+    </div>`;
+  }
+  const encerrada = ["finalizada", "cancelada"].includes(c.status);
+  if (!encerrada) {
+    html += `<div class="card"><h2 style="margin-top:0">Forma de pagamento</h2>
+      <p class="sub">Escolha agora ou troque no final da corrida, antes de pagar.</p>
+      <div class="pag-grid" id="pagGridAtiva"></div>
+      <p class="erro-campo oculto" id="erroTrocarPagamento" style="margin-top:10px"></p></div>`;
+  }
+  if (CONFIG.motorista_foto_perfil || CONFIG.motorista_nome) {
+    html += `<div class="card card-perfil-preto">${fotoOuInicial(CONFIG.motorista_foto_perfil, CONFIG.motorista_nome || "M", "avatar-amarelo", 64)}<div><strong>${esc(CONFIG.motorista_nome || "Seu motorista")}</strong><span class="perfil-sub">${esc(CONFIG.veiculo.modelo)} · ${esc(CONFIG.veiculo.cor)} · Placa ${esc(CONFIG.veiculo.placa)}</span><span class="selo selo-amarelo">Confira a foto e a placa ao embarcar</span></div></div>`;
+  }
+  if (c.distancia_a_confirmar && !encerrada && c.valor_estado === "definido") {
+    html += `<div class="faixa faixa-amarela" style="margin:0 0 14px">⚠️ Distância <b>a confirmar</b>: o endereço foi enviado como você digitou.</div>`;
+  }
+  if (c.status === "finalizada") {
+    if (c.avaliacao) {
+      html += `<div class="card"><h2 style="margin-top:0">Sua avaliação</h2>
+        <div class="estrelas">${[1,2,3,4,5].map(n => `<span class="estrela ${n <= c.avaliacao.estrelas ? "sel" : ""}">★</span>`).join("")}</div>
+        ${c.avaliacao.comentario ? `<p class="sub" style="text-align:center">“${esc(c.avaliacao.comentario)}”</p>` : ""}
+        <p class="legenda">Obrigado por avaliar o motorista!</p></div>`;
+    } else if (!localStorage.getItem("avaliacaoPulada" + c.id)) {
+      html += `<div class="card" id="cardAvaliacao"><h2 style="margin-top:0">Avalie o motorista ⭐</h2>
+        <p class="sub" style="text-align:center">Como foi sua corrida?</p>
+        <div class="estrelas" id="estrelasAvaliacao">${[1,2,3,4,5].map(n => `<button class="estrela" type="button" data-estrela="${n}" aria-label="${n} estrela(s)">★</button>`).join("")}</div>
+        <textarea class="campo-input" id="comentarioAvaliacao" rows="2" maxlength="500" placeholder="Comentário (opcional)"></textarea>
+        <p class="erro-campo oculto" id="erroAvaliacao" style="margin-top:10px"></p>
+        <button class="btn-pill btn-amarelo" id="btnAvaliar" type="button" style="margin-top:12px">Enviar avaliação</button>
+        <button class="btn-pill btn-cinza" id="btnPularAvaliacao" type="button" style="margin-top:10px">Pular</button></div>`;
+    }
+  }
+  html += `<div class="card card-cinza">
+    <div class="corrida-cab"><strong>CORRIDA Nº ${c.id}</strong><span class="selo ${seloClasse}">${seloTexto}</span></div>
+    <div class="rota-vertical">${rotaVerticalHtml(c.embarque, c.paradas || [], c.destino, detalhesDeCorrida(c))}</div>
+    <div class="corrida-rodape">
+      <span>Total <b>${valorAguardandoMotorista ? "A confirmar — aguardando motorista enviar o valor" : valorAguardandoPassageiro ? dinheiro(c.valor_proposto_motorista) + " (aguardando você concordar)" : dinheiro(c.valor_total)}</b></span>
+      <span>Pagamento <b>${esc(c.pagamento)}</b></span>
+      ${c.distancia_km ? `<span>Distância <b>${kmTxt(c.distancia_km)}</b></span>` : ""}
+      <span>Placa <b>${esc(c.veiculo ? c.veiculo.placa : CONFIG.veiculo.placa)}</b></span>
+      ${c.valor_dinamico ? `<span>⚡ Dinâmico <b>+${dinheiro(c.valor_dinamico)}</b></span>` : ""}
+      ${c.valor_espera ? `<span>Espera <b>${dinheiro(c.valor_espera)}</b></span>` : ""}
+      ${c.status === "cancelada" && c.taxa_cancelamento ? `<span>Taxa <b>${dinheiro(c.taxa_cancelamento)}</b></span>` : ""}
+    </div>
+  </div>`;
+
+  if (!encerrada) {
+    const taxaTxt = c.status === "solicitada"
+      ? "Cancelar corrida (grátis, motorista ainda não aceitou)"
+      : `Cancelar corrida (taxa de ${dinheiro(CONFIG.taxa_cancelamento)})`;
+    html += `<button class="btn-pill btn-outline-vermelho" id="btnCancelar" type="button">${taxaTxt}</button>`;
+  }
+  html += `<div class="ativa-rodape">
+    <a class="link-rodape azul" href="https://wa.me/${numeroWhatsApp()}" target="_blank" rel="noopener">Abrir o WhatsApp de novo</a>
+    <button class="btn-pill ${encerrada ? "btn-amarelo" : "btn-cinza"}" id="btnNovaCorrida" type="button">${encerrada ? "Pedir outra corrida" : "Nova corrida"}</button>
+    <button class="link-rodape" id="btnVerHistorico" type="button">Ver meu histórico</button>
+  </div>`;
+  $("ativaConteudo").innerHTML = html;
+
+  if (c.status === "aguardando") desenharEspera(c);
+  const gridAtiva = $("pagGridAtiva");
+  if (gridAtiva) desenharPagGrid("pagGridAtiva", c.pagamento, async nome => {
+    if (nome === c.pagamento) return;
+    try {
+      const r = await (await fetch(`/api/corridas/${c.id}/pagamento`, {method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({codigo: corridaAtiva && corridaAtiva.codigo, pagamento: nome})})).json();
+      if (!r.ok) throw new Error(r.erro || "Não consegui trocar o pagamento.");
+      pagamento = nome; assinaturaAtiva = null; mostrarAtiva(r.corrida);
+    } catch (e) {
+      const erro = $("erroTrocarPagamento");
+      erro.textContent = e.message; erro.classList.remove("oculto");
+    }
+  });
+  let estrelasSel = 0;
+  document.querySelectorAll("[data-estrela]").forEach(b => b.onclick = () => {
+    estrelasSel = Number(b.dataset.estrela);
+    document.querySelectorAll("[data-estrela]").forEach(x =>
+      x.classList.toggle("sel", Number(x.dataset.estrela) <= estrelasSel));
+  });
+  const btnAvaliar = $("btnAvaliar");
+  if (btnAvaliar) btnAvaliar.onclick = async () => {
+    const erroAv = $("erroAvaliacao");
+    if (!estrelasSel) { erroAv.textContent = "Toque nas estrelas para avaliar."; erroAv.classList.remove("oculto"); return; }
+    btnAvaliar.disabled = true;
+    try {
+      const r = await (await fetch(`/api/corridas/${c.id}/avaliar`, {method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({codigo: corridaAtiva && corridaAtiva.codigo, estrelas: estrelasSel,
+          comentario: $("comentarioAvaliacao").value.trim()})})).json();
+      if (!r.ok) throw new Error(r.erro || "Não consegui enviar a avaliação.");
+      assinaturaAtiva = null;
+      mostrarAtiva(r.corrida);
+    } catch (e) {
+      erroAv.textContent = e.message; erroAv.classList.remove("oculto");
+      btnAvaliar.disabled = false;
+    }
+  };
+  const btnPular = $("btnPularAvaliacao");
+  if (btnPular) btnPular.onclick = () => {
+    localStorage.setItem("avaliacaoPulada" + c.id, "1");
+    assinaturaAtiva = null;
+    mostrarAtiva(c);
+  };
+  const responderValor = async aceita => {
+    const erroV = $("erroValor");
+    try {
+      const r = await (await fetch(`/api/corridas/${c.id}/confirmar-valor`, {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({codigo: corridaAtiva && corridaAtiva.codigo, aceita}),
+      })).json();
+      if (!r.ok) throw new Error(r.erro || "Não consegui responder o valor.");
+      assinaturaAtiva = null;
+      mostrarAtiva(r.corrida);
+    } catch (e) {
+      if (erroV) { erroV.textContent = e.message; erroV.classList.remove("oculto"); }
+    }
+  };
+  const btnConfirmarValor = $("btnConfirmarValor");
+  if (btnConfirmarValor) btnConfirmarValor.onclick = () => responderValor(true);
+  const btnRecusarValor = $("btnRecusarValor");
+  if (btnRecusarValor) btnRecusarValor.onclick = () => responderValor(false);
+  const btnPagarMp = $("btnPagarMp");
+  if (btnPagarMp) btnPagarMp.onclick = async () => {
+    btnPagarMp.disabled = true;
+    btnPagarMp.textContent = "Abrindo o Mercado Pago…";
+    try {
+      const r = await (await fetch(`/api/corridas/${c.id}/mercadopago/checkout`, {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({codigo: corridaAtiva && corridaAtiva.codigo, device_id: deviceIdMercadoPago()}),
+      })).json();
+      if (r.ok && r.init_point) { window.location.href = r.init_point; return; }
+      throw new Error(r.erro || "Não consegui abrir o pagamento.");
+    } catch (e) {
+      const erro = $("erroMp");
+      if (erro) { erro.textContent = e.message; erro.classList.remove("oculto"); }
+      btnPagarMp.disabled = false;
+      btnPagarMp.textContent = "Tentar pagar de novo — Pix ou cartão";
+    }
+  };
+  const btnVerificar = $("btnVerificarQr");
+  if (btnVerificar) btnVerificar.onclick = () => atualizarAtiva(true);
+  const btnCancelar = $("btnCancelar");
+  if (btnCancelar) btnCancelar.onclick = cancelarCorrida;
+  $("btnNovaCorrida").onclick = () => {
+    if (!encerrada && !confirm("Começar uma nova corrida? Esta continua salva no seu histórico.")) return;
+    pararLocalizacaoPassageiro();
+    corridaAtiva = null;
+    assinaturaAtiva = null;
+    localStorage.removeItem("corridaAtiva");
+    ultimoStatus = null;
+    if (pollTimer) clearInterval(pollTimer);
+    mostrar("passo1");
+  };
+  $("btnVerHistorico").onclick = () => { viewAnteriorPerfil = "ativa"; abrirPerfil(true); };
+  document.querySelectorAll("[data-copiar]").forEach(b => b.onclick = async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copiar); } catch (e) {}
+    const original = b.textContent;
+    b.textContent = "Copiado ✓";
+    setTimeout(() => b.textContent = original, 1800);
+  });
+
+  if (c.pontos && c.pontos.length) {
+    desenharPontos(c.pontos, c.geometria || []);
+    atualizarPillRota(c.distancia_km);
+  }
+  desenharPassageiro(c.passageiro_loc || gpsPonto);
+  desenharMotorista(c.motorista_loc);
+  if (ultimoStatus && ultimoStatus !== c.status) tocar(3);
+  if (pixPendente && !qrVisto && ultimoStatus) tocar(3);
+  qrVisto = !!pixPendente;
+  ultimoStatus = c.status;
+}
+function desenharEspera(c) {
+  const box = $("cardEspera");
+  if (!box) return;
+  const segundos = esperaAgora(c);
+  const gratis = c.espera_gratis_segundos || CONFIG.espera.minutos_gratis * 60;
+  const restantes = gratis - segundos;
+  const info = restantes > 0
+    ? `<div class="caixa-espera-info">Você ainda tem <b>${mmss(restantes)}</b> de espera grátis. Depois são ${dinheiro(CONFIG.espera.taxa_minuto)} por minuto, somando no valor da corrida.</div>`
+    : `<div class="caixa-espera-info vermelha">O tempo grátis acabou: a espera está somando ${dinheiro(CONFIG.espera.taxa_minuto)} por minuto no valor da corrida${c.valor_espera ? ` (já são ${dinheiro(c.valor_espera)})` : ""}.</div>`;
+  if (!box.querySelector(".cronometro")) {
+    box.innerHTML = `<strong class="titulo-espera">✋️ Motorista chegou! Ele está esperando você</strong>
+      <div class="cronometro"></div><div class="espera-info-box"></div>`;
+  }
+  const cron = box.querySelector(".cronometro"), infoBox = box.querySelector(".espera-info-box");
+  if (cron.textContent !== mmss(segundos)) cron.textContent = mmss(segundos);
+  if (infoBox.innerHTML !== info) infoBox.innerHTML = info;
+}
+setInterval(() => {
+  if (viewAtual === "ativa" && ultimaCorrida && ultimaCorrida.status === "aguardando") desenharEspera(ultimaCorrida);
+}, 1000);
+async function atualizarAtiva(manual) {
+  if (!corridaAtiva) return;
+  try {
+    const r = await (await fetch(`/api/corridas/${corridaAtiva.id}?codigo=${encodeURIComponent(corridaAtiva.codigo)}`)).json();
+    if (r.ok) {
+      // Atualiza em silêncio se o passageiro estiver em outra tela
+      // (perfil/histórico): não puxa ele de volta para a corrida ativa.
+      if (viewAtual === "ativa" || manual) mostrarAtiva(r.corrida);
+      else {
+        if (ultimoStatus && ultimoStatus !== r.corrida.status) tocar(3);
+        ultimoStatus = r.corrida.status;
+        ultimaCorrida = r.corrida;
+      }
+    }
+    else if (manual) alert("Não consegui atualizar agora. Tente de novo.");
+  } catch (e) { if (manual) alert("Sem conexão para atualizar agora."); }
+}
+function iniciarPoll() {
+  if (pollTimer) clearInterval(pollTimer);
+  atualizarAtiva();
+  pollTimer = setInterval(atualizarAtiva, 4000);
+}
+async function cancelarCorrida() {
+  const c = ultimaCorrida;
+  const texto = c && c.status === "solicitada"
+    ? "Cancelar esta corrida? O motorista ainda não aceitou, então não tem taxa."
+    : `Cancelar esta corrida? Como o motorista já aceitou, tem taxa de cancelamento de ${dinheiro(CONFIG.taxa_cancelamento)}.`;
+  if (!confirm(texto)) return;
+  const r = await (await fetch(`/api/corridas/${corridaAtiva.id}/cancelar`, {method: "POST",
+    headers: {"Content-Type": "application/json"}, body: JSON.stringify({codigo: corridaAtiva.codigo})})).json();
+  if (r.ok) mostrarAtiva(r.corrida);
+}
+
+// ---------- perfil + histórico ----------
+function abrirPerfil(rolarHistorico) {
+  const p = perfil();
+  $("perfilNome").value = p ? p.nome : "";
+  $("perfilTel").value = p ? p.telefone : "";
+  pagamentoPerfil = (p && p.pagamento) || pagamento;
+  fotoPerfilUrl = (p && p.foto_perfil_url) || fotoPerfilUrl;
+  if (fotoPerfilUrl) { const pv = $("fotoPerfilPrevia2"); pv.onerror = () => pv.classList.add("oculto"); pv.src = fotoPerfilUrl; pv.classList.remove("oculto"); }
+  desenharCabecalhoPerfil();
+  desenharPagGrid("pagGridPerfil", pagamentoPerfil, nome => {
+    pagamentoPerfil = nome;
+    abrirPerfil();
+  });
+  mostrar("perfil");
+  carregarHistorico().then(() => {
+    if (rolarHistorico) {
+      const el = document.querySelector("#view-perfil h2:last-of-type");
+      if (el) el.scrollIntoView({behavior: "smooth"});
+    }
+  });
+}
+function desenharCabecalhoPerfil() {
+  const p = perfil();
+  if (p && p.nome) {
+    $("perfilCabecalho").innerHTML = `<div class="card-perfil-preto">
+      ${fotoOuInicial(p.foto_perfil_url, p.nome, "avatar-amarelo", 64)}
+      <div><strong>${esc(p.nome)}</strong><span class="perfil-sub">${esc(p.telefone || "")}</span>
+      <span class="selo selo-amarelo">Salvo neste aparelho</span></div>
+    </div>`;
+  } else {
+    $("perfilCabecalho").innerHTML = `<div class="card-perfil-preto">
+      <span class="avatar-amarelo">?</span>
+      <div><strong>Complete seu perfil</strong><span class="perfil-sub">Nome e WhatsApp ficam salvos neste aparelho.</span></div>
+    </div>`;
+  }
+}
+$("btnSairConta").onclick = () => {
+  if (!confirm("Sair da conta? Seu registro sai deste aparelho.")) return;
+  pararLocalizacaoPassageiro();
+  localStorage.removeItem("perfilPassageiro");
+  localStorage.removeItem("corridaAtiva");
+  documentoSalvoServidor = false; documentoFrenteUrl = "";
+  documentoVersoUrl = ""; fotoPerfilUrl = ""; _reconhecidoTel = "";
+  corridaAtiva = null;
+  ultimaCorrida = null;
+  assinaturaAtiva = null;
+  if (pollTimer) clearInterval(pollTimer);
+  desenharPillPerfil();
+  mostrar("entrada");
+};
+$("btnSalvarPerfil").onclick = () => {
+  const nome = $("perfilNome").value.trim();
+  const telefone = $("perfilTel").value.trim();
+  const erro = $("erroPerfil");
+  if (!nome || telefone.replace(/\D/g, "").length < 10) {
+    erro.textContent = "Preencha seu nome e telefone / WhatsApp com DDD.";
+    erro.classList.remove("oculto");
+    return;
+  }
+  erro.classList.add("oculto");
+  fetch("/api/passageiro/registro", {method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({nome, telefone, pagamento: pagamentoPerfil,
+      foto_perfil_url: fotoPerfilUrl || (perfil() || {}).foto_perfil_url || ""})})
+    .then(r => r.json()).then(r => {
+      if (r.ok && r.documento_salvo) documentoSalvoServidor = true;
+    }).catch(() => {});
+  salvarPerfilLocal(nome, telefone, pagamentoPerfil);
+  pagamento = pagamentoPerfil;
+  desenharPillPerfil();
+  desenharCabecalhoPerfil();
+  carregarHistorico();
+  $("btnSalvarPerfil").textContent = "Perfil salvo ✓";
+  setTimeout(() => $("btnSalvarPerfil").textContent = "Salvar perfil", 1800);
+};
+async function carregarHistorico() {
+  const p = perfil();
+  const box = $("historicoBox");
+  if (!p || !p.telefone) {
+    box.innerHTML = `<p class="sub">Salve seu perfil acima para ver suas corridas aqui.</p>`;
+    return;
+  }
+  let r;
+  try {
+    r = await (await fetch("/api/historico?telefone=" + encodeURIComponent(p.telefone))).json();
+  } catch (e) { r = {ok: false}; }
+  const corridas = (r && r.corridas) || [];
+  const total = corridas.reduce((soma, c) => soma + Number(c.valor_total || 0), 0);
+  let html = `<div class="stats-grid">
+    <div class="stat-card"><span>Corridas pedidas</span><strong>${corridas.length}</strong></div>
+    <div class="stat-card"><span>Total estimado</span><strong>${dinheiro(total)}</strong></div>
+  </div>`;
+  if (!corridas.length) html += `<p class="sub">Nenhuma corrida ainda. Peça a primeira no botão abaixo.</p>`;
+  html += corridas.map(c => {
+    const [seloTexto, seloClasse] = SELOS_ATIVA[c.status] || [c.status, "selo-cinza"];
+    const pix = c.pix || {};
+    const mostrarQr = pix.payload && !pix.confirmado_em && c.status !== "finalizada";
+    return `<div class="hist-card">
+      <div class="hist-cab"><span>${new Date(c.criado_em).toLocaleString("pt-BR")}</span>
+      <span class="selo ${seloClasse}">${seloTexto}</span></div>
+      <div class="rota-vertical">${rotaVerticalHtml(c.embarque, c.paradas || [], c.destino, detalhesDeCorrida(c))}</div>
+      <div class="corrida-rodape">
+        <span>Total <b>${dinheiro(c.valor_total)}</b></span>
+        <span>Pagamento <b>${esc(c.pagamento)}</b></span>
+        ${c.valor_dinamico ? `<span>⚡ Dinâmico <b>+${dinheiro(c.valor_dinamico)}</b></span>` : ""}
+        ${c.distancia_km ? `<span>Distância <b>${kmTxt(c.distancia_km)}</b></span>` : ""}
+        <span>Placa <b>${esc(c.veiculo ? c.veiculo.placa : CONFIG.veiculo.placa)}</b></span>
+        ${c.tipo === "entrega" && c.entrega_recebedor_nome ? `<span>Quem recebeu <b>${esc(c.entrega_recebedor_nome)}</b></span>` : ""}
+        ${c.entrega_codigo_ativo ? `<span>🔐 Com código${c.entrega_codigo_confirmado_em ? " confirmado" : ""}</span>` : ""}
+      </div>
+      ${mostrarQr ? `<div class="hist-qr">
+        <p class="sub" style="margin-bottom:8px"><b>Pague com Pix: ${dinheiro(pix.valor)}</b></p>
+        <img src="/api/qr.png?texto=${encodeURIComponent(pix.payload)}" alt="QR Code Pix" />
+        <div class="copia-cola">${esc(pix.payload)}</div>
+      </div>` : ""}
+    </div>`;
+  }).join("");
+  box.innerHTML = html;
+}
+
+// ---------- início ----------
+desenharVeiculo1();
+desenharPillPerfil();
+recuperarFotoServidor();
+renumerarParadas();
+desenharBotaoSom();
+const perfilInicial = perfil();
+if (perfilInicial && perfilInicial.pagamento) pagamento = perfilInicial.pagamento;
+const entrarDireto = new URLSearchParams(location.search).get("entrar");
+if (corridaAtiva) iniciarPoll();
+if ("Notification" in window && Notification.permission === "granted" && perfilInicial) assinarPushPassageiro();
+if (entrarDireto === "passageiro" || /^\/[A-Za-z]{3}-?\d[A-Za-z0-9]\d{2}$/.test(location.pathname)) entrarPassageiro();
+else mostrar("entrada");
+</script>
+
+<script>
+// ---------- PWA: Baixar app (um app só) ----------
+let promptInstalar = null;
+window.addEventListener("beforeinstallprompt", ev => {
+  ev.preventDefault();
+  promptInstalar = ev;
+});
+window.addEventListener("appinstalled", () => {
+  promptInstalar = null;
+  const b = document.getElementById("btnBaixarApp");
+  if (b) b.style.display = "none";
+});
+(function () {
+  const btn = document.getElementById("btnBaixarApp");
+  const texto = document.getElementById("textoBaixarApp");
+  const jaInstalado = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+  if (btn && jaInstalado) btn.style.display = "none";
+  if (btn) btn.onclick = async () => {
+    if (promptInstalar) {
+      promptInstalar.prompt();
+      await promptInstalar.userChoice;
+      promptInstalar = null;
+    } else if (texto) {
+      texto.textContent = "Se o botão de instalar não abrir, toque nos três pontinhos do navegador e escolha Instalar app / Adicionar à tela inicial.";
+    }
+  };
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js", {scope: "/"}).catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
