@@ -5648,6 +5648,23 @@ def api_admin_qr_carro_pdf():
                     headers={"Content-Disposition": "attachment; filename=qr-code-do-carro.pdf"})
 
 
+
+@app.route("/.well-known/assetlinks.json")
+def assetlinks():
+    return jsonify([
+        {
+            "relation": ["delegate_permission/common.handle_all_urls"],
+            "target": {
+                "namespace": "android_app",
+                "package_name": "com.onrender.corridas_dg3u.twa",
+                "sha256_cert_fingerprints": [
+                    "00:75:A5:F3:ED:E4:4B:97:4C:1D:7E:92:13:4D:06:0D:77:82:E3:7E:F0:D5:B2:E1:10:CF:CE:A7:E3:F5:18:B7"
+                ],
+            },
+        }
+    ])
+
+
 if __name__ == "__main__":
     import sys
 
