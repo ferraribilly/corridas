@@ -1597,54 +1597,59 @@ def geocodificar_google(texto: str, chave: str):
     return None
 
 
+_GEOCODE_CACHE = {}
+
+
 def geocodificar_osm(texto: str, dica_cidade: str = ""):
-    """Busca reforçada: variantes do texto e cidade do outro ponto."""
-    import unicodedata
+    """Busca o endereço sem martelar o serviço: uma consulta por vez,
+    resultado guardado em cache e nova tentativa só se limitar."""
     base = str(texto or "").strip()
     if not base:
         return None
-    sem_acento = "".join(c for c in unicodedata.normalize("NFKD", base)
-                         if not unicodedata.combining(c))
-    sem_numero = re.sub(r"\b\d{1,6}\b", "", base).strip(" ,-")
-    variantes = [base]
+    chave_cache = base.lower()
+    if chave_cache in _GEOCODE_CACHE:
+        return _GEOCODE_CACHE[chave_cache]
+    consulta = base
     if dica_cidade and dica_cidade.lower() not in base.lower():
-        variantes.append(f"{base}, {dica_cidade}")
-    variantes += [f"{base}, Brasil", sem_acento,
-                  f"Rua {sem_numero}", f"{sem_numero}, Franca, SP",
-                  f"{sem_acento}, Franca, SP"]
-    if dica_cidade:
-        variantes.append(f"{base}, {dica_cidade}, Brasil")
-    vistos = set()
-    for variante in variantes:
-        if not variante or variante.lower() in vistos:
-            continue
-        vistos.add(variante.lower())
-        url = "https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode(
-            {"format": "json", "limit": 5, "countrycodes": "br", "q": variante})
-        data = None
-        for tentativa in range(2):
+        consulta = f"{base}, {dica_cidade}"
+    if "brasil" not in consulta.lower():
+        consulta = f"{consulta}, Brasil"
+    url = "https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode(
+        {"format": "json", "limit": 5, "countrycodes": "br", "q": consulta})
+    data = None
+    for tentativa in range(3):
+        try:
+            data = http_json(url, timeout=12)
+            break
+        except Exception:
+            if tentativa < 2:
+                time.sleep(1.5 * (tentativa + 1))
+    if not data:
+        # Última tentativa: sem o número da casa, que às vezes
+        # faz o serviço não reconhecer a rua.
+        sem_numero = re.sub(r"\b\d{1,6}\b", "", consulta).strip(" ,-")
+        if sem_numero and sem_numero.lower() != consulta.lower():
+            url2 = "https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode(
+                {"format": "json", "limit": 5, "countrycodes": "br", "q": sem_numero})
             try:
-                data = http_json(url)
-                break
+                data = http_json(url2, timeout=12)
             except Exception:
-                # Limite de uso do Nominatim (429) é comum em servidor
-                # compartilhado: espera um pouco e tenta de novo.
-                if tentativa == 0:
-                    time.sleep(1.2)
-        if not data:
-            continue
-        escolhido = data[0]
-        if dica_cidade:
-            for item in data:
-                if dica_cidade.lower() in (item.get("display_name") or "").lower():
-                    escolhido = item
-                    break
-        return {
-            "lat": float(escolhido["lat"]),
-            "lng": float(escolhido["lon"]),
-            "nome": ", ".join((escolhido.get("display_name") or base).split(",")[:3]).strip(),
-        }
-    return None
+                data = None
+    if not data:
+        return None
+    escolhido = data[0]
+    if dica_cidade:
+        for item in data:
+            if dica_cidade.lower() in (item.get("display_name") or "").lower():
+                escolhido = item
+                break
+    achado = {
+        "lat": float(escolhido["lat"]),
+        "lng": float(escolhido["lon"]),
+        "nome": ", ".join((escolhido.get("display_name") or base).split(",")[:3]).strip(),
+    }
+    _GEOCODE_CACHE[chave_cache] = achado
+    return achado
 
 
 def geocodificar(texto: str, cfg: dict, dica_cidade: str = ""):
