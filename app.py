@@ -3504,6 +3504,36 @@ def api_motorista_vio_ler():
     return jsonify({"ok": True, "documento": doc,
                     "qr_type": resultado.get("qr_type") or ""})
 
+
+@app.route("/webhook/verificar/dados/", methods=["GET", "POST"])
+@app.route("/webhook/verificar/dados", methods=["GET", "POST"])
+def webhook_vio_verificar_dados():
+    """Webhook da Vio (vio.api.br): recebe o resultado da leitura
+    do documento e guarda no Mongo (colecao vio_webhooks).
+    GET responde ok (teste da URL). POST salva o corpo recebido.
+    Nao gasta leitura: so recebe o que a Vio mandar."""
+    if request.method == "GET":
+        return jsonify({"ok": True, "webhook": "vio"}), 200
+    corpo = request.get_json(force=True, silent=True)
+    if corpo is None:
+        corpo = {"bruto": request.get_data(as_text=True)[:8000]}
+    doc = {
+        "id": uuid.uuid4().hex,
+        "recebido_em": datetime.now(timezone.utc).isoformat(),
+        "resultado_id": str(corpo.get("id") or "") if isinstance(corpo, dict) else "",
+        "status": str(corpo.get("status") or "") if isinstance(corpo, dict) else "",
+        "dados": corpo,
+    }
+    try:
+        col = _colecao_nome("vio_webhooks")
+        if col is not None:
+            col.insert_one(doc)
+    except Exception:
+        pass
+    _salvar_log_app("info", "Webhook Vio recebido",
+                    f"id={doc['resultado_id']} status={doc['status']}")
+    return jsonify({"ok": True}), 200
+
 @app.route("/api/motorista/registro", methods=["POST"])
 def api_motorista_registro():
     form = request.form
