@@ -680,8 +680,9 @@ function desenharPontos(pontos, geometria, aproximada) {
 }
 function desenharPassageiro(loc) {
   if (!map || !loc || loc.lat == null) return;
-  const html = '<div style="width:34px;height:34px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);display:grid;place-items:center;font-size:16px">🧍</div>';
-  if (marcadorPassageiro) marcadorPassageiro.setLatLng([loc.lat, loc.lng]);
+  const fotoP = (perfil() || {}).foto_perfil_url || SEM_FOTO;
+  const html = `<img src="${esc(fotoP)}" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35)" onerror="this.src=SEM_FOTO" />`;
+  if (marcadorPassageiro) { marcadorPassageiro.setLatLng([loc.lat, loc.lng]); marcadorPassageiro.setIcon(iconeMarcador(html, 34)); }
   else marcadorPassageiro = L.marker([loc.lat, loc.lng], {icon: iconeMarcador(html, 34)}).addTo(map).bindPopup("<b>Você está aqui</b>");
 }
 function desenharMotorista(loc) {
@@ -722,7 +723,7 @@ async function atualizarMapaOnline() {
       marcadoresOnline.push(mk);
     });
     (r.passageiros || []).forEach(p => {
-      const html = '<div style="width:34px;height:34px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);display:grid;place-items:center;font-size:16px">🧍</div>';
+      const html = `<img src="${esc(p.foto_perfil_url || SEM_FOTO)}" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35)" onerror="this.src=SEM_FOTO" />`;
       const mk = L.marker([p.lat, p.lng], {icon: iconeMarcador(html, 34)}).addTo(map);
       mk.bindPopup(`<b>${esc(p.nome)}</b><br>Passageiro · corrida ${esc(p.status)}`);
       marcadoresOnline.push(mk);
@@ -748,9 +749,15 @@ function perfil() {
   if (p && /^(blob:|data:)/.test(p.foto_perfil_url || "")) p.foto_perfil_url = "";
   return p;
 }
+const SEM_FOTO = "data:image/jpeg;base64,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"; // foto padrão sem foto de perfil
+["fotoPerfilPrevia", "fotoPerfilPrevia2"].forEach(id => {
+  const pv = document.getElementById(id);
+  if (pv && !pv.getAttribute("src")) { pv.src = SEM_FOTO; pv.classList.remove("oculto"); }
+});
 function fotoOuInicial(url, nome, classe, tamanho) {
   const inicial = esc((nome || "?").trim()[0].toUpperCase());
-  if (!url || /^(blob:|data:)/.test(url)) return `<span class="${classe}">${inicial}</span>`;
+  if (!url || /^(blob:|data:)/.test(url))
+    return `<img src="${SEM_FOTO}" alt="" style="width:${tamanho}px;height:${tamanho}px;object-fit:cover;border-radius:50%" />`;
   // onerror: URL morta vira inicial, nunca ícone de imagem quebrada.
   return `<img src="${esc(url)}" alt="" style="width:${tamanho}px;height:${tamanho}px;object-fit:cover;border-radius:50%" onerror="fotoQuebrou(this,'${inicial}','${classe}')" />`;
 }
