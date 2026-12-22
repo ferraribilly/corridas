@@ -1975,6 +1975,9 @@ function mostrarAtiva(c) {
       <div class="pag-grid" id="pagGridAtiva"></div>
       <p class="erro-campo oculto" id="erroTrocarPagamento" style="margin-top:10px"></p></div>`;
   }
+  if (["aceita", "aguardando", "em_andamento"].includes(c.status)) {
+    html += `<a class="btn-pill btn-verde" style="display:block;text-align:center;text-decoration:none;margin:0 0 14px" target="_blank" rel="noopener" href="https://wa.me/${numeroWhatsApp()}?text=${encodeURIComponent("Olá! Sou o passageiro da corrida nº " + c.id + ".")}">💬 Falar com o motorista no WhatsApp</a>`;
+  }
   if (CONFIG.motorista_foto_perfil || CONFIG.motorista_nome) {
     html += `<div class="card card-perfil-preto">${fotoOuInicial(CONFIG.motorista_foto_perfil, CONFIG.motorista_nome || "M", "avatar-amarelo", 64)}<div><strong>${esc(CONFIG.motorista_nome || "Seu motorista")}</strong><span class="perfil-sub">${esc(CONFIG.veiculo.modelo)} · ${esc(CONFIG.veiculo.cor)} · Placa ${esc(CONFIG.veiculo.placa)}</span><span class="selo selo-amarelo">Confira a foto e a placa ao embarcar</span></div></div>`;
   }

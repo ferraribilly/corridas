@@ -1854,6 +1854,10 @@ function botoesCorrida(c) {
   // concordância não mostra Aceitar, Cheguei nem Iniciar.
   if (c.status === "solicitada" && !semValor)
     b.push(`<button class="btn-pill btn-amarelo" data-acao="aceitar" data-id="${c.id}" type="button">${c.tipo === "entrega" ? "Aceitar entrega" : "Aceitar corrida"}</button>`);
+  if (["aceita", "aguardando", "em_andamento"].includes(c.status) && c.passageiro && c.passageiro.telefone) {
+    const telWa = String(c.passageiro.telefone).replace(/\D/g, "");
+    b.push(`<a class="btn-pill btn-verde" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${telWa.startsWith("55") ? telWa : "55" + telWa}?text=${encodeURIComponent("Olá " + (c.passageiro.nome || "") + "! Sou seu motorista da corrida nº " + c.id + ".")}">💬 Falar com o passageiro no WhatsApp</a>`);
+  }
   if (c.status === "aceita" && !semValor)
     b.push(`<button class="btn-pill btn-laranja" data-acao="cheguei" data-id="${c.id}" type="button">✋️ Cheguei no local</button>`);
   if (["aceita", "aguardando"].includes(c.status) && !semValor)
