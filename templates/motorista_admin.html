@@ -2067,6 +2067,14 @@ function desenharCorridas() {
         ${c.valor_espera ? `<span>Espera <b>${dinheiro(c.valor_espera)}</b></span>` : ""}
         ${c.taxa_cancelamento ? `<span>Taxa de cancelamento <b>${dinheiro(c.taxa_cancelamento)}</b></span>` : ""}
       </div>
+      ${c.calculo ? `<div class="faixa faixa-azul" style="margin:0 0 12px">
+        <b>💰 Cálculo da corrida</b><br>
+        Passageiro paga: <b>${dinheiro(c.calculo.bruto)}</b> (${esc(c.pagamento)})<br>
+        ${c.pagamento === "Mercado Pago" ? `− Taxa do Mercado Pago${c.calculo.taxa_mp_percent ? ` (${String(c.calculo.taxa_mp_percent).replace(".", ",")}%)` : ""}: <b>${dinheiro(c.calculo.taxa_mp)}</b><br>
+        − Comissão marketplace (${String(c.calculo.comissao_percent).replace(".", ",")}%): <b>${dinheiro(c.calculo.comissao)}</b><br>` : `− Taxa/comissão: <b>${dinheiro(0)}</b> (fora do Mercado Pago)<br>`}
+        − Combustível estimado${c.calculo.litros ? ` (${String(c.calculo.litros).replace(".", ",")} L)` : ""}: <b>${dinheiro(c.calculo.combustivel)}</b><br>
+        = Você fica com: <b>${dinheiro(c.calculo.lucro)}</b>
+      </div>` : ""}
       ${c.status === "aguardando" ? `<div class="espera-linha" data-espera="${c.id}"></div>` : ""}
       ${botoesCorrida(c)}
     </div>`;

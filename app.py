@@ -2240,6 +2240,11 @@ def corrida_publica(ride: dict, cfg: dict, admin: bool = False) -> dict:
         except Exception:
             dados["eta_min"] = None
     if admin:
+        # Cálculo no card do motorista: quanto o passageiro paga, taxas,
+        # comissão, combustível estimado e quanto sobra pra ele.
+        dados["calculo"] = {"bruto": dados["valor_total"],
+                            **financeiro_corrida(ride, cfg,
+                                                 dados["valor_total"])}
         dados["atualizado_em"] = ride.get("atualizado_em")
         if ride.get("video_url_externa"):
             dados["video_url"] = ride["video_url_externa"]
