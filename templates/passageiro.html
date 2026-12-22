@@ -497,6 +497,7 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
 
     <!-- PERFIL + HISTÓRICO -->
     <section id="view-perfil" class="oculto">
+      <button class="btn-pill btn-cinza btn-pequeno" id="btnVoltarPerfil" type="button" style="margin-bottom:14px">← Voltar</button>
       <p class="eyebrow">Passageiro</p>
       <h1>Meu perfil</h1>
       <div id="perfilCabecalho"></div>
@@ -1119,6 +1120,7 @@ $("btnSalvarRegistro").onclick = async () => {
   desenharPillPerfil();
   mostrar("passo1");
 };
+$("btnVoltarPerfil").onclick = () => mostrar(viewAnteriorPerfil);
 $("btnPessoa").onclick = () => {
   if (!perfilValido()) { abrirRegistro(); return; }
   if (viewAtual !== "perfil") viewAnteriorPerfil = viewAtual;
