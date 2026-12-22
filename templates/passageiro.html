@@ -55,7 +55,7 @@ input{font-family:inherit}
 .pill-placa svg{color:var(--amarelo)}
 .pill-rota{position:absolute;left:50%;transform:translateX(-50%);bottom:30px;z-index:600;background:rgba(10,10,11,.85);color:#fff;border:1px solid rgba(255,255,255,.10);border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:700;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 .folha{min-height:0;position:absolute;left:0;right:0;bottom:0;height:62dvh;z-index:700;overflow-y:auto;background:var(--folha);color:var(--texto);border-radius:28px 28px 0 0;margin-top:-20px;box-shadow:0 -10px 36px rgba(0,0,0,.45);padding:10px 20px calc(22px + env(safe-area-inset-bottom))}
-.alca{width:64px;height:22px;touch-action:none;cursor:grab;position:relative;border-radius:99px;background:#3f3f46;margin:2px auto 16px}
+.alca{width:96px;height:34px;touch-action:none;cursor:grab;position:relative;border-radius:99px;background:#3f3f46;margin:2px auto 16px}
 @media(min-width:900px){
   .layout{display:grid;grid-template-columns:1fr 480px}
   .mapa-wrap{height:100dvh}
@@ -2513,6 +2513,42 @@ window.addEventListener("appinstalled", () => {
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("/sw.js", {scope: "/"}).catch(() => {});
   }
+})();
+</script>
+<script>
+(function arrastarSheet() {
+  const folha = document.getElementById("folha");
+  const alca = folha && folha.querySelector(".alca");
+  if (!folha || !alca) return;
+  let inicioY = 0, inicioH = 0, arrastando = false;
+  function aplicar(h) {
+    folha.style.height = h + "px";
+    folha.style.maxHeight = h + "px";
+  }
+  alca.addEventListener("pointerdown", e => {
+    arrastando = true; inicioY = e.clientY;
+    inicioH = folha.getBoundingClientRect().height;
+    folha.style.transition = "none";
+    try { alca.setPointerCapture(e.pointerId); } catch (err) {}
+    e.preventDefault();
+  });
+  alca.addEventListener("pointermove", e => {
+    if (!arrastando) return;
+    const nova = Math.min(innerHeight * .94,
+      Math.max(innerHeight * .26, inicioH + (inicioY - e.clientY)));
+    aplicar(nova);
+    e.preventDefault();
+  });
+  const soltar = () => {
+    if (!arrastando) return;
+    arrastando = false;
+    folha.style.transition = "height .18s ease";
+    const h = folha.getBoundingClientRect().height;
+    aplicar(h > innerHeight * .75 ? innerHeight * .94
+      : h < innerHeight * .45 ? innerHeight * .30 : innerHeight * .62);
+  };
+  alca.addEventListener("pointerup", soltar);
+  alca.addEventListener("pointercancel", soltar);
 })();
 </script>
 </body>
