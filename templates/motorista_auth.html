@@ -48,6 +48,7 @@ label.rotulo{display:block;font-size:13px;font-weight:800;color:#e4e4e7;margin:1
 .rodape{text-align:center;color:var(--cinza);font-size:13.5px;margin:18px 8px 0;line-height:1.6}
 .rodape a{color:var(--amarelo);font-weight:900;text-decoration:none}
 html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!important}
+.btn-amarelo{transition:transform .12s,filter .12s}.btn-amarelo:active{transform:scale(.97);filter:brightness(.92)}.btn-amarelo.carregando{opacity:.85;pointer-events:none}.btn-amarelo.carregando::after{content:"";display:inline-block;width:18px;height:18px;margin-left:10px;vertical-align:-3px;border:3px solid rgba(0,0,0,.25);border-top-color:#000;border-radius:50%;animation:girar .7s linear infinite}@keyframes girar{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -143,7 +144,7 @@ if (foto) foto.addEventListener("change", () => {
 $("formAuth").addEventListener("submit", async ev => {
   ev.preventDefault();
   const btn = $("btnEnviar"), msg = $("msg");
-  btn.disabled = true; msg.textContent = ""; msg.className = "msg";
+  const textoOriginal = btn.textContent; btn.disabled = true; btn.classList.add("carregando"); btn.textContent = MODO === "registro" ? "Registrando…" : "Entrando…"; msg.textContent = ""; msg.className = "msg";
   try {
     let r;
     if (MODO === "registro") {
@@ -174,7 +175,7 @@ $("formAuth").addEventListener("submit", async ev => {
     msg.textContent = "Sem conexão agora. Tente de novo.";
     msg.classList.add("erro");
   }
-  btn.disabled = false;
+  btn.disabled = false; btn.classList.remove("carregando"); btn.textContent = textoOriginal;
 });
 </script>
 
