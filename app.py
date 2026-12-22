@@ -2452,8 +2452,7 @@ def config_admin(cfg: dict) -> dict:
         "financeiro": {**cfg["financeiro"],
                        "taxa_mp_pix_percent": taxas_financeiro(cfg)["pix"],
                        "taxa_mp_credito_percent": taxas_financeiro(cfg)["credit_card"],
-                       "taxa_mp_debito_percent": taxas_financeiro(cfg)["debit_card"],
-                       **{f"taxa_mp_{m}_percent": round(t["taxa_mp"]*100/t["valor_bruto"],2) for t in listar_transacoes_mp() if t.get("valor_bruto") and t.get("taxa_mp") for m in [t.get("metodo")] if m in ("pix","credit_card","debit_card")}},
+                       "taxa_mp_debito_percent": taxas_financeiro(cfg)["debit_card"]},
         "dinamico": {
             "ativo": bool((cfg.get("dinamico") or {}).get("ativo")),
             "faixas": (cfg.get("dinamico") or {}).get("faixas") or [],
@@ -4955,15 +4954,22 @@ def transacao_de_pagamento_mp(pagamento: dict) -> dict:
     detalhes = pagamento.get("transaction_details") or {}
     liquido_bruto = detalhes.get("net_received_amount")
     taxa = 0.0
+    comissao = 0.0
     for fee in pagamento.get("fee_details") or []:
         try:
-            taxa += float(fee.get("amount") or 0)
+            valor_fee = float(fee.get("amount") or 0)
         except (TypeError, ValueError):
-            pass
+            continue
+        tipo_fee = str(fee.get("type") or "")
+        if "marketplace" in tipo_fee or "application" in tipo_fee:
+            comissao += valor_fee
+        else:
+            taxa += valor_fee
     taxa = dinheiro(taxa)
+    comissao = dinheiro(comissao)
     if liquido_bruto is not None:
         liquido = dinheiro(liquido_bruto)
-        if taxa == 0 and bruto > liquido:
+        if taxa == 0 and comissao == 0 and bruto > liquido:
             taxa = dinheiro(bruto - liquido)
     else:
         liquido = dinheiro(bruto - taxa)
@@ -4975,6 +4981,7 @@ def transacao_de_pagamento_mp(pagamento: dict) -> dict:
         "data": data,
         "valor_bruto": bruto,
         "taxa_mp": taxa,
+        "comissao_mp": comissao,
         "valor_liquido": liquido,
         "metodo": normalizar_metodo_mp(pagamento),
         "metodo_rotulo": ROTULOS_METODO_MP.get(normalizar_metodo_mp(pagamento),
@@ -5360,6 +5367,41 @@ def api_corrida_mp_checkout(ride_id):
     return jsonify(resultado), (200 if resultado["ok"] else 422)
 
 
+@app.route("/api/corridas/<int:ride_id>/comprovante")
+def api_corrida_comprovante(ride_id):
+    """Comprovante de pagamento online aprovado, pra baixar."""
+    ride = obter_corrida(ride_id)
+    if not ride or request.args.get("codigo") != ride.get("codigo"):
+        return jsonify({"ok": False, "erro": "Corrida não encontrada."}), 404
+    cfg = load_config(ride.get("motorista_id") or MOTORISTA_PRINCIPAL_ID)
+    resultado = buscar_confirmacao_mp(ride, cfg)
+    if resultado.get("status") != "approved":
+        return jsonify({"ok": False,
+                        "erro": "Pagamento ainda não aprovado."}), 422
+    mp_ride = ride.get("mercadopago") or {}
+    valor = dinheiro(mp_ride.get("valor") or total_corrida(ride, cfg))
+    metodo = {"pix": "Pix online", "debit_card": "Cartão de débito online",
+              "credit_card": "Cartão de crédito online"}.get(
+                  ride.get("metodo_mp", ""), "Pagamento online")
+    motorista = (cfg.get("motorista") or {}).get("nome", "")
+    pas = ride.get("passageiro") or {}
+    html = f"""<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">
+<title>Comprovante corrida {ride['id']}</title></head>
+<body style="font-family:system-ui;max-width:480px;margin:30px auto;padding:24px;color:#111">
+<h1 style="color:#16a34a">✅ Pagamento confirmado</h1>
+<p><b>Comprovante de pagamento — corrida nº {ride['id']}</b></p>
+<p>Valor pago: <b>R$ {valor:.2f}</b><br>Forma: {metodo} (Mercado Pago)<br>
+Código do pagamento: {mp_ride.get('payment_id','')}<br>
+Passageiro: {pas.get('nome','')}<br>Motorista: {motorista}<br>
+Embarque: {ride.get('embarque','')}<br>Destino: {ride.get('destino','')}<br>
+Data: {ride.get('criado_em','')}</p>
+<p style="color:#555">Pagamento aprovado no Mercado Pago. Guarde este comprovante.</p>
+</body></html>"""
+    return Response(html, mimetype="text/html", headers={
+        "Content-Disposition":
+            f"attachment; filename=comprovante-corrida-{ride['id']}.html"})
+
+
 @app.route("/api/admin/corridas/<int:ride_id>/video")
 @proteger_admin
 def api_admin_video_entrega(ride_id):
@@ -5600,15 +5642,11 @@ def _inicio_periodo(periodo: str):
 
 
 def taxas_financeiro(cfg: dict) -> dict:
-    fin = cfg.get("financeiro") or {}
-    legado = float(fin.get("taxa_mercadopago_percent") or 0)
-    # Taxas reais do Mercado Pago: Pix 0,99%, débito 3,99%, crédito 4,99%.
-    return {
-        "pix": float(fin.get("taxa_mp_pix_percent") or 0.99),
-        "credit_card": float(fin.get("taxa_mp_credito_percent") or legado or 4.99),
-        "debit_card": float(fin.get("taxa_mp_debito_percent") or 3.99),
-        "comissao_percent": 5.0,
-    }
+    # Taxas reais do Mercado Pago, fixas: Pix 0,99%, débito 3,99%,
+    # crédito 4,99%. Nunca derivadas de transação nem editáveis —
+    # derivar já mostrou 1,67% no Pix, errado.
+    return {"pix": 0.99, "credit_card": 4.99, "debit_card": 3.99,
+            "comissao_percent": 5.0}
 
 
 def _transacoes_por_corrida() -> dict:
@@ -5650,6 +5688,8 @@ def financeiro_corrida(ride: dict, cfg: dict, valor: float,
     comissao_aplica = ride.get("pagamento") == "Mercado Pago"
     comissao_percent_aplicado = taxas["comissao_percent"] if comissao_aplica else 0.0
     comissao = dinheiro(valor * comissao_percent_aplicado / 100)
+    if transacao and float(transacao.get("comissao_mp") or 0) > 0:
+        comissao = dinheiro(transacao["comissao_mp"])  # real, da API
     km = float(ride.get("distancia_km") or 0)
     consumo = float(fin.get("consumo_km_litro") or 0)
     litros = km / consumo if consumo else 0.0
@@ -5775,17 +5815,41 @@ def relatorio(cfg: dict, periodo: str = "tudo") -> dict:
     }
 
 
+_ULTIMA_SINC_RELATORIO = {}
+
+
+def _sincronizar_mp_relatorio(cfg: dict) -> None:
+    """Relatório sempre com dado direto da API do Mercado Pago.
+
+    Sincroniza antes de montar (desde o cadastro, teto de 366 dias),
+    no máximo uma vez a cada 5 minutos por motorista pra não travar
+    a tela. Falha de API não quebra o relatório.
+    """
+    mid = cfg.get("_motorista_id") or MOTORISTA_PRINCIPAL_ID
+    agora_ts = agora().timestamp()
+    if agora_ts - _ULTIMA_SINC_RELATORIO.get(mid, 0) < 300:
+        return
+    _ULTIMA_SINC_RELATORIO[mid] = agora_ts
+    try:
+        sincronizar_transacoes_mp(cfg, 366)
+    except Exception:
+        pass
+
+
 @app.route("/api/admin/relatorio")
 @proteger_admin
 def api_admin_relatorio():
     periodo = request.args.get("periodo", "tudo")
-    return jsonify({"ok": True, **relatorio(load_config(), periodo)})
+    cfg = load_config()
+    _sincronizar_mp_relatorio(cfg)
+    return jsonify({"ok": True, **relatorio(cfg, periodo)})
 
 
 @app.route("/api/admin/relatorio.csv")
 @proteger_admin
 def api_admin_relatorio_csv():
     cfg = load_config()
+    _sincronizar_mp_relatorio(cfg)
     rel = relatorio(cfg, request.args.get("periodo", "tudo"))
     saida = io.StringIO()
     escritor = csv.writer(saida, delimiter=";")

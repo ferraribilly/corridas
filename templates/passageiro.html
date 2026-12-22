@@ -1960,6 +1960,7 @@ function mostrarAtiva(c) {
   }
 
   if (c.pagamento === "Mercado Pago" && ["aceita", "aguardando", "em_andamento"].includes(c.status) &&
+      !(c.mercadopago && c.mercadopago.status === "approved") &&
       !valorAguardandoMotorista && !valorAguardandoPassageiro && c.valor_total > 0) {
     html += `<div class="card card-cinza card-pix-aguardando">
       <h2>Pagar online seguro — ${dinheiro(c.valor_total)}</h2>
@@ -1981,6 +1982,12 @@ function mostrarAtiva(c) {
       <p class="erro-campo oculto" id="erroTrocarPagamento" style="margin-top:10px"></p></div>`;
   }
   if (["aceita", "aguardando", "em_andamento"].includes(c.status)) {
+    if (c.mercadopago && c.mercadopago.status === "approved")
+      html += `<div class="card card-cinza" style="margin-bottom:14px">
+        <h2>✅ Pagamento confirmado</h2>
+        <p class="sub" style="margin-bottom:12px">Sua corrida está paga online. Baixe o comprovante pra guardar a prova do pagamento.</p>
+        <a class="btn-pill btn-verde" style="display:block;text-align:center;text-decoration:none" href="/api/corridas/${c.id}/comprovante?codigo=${encodeURIComponent(corridaAtiva && corridaAtiva.codigo || "")}" download>🧾 Baixar comprovante de pagamento</a>
+      </div>`;
     html += `<a class="btn-pill btn-verde" style="display:block;text-align:center;text-decoration:none;margin:0 0 14px" target="_blank" rel="noopener" href="https://wa.me/${numeroWhatsApp()}?text=${encodeURIComponent("Olá! Sou o passageiro da corrida nº " + c.id + ".")}">💬 Falar com o motorista no WhatsApp</a>`;
   }
   if (CONFIG.motorista_foto_perfil || CONFIG.motorista_nome) {
