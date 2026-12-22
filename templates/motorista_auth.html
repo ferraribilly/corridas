@@ -49,6 +49,22 @@ label.rotulo{display:block;font-size:13px;font-weight:800;color:#e4e4e7;margin:1
 .rodape a{color:var(--amarelo);font-weight:900;text-decoration:none}
 html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!important}
 .btn-amarelo{transition:transform .12s,filter .12s}.btn-amarelo:active{transform:scale(.97);filter:brightness(.92)}.btn-amarelo.carregando{opacity:.85;pointer-events:none}.btn-amarelo.carregando::after{content:"";display:inline-block;width:18px;height:18px;margin-left:10px;vertical-align:-3px;border:3px solid rgba(0,0,0,.25);border-top-color:#000;border-radius:50%;animation:girar .7s linear infinite}@keyframes girar{to{transform:rotate(360deg)}}
+
+.doc-folha{background:linear-gradient(160deg,#fdfbf3,#f3ecd9);color:#1c1a14;border-radius:10px;
+ padding:0 0 12px;margin-top:12px;text-align:left;overflow:hidden;
+ box-shadow:0 10px 24px rgba(0,0,0,.45), inset 0 0 0 1px rgba(120,100,40,.35)}
+.doc-folha-topo{background:linear-gradient(90deg,#0a5c2e,#128a43 55%,#f2c200);color:#fff;
+ padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.doc-folha-topo b{font-size:15px;letter-spacing:.4px}
+.doc-folha-topo span{font-size:10px;font-weight:700;background:rgba(255,255,255,.22);
+ padding:3px 8px;border-radius:99px;white-space:nowrap}
+.doc-grade{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;padding:10px 14px 0}
+.doc-campo{border-bottom:1px dotted rgba(90,75,30,.4);padding:5px 0;min-width:0}
+.doc-campo small{display:block;font-size:9.5px;font-weight:700;letter-spacing:.6px;
+ text-transform:uppercase;color:#7a6a35}
+.doc-campo div{font-size:13.5px;font-weight:600;word-break:break-word}
+.doc-campo.largo{grid-column:1/-1}
+.doc-rodape{padding:8px 14px 0;font-size:10px;color:#7a6a35;display:flex;justify-content:space-between}
 </style>
 </head>
 <body>
@@ -174,9 +190,15 @@ async function lerDocumentoVio(input, tipo) {
       body: JSON.stringify({image: imagem})})).json();
     if (!r.ok) { msg.textContent = "❌ " + (r.erro || "Não consegui ler."); return; }
     const d = r.documento || {};
-    const linhas = Object.keys(d).filter(k => String(d[k]).trim())
-      .map(k => "<div><b>" + k + ":</b> " + String(d[k]) + "</div>").join("");
-    $(tipo === "cnh" ? "vioDadosCnh" : "vioDadosCrlv").innerHTML = "<div style='text-align:left;margin-top:10px'>" + linhas + "</div>";
+    const escV = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    const campos = Object.keys(d).filter(k => String(d[k]).trim())
+      .map(k => "<div class='doc-campo" + (String(d[k]).length > 26 ? " largo" : "") +
+        "'><small>" + escV(k) + "</small><div>" + escV(d[k]) + "</div></div>").join("");
+    const titulo = tipo === "cnh" ? "🪪 CNH — Carteira de Habilitação" : "🚗 CRLV — Documento do Veículo";
+    $(tipo === "cnh" ? "vioDadosCnh" : "vioDadosCrlv").innerHTML =
+      "<div class='doc-folha'><div class='doc-folha-topo'><b>" + titulo + "</b><span>✓ QR Code oficial</span></div>" +
+      "<div class='doc-grade'>" + campos + "</div>" +
+      "<div class='doc-rodape'><span>Dados lidos do QR Code Vio</span><span>conferido ✓</span></div></div>";
     if (tipo === "cnh") {
       VIO_CNH = d;
       const nome = _vioAchar(d, ["nome"]); if (nome) $("nome").value = nome;
