@@ -5053,7 +5053,7 @@ def sincronizar_transacoes_mp(cfg: dict, dias: int = 62) -> dict:
                          "atualizada(s), sem duplicar).")}
 
 
-def criar_preferencia_mercadopago(ride: dict, cfg: dict, device_id: str) -> dict:
+def criar_preferencia_mercadopago(ride: dict, cfg: dict, device_id: str, metodo_online: str = "preferencia") -> dict:
     """Checkout Pro: Pix ou cartão, parcela única, webhook e retornos
     configurados no painel. Device id vem do SDK no navegador do
     passageiro (MP_DEVICE_SESSION_ID) e vai no header X-meli-session-id
@@ -5081,11 +5081,14 @@ def criar_preferencia_mercadopago(ride: dict, cfg: dict, device_id: str) -> dict
             "pending": (os.getenv("CORRIDAS_BASE_URL") or "https://corridas-dg3u.onrender.com").rstrip("/") + f"/pagamento/retorno?corrida={ride['id']}&status=pending",
         },
         "auto_return": "approved",
-        # Pix (bank_transfer) e cartão liberados; boleto/caixa fora.
-        # Parcela única: installments=1.
+        # Botões separados: débito só débito; preferência Pix ou cartão.
+        # Parcela única. Comissão marketplace 5% acima, intocada.
         "payment_methods": {
             "installments": 1,
-            "excluded_payment_types": [{"id": "ticket"}, {"id": "atm"}],
+            "excluded_payment_types": [
+                {"id": t} for t in {
+                    "debito": ("credit_card", "bank_transfer", "ticket", "atm"),
+                }.get(metodo_online, ("ticket", "atm"))],
         },
         "metadata": {"corrida_id": ride["id"], "device_id": device_id or ""},
     }
@@ -5107,6 +5110,7 @@ def criar_preferencia_mercadopago(ride: dict, cfg: dict, device_id: str) -> dict
     ride["mercadopago"] = {
         "preference_id": str(dados.get("id") or ""), "init_point": link,
         "valor": valor, "parcelas": 1, "device_id": bool(device_id),
+        "metodo_online": metodo_online,
         "gerado_em": iso(agora()),
     }
     salvar_corrida(ride)
@@ -5129,16 +5133,189 @@ def mapa_rota_png(ride_id):
             pass
     return redirect("/static/icons/icon-512.png")
 
+def _mp_api(cfg: dict, metodo: str, caminho: str, corpo=None, device_id: str = ""):
+    mp = cfg.get("mercadopago") or {}
+    if not (mp.get("ativo") and mp.get("access_token")):
+        return None, "Mercado Pago não configurado pelo motorista."
+    base_api = (os.getenv("MERCADOPAGO_API_BASE") or "https://api.mercadopago.com").rstrip("/")
+    req = urllib.request.Request(
+        base_api + caminho,
+        data=json.dumps(corpo).encode("utf-8") if corpo is not None else None,
+        method=metodo,
+        headers={"Authorization": "Bearer " + mp["access_token"],
+                 "Content-Type": "application/json",
+                 "X-Idempotency-Key": uuid.uuid4().hex,
+                 **({"X-meli-session-id": device_id} if device_id else {})})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            return json.loads(resp.read().decode("utf-8")), ""
+    except urllib.error.HTTPError as exc:
+        try:
+            detalhe = json.loads(exc.read().decode("utf-8")).get("message", "")
+        except Exception:
+            detalhe = ""
+        return None, detalhe or f"Mercado Pago recusou ({exc.code})."
+    except Exception:
+        return None, "Não consegui falar com o Mercado Pago. Tente de novo."
+
+
+def criar_pagamento_pix_mp(ride: dict, cfg: dict, device_id: str) -> dict:
+    """Pix online direto: gera o QR Code aqui no app (copia e cola).
+
+    Comissão marketplace de 5% vai como application_fee, igual à
+    preferência. Webhook continua o já configurado, outro servidor.
+    """
+    erro_valor = erro_cobranca_sem_valor(ride, cfg)
+    if erro_valor:
+        return {"ok": False, "erro": erro_valor}
+    mp = cfg.get("mercadopago") or {}
+    valor = dinheiro(total_corrida(ride, cfg))
+    pas = ride.get("passageiro") or {}
+    corpo = {
+        "transaction_amount": valor,
+        "description": f"Corrida {ride['id']} — {ride.get('embarque','')} → {ride.get('destino','')}"[:120],
+        "payment_method_id": "pix",
+        "payer": {"email": pas.get("email") or f"corrida{ride['id']}@corridas.app",
+                  "first_name": (pas.get("nome") or "Passageiro").split()[0]},
+        "external_reference": f"corrida-{ride['id']}",
+        "notification_url": mp.get("webhook_url") or DEFAULT_CONFIG["mercadopago"]["webhook_url"],
+        "application_fee": dinheiro(valor * 5.0 / 100),
+        "metadata": {"corrida_id": ride["id"], "device_id": device_id or ""},
+    }
+    dados, erro = _mp_api(cfg, "POST", "/v1/payments", corpo, device_id)
+    if erro:
+        return {"ok": False, "erro": erro}
+    transacao = ((dados.get("point_of_interaction") or {}).get("transaction_data") or {})
+    qr_code = transacao.get("qr_code") or ""
+    if not qr_code:
+        return {"ok": False, "erro": "Mercado Pago não devolveu o QR Code Pix."}
+    ride["mercadopago"] = {
+        "payment_id": str(dados.get("id") or ""), "status": dados.get("status", "pending"),
+        "metodo_online": "pix", "qr_code": qr_code, "valor": valor,
+        "device_id": bool(device_id), "gerado_em": iso(agora()),
+    }
+    ride["metodo_mp"] = "pix"
+    salvar_corrida(ride)
+    return {"ok": True, "qr_code": qr_code, "valor": valor,
+            "payment_id": ride["mercadopago"]["payment_id"],
+            "status": ride["mercadopago"]["status"]}
+
+
+def buscar_confirmacao_mp(ride: dict, cfg: dict, payment_id: str = "") -> dict:
+    """Busca a confirmação no Mercado Pago (não confia no retorno).
+
+    Approved de verdade: marca a corrida, salva o método real e avisa
+    passageiro e motorista por push, uma vez só.
+    """
+    mp_ride = ride.get("mercadopago") or {}
+    payment_id = str(payment_id or mp_ride.get("payment_id") or "").strip()
+    dados, erro = (None, "")
+    if payment_id:
+        dados, erro = _mp_api(cfg, "GET", f"/v1/payments/{payment_id}")
+    if not dados:
+        busca, erro = _mp_api(
+            cfg, "GET",
+            f"/v1/payments/search?external_reference=corrida-{ride['id']}&sort=date_created&criteria=desc")
+        resultados = (busca or {}).get("results") or []
+        dados = resultados[0] if resultados else None
+    if not dados:
+        return {"ok": False, "status": mp_ride.get("status", ""),
+                "erro": erro or "Pagamento ainda não encontrado no Mercado Pago."}
+    if str(dados.get("external_reference") or "") != f"corrida-{ride['id']}":
+        return {"ok": False, "status": "", "erro": "Pagamento não é desta corrida."}
+    status = str(dados.get("status") or "")
+    ride.setdefault("mercadopago", {}).update({
+        "payment_id": str(dados.get("id") or payment_id), "status": status})
+    tipo = str(dados.get("payment_type_id") or "")
+    metodo = str(dados.get("payment_method_id") or "")
+    ride["metodo_mp"] = ("pix" if metodo == "pix" else
+                         "debit_card" if tipo == "debit_card" else
+                         "credit_card" if tipo == "credit_card" else
+                         ride.get("metodo_mp", ""))
+    if status == "approved" and not ride["mercadopago"].get("confirmacao_push_enviada"):
+        ride["mercadopago"]["confirmacao_push_enviada"] = True
+        salvar_corrida(ride)
+        enviar_push("motorista", "", "✅ Pagamento confirmado",
+                    f"Corrida {ride['id']} paga online.",
+                    "/motorista_admin", ride_id=ride["id"],
+                    motorista_id=ride.get("motorista_id") or MOTORISTA_PRINCIPAL_ID)
+        enviar_push("passageiro", (ride.get("passageiro") or {}).get("telefone", ""),
+                    "✅ Pagamento confirmado", f"Sua corrida {ride['id']} está paga.",
+                    "/", ride_id=ride["id"])
+    else:
+        salvar_corrida(ride)
+    return {"ok": True, "status": status,
+            "payment_id": ride["mercadopago"]["payment_id"]}
+
+
+def _pagina_retorno_mp(titulo: str, texto: str, cor: str = "#16a34a") -> Response:
+    return Response(
+        f"""<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{titulo}</title></head>
+<body style="font-family:system-ui;background:#111;color:#fff;display:grid;place-items:center;min-height:100vh;margin:0;padding:20px;text-align:center">
+<div><h1 style="color:{cor}">{titulo}</h1><p>{texto}</p>
+<a href="/" style="display:inline-block;background:#ffd400;color:#111;font-weight:900;padding:14px 22px;border-radius:999px;text-decoration:none">Voltar para o app</a></div>
+<script>try{{if(navigator.vibrate)navigator.vibrate([200,100,200])}}catch(e){{}}</script>
+</body></html>""", mimetype="text/html")
+
+
+@app.route("/success")
+def pagamento_success():
+    """Retorno aprovado: busca a confirmação no Mercado Pago."""
+    ride_id = request.args.get("corrida", "")
+    ride = obter_corrida(int(ride_id)) if ride_id.isdigit() else None
+    if not ride:
+        return redirect("/")
+    cfg = load_config(ride.get("motorista_id") or MOTORISTA_PRINCIPAL_ID)
+    payment_id = (request.args.get("payment_id")
+                  or request.args.get("collection_id") or "")
+    resultado = buscar_confirmacao_mp(ride, cfg, payment_id)
+    if resultado.get("status") == "approved":
+        return _pagina_retorno_mp(
+            "✅ Pagamento confirmado",
+            f"Sua corrida {ride['id']} está paga. O motorista já foi avisado.")
+    return _pagina_retorno_mp(
+        "⏳ Confirmando pagamento",
+        "O Mercado Pago ainda está confirmando. Volte para o app que a "
+        "confirmação aparece na tela da corrida.", "#f59e0b")
+
+
+@app.route("/recusado")
+def pagamento_recusado():
+    return _pagina_retorno_mp(
+        "Pagamento recusado",
+        "O pagamento não foi aprovado. Volte para o app e escolha outra "
+        "forma de pagamento.", "#dc2626")
+
+
+@app.route("/api/corridas/<int:ride_id>/mercadopago/status", methods=["POST"])
+def api_corrida_mp_status(ride_id):
+    ride = obter_corrida(ride_id)
+    dados = request.get_json(force=True, silent=True) or {}
+    if not ride or dados.get("codigo") != ride.get("codigo"):
+        return jsonify({"ok": False, "erro": "Corrida não encontrada."}), 404
+    cfg = load_config(ride.get("motorista_id") or MOTORISTA_PRINCIPAL_ID)
+    return jsonify(buscar_confirmacao_mp(ride, cfg))
+
+
 @app.route("/pagamento/retorno")
 def pagamento_retorno():
     ride_id = request.args.get("corrida", "")
     status = request.args.get("status", "")
     ride = obter_corrida(int(ride_id)) if ride_id.isdigit() else None
     if ride and status == "approved":
-        ride.setdefault("mercadopago", {})["status"] = "approved"
-        salvar_corrida(ride)
-        enviar_push("motorista", "", "✅ Pagamento confirmado", f"Corrida {ride['id']} paga online.", "/motorista_admin", ride_id=ride["id"], motorista_id=ride.get("motorista_id") or MOTORISTA_PRINCIPAL_ID)
-        return Response("<h1>✅ Pagamento confirmado</h1><p>Sua corrida está paga.</p><script>try{new AudioContext()}catch(e){} if(navigator.vibrate)navigator.vibrate([200,100,200])</script>", mimetype="text/html")
+        cfg = load_config(ride.get("motorista_id") or MOTORISTA_PRINCIPAL_ID)
+        resultado = buscar_confirmacao_mp(
+            ride, cfg, request.args.get("payment_id") or request.args.get("collection_id") or "")
+        if resultado.get("status") == "approved":
+            return _pagina_retorno_mp(
+                "✅ Pagamento confirmado",
+                f"Sua corrida {ride['id']} está paga. O motorista já foi avisado.")
+        return _pagina_retorno_mp(
+            "⏳ Confirmando pagamento",
+            "O Mercado Pago ainda está confirmando. Volte para o app que a "
+            "confirmação aparece na tela da corrida.", "#f59e0b")
     return redirect("/")
 
 @app.route("/api/admin/mercadopago/sincronizar", methods=["POST"])
@@ -5172,7 +5349,14 @@ def api_corrida_mp_checkout(ride_id):
         return jsonify({"ok": False, "erro": "Esta corrida não é Mercado Pago."}), 422
     if ride.get("status") not in ("aceita", "aguardando", "em_andamento"):
         return jsonify({"ok": False, "erro": "Aguarde o motorista aceitar para pagar."}), 422
-    resultado = criar_preferencia_mercadopago(ride, cfg, str(dados.get("device_id") or "").strip())
+    metodo_online = str(dados.get("metodo_online") or "preferencia").strip()
+    if metodo_online not in ("pix", "debito", "preferencia"):
+        metodo_online = "preferencia"
+    device_id = str(dados.get("device_id") or "").strip()
+    if metodo_online == "pix":
+        resultado = criar_pagamento_pix_mp(ride, cfg, device_id)
+    else:
+        resultado = criar_preferencia_mercadopago(ride, cfg, device_id, metodo_online)
     return jsonify(resultado), (200 if resultado["ok"] else 422)
 
 

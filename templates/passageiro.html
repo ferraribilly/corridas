@@ -1962,9 +1962,14 @@ function mostrarAtiva(c) {
   if (c.pagamento === "Mercado Pago" && ["aceita", "aguardando", "em_andamento"].includes(c.status) &&
       !valorAguardandoMotorista && !valorAguardandoPassageiro && c.valor_total > 0) {
     html += `<div class="card card-cinza card-pix-aguardando">
-      <h2>Pagar com Mercado Pago</h2>
-      <p class="sub" style="margin-bottom:12px">Pix ou cartão, em parcela única. Você paga na tela segura do Mercado Pago e volta para cá.</p>
-      <button class="btn-pill btn-mp" id="btnPagarMp" type="button">Pagar ${dinheiro(c.valor_total)} — Pix ou cartão</button>
+      <h2>Pagar online seguro — ${dinheiro(c.valor_total)}</h2>
+      <p class="sub" style="margin-bottom:12px">Escolha como pagar. Pix gera o QR Code aqui na tela; débito e preferência abrem a tela segura do Mercado Pago.</p>
+      <div class="pag-grid">
+        <button type="button" class="pag-card" data-mp-online="pix">${ICONES.pix}<strong>Pix online</strong><span>QR Code aqui · com comprovante</span></button>
+        <button type="button" class="pag-card" data-mp-online="debito">${ICONES.cartao}<strong>Cartão de débito online</strong><span>Débito · com comprovante</span></button>
+        <button type="button" class="pag-card" data-mp-online="preferencia">${ICONES.cartao}<strong>Preferência</strong><span>Pix ou cartão · com comprovante</span></button>
+      </div>
+      <div id="qrPixOnline"></div>
       <p class="erro-campo oculto" id="erroMp" style="margin-top:10px"></p>
     </div>`;
   }
@@ -2090,24 +2095,57 @@ function mostrarAtiva(c) {
   if (btnConfirmarValor) btnConfirmarValor.onclick = () => responderValor(true);
   const btnRecusarValor = $("btnRecusarValor");
   if (btnRecusarValor) btnRecusarValor.onclick = () => responderValor(false);
-  const btnPagarMp = $("btnPagarMp");
-  if (btnPagarMp) btnPagarMp.onclick = async () => {
-    btnPagarMp.disabled = true;
-    btnPagarMp.textContent = "Abrindo o Mercado Pago…";
+  document.querySelectorAll("[data-mp-online]").forEach(btn => btn.onclick = async () => {
+    const metodo = btn.dataset.mpOnline;
+    btn.disabled = true;
+    const textoOriginal = btn.innerHTML;
+    btn.innerHTML = "<strong>Abrindo…</strong>";
     try {
       const r = await (await fetch(`/api/corridas/${c.id}/mercadopago/checkout`, {
         method: "POST", headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({codigo: corridaAtiva && corridaAtiva.codigo, device_id: deviceIdMercadoPago()}),
+        body: JSON.stringify({codigo: corridaAtiva && corridaAtiva.codigo, device_id: deviceIdMercadoPago(), metodo_online: metodo}),
       })).json();
+      if (r.ok && r.qr_code) {
+        // QR Code Pix aqui na tela + busca da confirmação até aprovar.
+        $("qrPixOnline").innerHTML = `
+          <div style="text-align:center;margin-top:14px">
+            <img class="pix-qr-img" src="/api/qr.png?texto=${encodeURIComponent(r.qr_code)}" alt="QR Code Pix online" />
+            <div class="copia-cola">${esc(r.qr_code)}</div>
+            <button class="btn-pill btn-cinza" type="button" id="btnCopiarPixOnline">Copiar código Pix</button>
+            <p class="sub" id="statusPixOnline" style="margin-top:10px">⏳ Aguardando pagamento Pix de ${dinheiro(r.valor)}… a confirmação aparece aqui sozinha.</p>
+          </div>`;
+        $("btnCopiarPixOnline").onclick = () => navigator.clipboard && navigator.clipboard.writeText(r.qr_code);
+        btn.disabled = false; btn.innerHTML = textoOriginal;
+        const conferir = setInterval(async () => {
+          try {
+            const s = await (await fetch(`/api/corridas/${c.id}/mercadopago/status`, {
+              method: "POST", headers: {"Content-Type": "application/json"},
+              body: JSON.stringify({codigo: corridaAtiva && corridaAtiva.codigo}),
+            })).json();
+            if (s.status === "approved") {
+              clearInterval(conferir);
+              const st = $("statusPixOnline");
+              if (st) st.innerHTML = "✅ <b>Pagamento confirmado!</b> Sua corrida está paga.";
+              assinaturaAtiva = null;
+              setTimeout(() => atualizarAtiva(true), 1200);
+            } else if (["rejected", "cancelled"].includes(s.status)) {
+              clearInterval(conferir);
+              const st = $("statusPixOnline");
+              if (st) st.textContent = "Pagamento recusado. Gere outro QR Code ou escolha outra forma.";
+            }
+          } catch (e) {}
+        }, 5000);
+        return;
+      }
       if (r.ok && r.init_point) { window.location.href = r.init_point; return; }
       throw new Error(r.erro || "Não consegui abrir o pagamento.");
     } catch (e) {
       const erro = $("erroMp");
       if (erro) { erro.textContent = e.message; erro.classList.remove("oculto"); }
-      btnPagarMp.disabled = false;
-      btnPagarMp.textContent = "Tentar pagar de novo — Pix ou cartão";
+      btn.disabled = false;
+      btn.innerHTML = textoOriginal;
     }
-  };
+  });
   const btnVerificar = $("btnVerificarQr");
   if (btnVerificar) btnVerificar.onclick = () => atualizarAtiva(true);
   const btnCancelar = $("btnCancelar");
