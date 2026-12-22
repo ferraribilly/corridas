@@ -2362,7 +2362,8 @@ desenharSom();
 ligarLocalizacao();  // já ativada ao abrir o painel, sem ficar ligando
 if ("Notification" in window && Notification.permission === "granted") assinarPush();
 const _params = new URLSearchParams(location.search);
-if (_params.get("secao")) mostrarSecao(_params.get("secao"));
+// Corridas é o principal: já abre aberto, sem precisar ir abrindo.
+mostrarSecao(_params.get("secao") || "corridas");
 carregarConfig();
 carregarCorridas();
 carregarRelatorio();

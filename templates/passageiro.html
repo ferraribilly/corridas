@@ -681,10 +681,12 @@ function desenharPassageiro(loc) {
 function desenharMotorista(loc) {
   if (!map || !loc || loc.lat == null) return;
   const html = '<div style="width:38px;height:38px;border-radius:50%;background:#ffd400;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);display:grid;place-items:center;color:#111"><img src="/static/img/carro-motorista.png" alt="" style="height:24px;width:auto;vertical-align:middle" /></div>';
-  if (marcadorMotorista) marcadorMotorista.setLatLng([loc.lat, loc.lng]);
-  else {
+  if (marcadorMotorista) {
+    marcadorMotorista.setLatLng([loc.lat, loc.lng]);
+    marcadorMotorista.setPopupContent(`<b>Seu motorista</b>${linhaValorPopup()}`);
+  } else {
     marcadorMotorista = L.marker([loc.lat, loc.lng], {icon: iconeMarcador(html, 38)}).addTo(map)
-      .bindPopup("<b>Seu motorista</b>");
+      .bindPopup(`<b>Seu motorista</b>${linhaValorPopup()}`);
     // Primeira vez que o carro aparece: enquadra carro + rota/passageiro.
     const alvos = [[loc.lat, loc.lng]];
     if (marcadorPassageiro) alvos.push(marcadorPassageiro.getLatLng());
@@ -692,6 +694,13 @@ function desenharMotorista(loc) {
     else if (alvos.length > 1) map.fitBounds(alvos, {paddingTopLeft: [42, 96], paddingBottomRight: [42, 42], maxZoom: 17});
     else map.setView([loc.lat, loc.lng], 16);
   }
+}
+function linhaValorPopup() {
+  if (!rota || !(Number(rota.valor) > 0)) return "";
+  let t = `<br>Valor estimado: <b>${dinheiro(rota.valor)}</b>`;
+  if (rota.distancia_km) t += ` · ${kmTxt(rota.distancia_km)}`;
+  if (rota.duracao_min) t += ` · cerca de ${rota.duracao_min} min`;
+  return t;
 }
 let marcadoresOnline = [];
 async function atualizarMapaOnline() {
@@ -703,7 +712,7 @@ async function atualizarMapaOnline() {
       const html = '<div style="width:40px;height:40px;border-radius:50%;background:#ffd400;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);display:grid;place-items:center"><img src="/static/img/carro-motorista.png" alt="" style="height:26px;width:auto;vertical-align:middle" /></div>';
       const mk = L.marker([m.lat, m.lng], {icon: iconeMarcador(html, 40)}).addTo(map);
       const av = m.avaliacao && m.avaliacao.media ? `⭐ ${String(m.avaliacao.media).replace(".", ",")} (${m.avaliacao.total})` : "Sem avaliações ainda";
-      mk.bindPopup(`<b>${esc(m.nome)}</b><br>${esc(m.veiculo.modelo || "")} · ${esc(m.veiculo.cor || "")}<br>Placa <b>${esc(m.placa)}</b><br>${av}<br><a href="/${esc(m.placa_rota)}" style="font-weight:900">Pedir corrida com este motorista</a>`);
+      mk.bindPopup(`<b>${esc(m.nome)}</b><br>${esc(m.veiculo.modelo || "")} · ${esc(m.veiculo.cor || "")}<br>Placa <b>${esc(m.placa)}</b><br>${av}${linhaValorPopup()}<br><a href="/${esc(m.placa_rota)}" style="font-weight:900">Pedir corrida com este motorista</a>`);
       marcadoresOnline.push(mk);
     });
     (r.passageiros || []).forEach(p => {
@@ -718,9 +727,10 @@ async function atualizarMapaOnline() {
 function atualizarPillRota(km, aproximada) {
   const pill = $("pillRota");
   if (km) {
+    const valorTxt = rota && Number(rota.valor) > 0 ? ` · ${dinheiro(rota.valor)}` : "";
     pill.textContent = aproximada
-      ? `⚠️ Rota aproximada (roteador não respondeu) · ${kmTxt(km)} est.`
-      : `Rota pelas ruas: embarque → destino · ${kmTxt(km)}`;
+      ? `⚠️ Rota aproximada (roteador não respondeu) · ${kmTxt(km)} est.${valorTxt}`
+      : `Rota pelas ruas: embarque → destino · ${kmTxt(km)}${valorTxt}`;
     pill.classList.remove("oculto");
   } else pill.classList.add("oculto");
 }
