@@ -3658,11 +3658,31 @@ def _erro_500_salvar_log(exc):
     return ("<h1>Erro interno do servidor</h1>", 500)
 
 
+# Só interessa no card: rota de pagamento e erro grave.
+_TERMOS_PAGAMENTO = ("mercadopago", "mercado-pago", "checkout", "pagamento",
+                     "/pix", "preference", "webhook")
+_TERMOS_ERRO_GRAVE = ("error", "erro", "exception", "traceback", "critical",
+                      "fatal", " 500", "status=500", "internal server")
+
+
+def _log_pagamento_ou_grave(texto: str) -> bool:
+    t = str(texto or "").lower()
+    return (any(x in t for x in _TERMOS_PAGAMENTO)
+            or any(x in t for x in _TERMOS_ERRO_GRAVE))
+
+
 @app.route("/api/admin/logs")
 @proteger_admin
 def api_admin_logs():
-    """Card Logs do app: erros salvos + logs do Render (se tiver chave)."""
+    """Card Logs do app: só rota de pagamento e erro grave.
+
+    Erro salvo é 500 (grave), então entra todo. Log do Render só entra
+    se for de pagamento (mercadopago/checkout/pagamento/pix/webhook)
+    ou erro grave (error/exception/traceback/500).
+    """
     render, render_erro = _logs_render()
+    render = [l for l in render
+              if _log_pagamento_ou_grave(l.get("mensagem"))]
     return jsonify({"ok": True, "logs": _listar_logs_app(),
                     "render": render, "render_erro": render_erro})
 
