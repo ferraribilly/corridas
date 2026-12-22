@@ -2350,6 +2350,10 @@ def _url_foto_motorista(cfg: dict, campo_url: str, campo_nome: str, rota: str) -
 def config_publica(cfg: dict) -> dict:
     pix_cfg = cfg.get("pix") or {}
     mp = cfg.get("mercadopago") or {}
+    if not (mp.get("ativo") and mp.get("access_token")):
+        mp_principal = (load_config(MOTORISTA_PRINCIPAL_ID).get("mercadopago") or {})
+        if mp_principal.get("ativo") and mp_principal.get("access_token"):
+            mp = mp_principal
     return {
         "whatsapp": cfg["whatsapp"],
         "preco_km": cfg["preco_km"],
