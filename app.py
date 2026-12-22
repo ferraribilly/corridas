@@ -4728,6 +4728,8 @@ def sincronizar_transacoes_mp(cfg: dict, dias: int = 62) -> dict:
             if str(pagamento.get("status") or "") != "approved":
                 continue
             transacao = transacao_de_pagamento_mp(pagamento)
+            if not transacao["corrida_id"]:
+                continue
             if not transacao["id"]:
                 continue
             buscadas += 1
