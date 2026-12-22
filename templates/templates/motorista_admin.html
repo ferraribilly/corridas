@@ -1804,6 +1804,8 @@ function botoesCorrida(c) {
         </select>`);
     b.push(`<button class="btn-pill btn-verde" data-acao="confirmar-pagamento-finalizar" data-id="${c.id}" type="button">Confirmar recebimento e finalizar</button>`);
   }
+  if (["aceita", "aguardando", "em_andamento"].includes(c.status) && c.pagamento === "Mercado Pago" && !semValor)
+    b.push(`<button class="btn-pill btn-verde" data-acao="confirmar-pagamento-finalizar" data-id="${c.id}" type="button">Finalizar corrida</button>`);
   if (c.status === "cancelada" && c.taxa_cancelamento > 0 && !pix.confirmado_em) {
     if (pixGerada)
       b.push(`<div class="faixa faixa-amarela" style="margin:0">Taxa de cancelamento de ${dinheiro(c.taxa_cancelamento)}: QR Code na tela do passageiro. Confira o recebimento no seu banco.</div>`);
