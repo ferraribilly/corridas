@@ -77,6 +77,7 @@ def _secret_key() -> str:
 
 
 app.config["SECRET_KEY"] = _secret_key()
+app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=30)
 app.config["MAX_CONTENT_LENGTH"] = 52 * 1024 * 1024  # vídeo da entrega até 50 MB
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
@@ -3423,6 +3424,7 @@ def api_motorista_registro():
                 conv["usado_por"] = novo_id
                 conv["usado_em"] = iso(agora())
         _salvar_doc_motorista(dono)
+    session.permanent = True
     session["motorista"] = cpf
     session["motorista_id"] = novo_id
     return jsonify({"ok": True, "redirect": "/motorista_admin",
@@ -3443,6 +3445,7 @@ def api_motorista_login():
         identidade_ok = (cpf == cpf_salvo) if cpf_salvo else \
             whatsapp == re.sub(r"\D", "", str(motorista.get("whatsapp") or ""))
         if identidade_ok and conferir_senha(senha, motorista.get("senha_hash", "")):
+            session.permanent = True
             session["motorista"] = cpf_salvo or whatsapp
             session["motorista_id"] = doc["id"]
             gerar_cobrancas_diarias()
