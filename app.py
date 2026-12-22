@@ -159,10 +159,10 @@ DEFAULT_CONFIG = {
     # padrão 5%, editável, SOMENTE sobre recebimento pelo Mercado Pago:
     # nunca sobre dinheiro nem sobre Pix pela chave própria do motorista.
     "financeiro": {
-        "taxa_mercadopago_percent": 0.0,
-        "taxa_mp_pix_percent": 0.0,
-        "taxa_mp_credito_percent": 0.0,
-        "taxa_mp_debito_percent": 0.0,
+        "taxa_mercadopago_percent": 4.99,
+        "taxa_mp_pix_percent": 0.99,
+        "taxa_mp_credito_percent": 4.99,
+        "taxa_mp_debito_percent": 3.99,
         "comissao_marketplace_percent": 5.0,
         "combustivel_preco": 0.0, "consumo_km_litro": 0.0,
         # Outros gastos do veículo (óleo, manutenção...): lista opcional
@@ -2449,7 +2449,11 @@ def config_admin(cfg: dict) -> dict:
             "failure_url": mp.get("failure_url") or DEFAULT_CONFIG["mercadopago"]["failure_url"],
             "parcelas": 1,
         },
-        "financeiro": {**cfg["financeiro"], **{f"taxa_mp_{m}_percent": round(t["taxa_mp"]*100/t["valor_bruto"],2) for t in listar_transacoes_mp() if t.get("valor_bruto") for m in [t.get("metodo")] if m in ("pix","credit_card","debit_card")}},
+        "financeiro": {**cfg["financeiro"],
+                       "taxa_mp_pix_percent": taxas_financeiro(cfg)["pix"],
+                       "taxa_mp_credito_percent": taxas_financeiro(cfg)["credit_card"],
+                       "taxa_mp_debito_percent": taxas_financeiro(cfg)["debit_card"],
+                       **{f"taxa_mp_{m}_percent": round(t["taxa_mp"]*100/t["valor_bruto"],2) for t in listar_transacoes_mp() if t.get("valor_bruto") and t.get("taxa_mp") for m in [t.get("metodo")] if m in ("pix","credit_card","debit_card")}},
         "dinamico": {
             "ativo": bool((cfg.get("dinamico") or {}).get("ativo")),
             "faixas": (cfg.get("dinamico") or {}).get("faixas") or [],
@@ -5328,10 +5332,11 @@ def _inicio_periodo(periodo: str):
 def taxas_financeiro(cfg: dict) -> dict:
     fin = cfg.get("financeiro") or {}
     legado = float(fin.get("taxa_mercadopago_percent") or 0)
+    # Taxas reais do Mercado Pago: Pix 0,99%, débito 3,99%, crédito 4,99%.
     return {
-        "pix": float(fin.get("taxa_mp_pix_percent") or 0),
-        "credit_card": float(fin.get("taxa_mp_credito_percent") or legado),
-        "debit_card": float(fin.get("taxa_mp_debito_percent") or 0),
+        "pix": float(fin.get("taxa_mp_pix_percent") or 0.99),
+        "credit_card": float(fin.get("taxa_mp_credito_percent") or legado or 4.99),
+        "debit_card": float(fin.get("taxa_mp_debito_percent") or 3.99),
         "comissao_percent": 5.0,
     }
 

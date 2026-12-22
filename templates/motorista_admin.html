@@ -1310,6 +1310,9 @@ async function carregarConfig() {
     ? `Última sincronização: ${new Date(ult.em).toLocaleString("pt-BR")} — ${ult.buscadas || 0} aprovada(s), ${ult.novas || 0} nova(s).`
     : "Nenhuma sincronização ainda.";
   // financeiro
+  $("finTaxaPix").value = String(CFG.financeiro.taxa_mp_pix_percent ?? 0.99).replace(".", ",");
+  $("finTaxaCredito").value = String(CFG.financeiro.taxa_mp_credito_percent ?? 4.99).replace(".", ",");
+  $("finTaxaDebito").value = String(CFG.financeiro.taxa_mp_debito_percent ?? 3.99).replace(".", ",");
   $("finComb").value = CFG.financeiro.combustivel_preco;
   $("finConsumo").value = CFG.financeiro.consumo_km_litro;
   OUTROS_GASTOS = JSON.parse(JSON.stringify(CFG.financeiro.outros_gastos || []));
