@@ -542,7 +542,7 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
 </section>
 
 <script>
-const CONFIG = {{ config|tojson }};
+let CONFIG = {{ config|tojson }};
 // Device id do Mercado Pago (antifraude): script oficial gera a sessão.
 if (CONFIG.mercadopago_ativo) {
   const sc = document.createElement("script");
@@ -1407,7 +1407,15 @@ function rotaVerticalHtml(embarque, paradas, destino, det) {
       <div><small>${p.rotulo.toUpperCase()}</small><strong>${esc(p.texto)}</strong>${p.referencia ? `<span class="ref">📍 Ref.: ${esc(p.referencia)}</span>` : ""}</div>
     </div>`).join("");
 }
-function abrirPasso2() {
+async function atualizarConfigPagamento() {
+  try {
+    const placa = (CONFIG.veiculo && CONFIG.veiculo.placa) || "";
+    const r = await fetch("/api/config" + (placa ? "?placa=" + encodeURIComponent(placa) : ""), {cache: "no-store"});
+    if (r.ok) CONFIG = await r.json();
+  } catch (e) {}
+}
+async function abrirPasso2() {
+  await atualizarConfigPagamento();
   const t = textosPontos();
   const p = perfil();
   if (p && p.pagamento && PAGAMENTOS.find(x => x.nome === p.pagamento && x.ativo())) pagamento = p.pagamento;
