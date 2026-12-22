@@ -520,9 +520,6 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
         <button class="btn-pill btn-cinza" id="btnPushTeste" type="button" style="margin-top:10px">Testar notificação</button>
         <p class="erro-campo oculto" id="erroPush" style="margin-top:10px"></p>
       </div>
-      <h2>Forma de pagamento preferida</h2>
-      <div class="pag-grid" id="pagGridPerfil" style="margin-bottom:6px"></div>
-      <p class="sub" style="font-size:12.5px">Esta forma já vem escolhida quando você pede a corrida. Dá para trocar na hora de confirmar.</p>
       <p class="erro-campo oculto" id="erroPerfil" style="margin-bottom:10px"></p>
       <button class="btn-pill btn-amarelo" id="btnSalvarPerfil" type="button">Salvar perfil</button>
 
@@ -2308,10 +2305,6 @@ async function abrirPerfil(rolarHistorico) {
   fotoPerfilUrl = (p && p.foto_perfil_url) || fotoPerfilUrl;
   if (fotoPerfilUrl) { const pv = $("fotoPerfilPrevia2"); pv.onerror = () => pv.classList.add("oculto"); pv.src = fotoPerfilUrl; pv.classList.remove("oculto"); }
   desenharCabecalhoPerfil();
-  desenharPagGrid("pagGridPerfil", pagamentoPerfil, nome => {
-    pagamentoPerfil = nome;
-    abrirPerfil();
-  });
   mostrar("perfil");
   carregarHistorico().then(() => {
     if (rolarHistorico) {
