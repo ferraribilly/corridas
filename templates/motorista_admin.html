@@ -915,6 +915,7 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
       <p class="sub">Se der erro no app, ele fica salvo aqui. Toque em enviar para mandar o log ao desenvolvedor no WhatsApp.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
         <button class="btn-pill btn-preto" id="btnAtualizarLogs" type="button">Atualizar logs</button>
+        <a class="btn-pill btn-preto" id="btnArquivoLogs" href="/api/admin/logs/arquivo" download style="text-decoration:none">Gerar arquivo do log</a>
         <a class="btn-pill btn-amarelo" id="btnEnviarLogs" href="https://wa.me/5527998031796" target="_blank" rel="noopener" style="text-decoration:none">Enviar ao desenvolvedor</a>
       </div>
       <div id="listaLogsApp" style="margin-top:14px"><p class="vazio">Carregando…</p></div>

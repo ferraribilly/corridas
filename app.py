@@ -3687,6 +3687,43 @@ def api_admin_logs():
                     "render": render, "render_erro": render_erro})
 
 
+@app.route("/api/admin/logs/arquivo")
+@proteger_admin
+def api_admin_logs_arquivo():
+    """Arquivo .txt do log (pagamento + erro grave) para mandar para a IA
+    resolver. Baixa direto no aparelho."""
+    render, render_erro = _logs_render()
+    render = [l for l in render
+              if _log_pagamento_ou_grave(l.get("mensagem"))]
+    linhas = [
+        "LOG DO APP CORRIDAS — rotas de pagamento e erros graves",
+        f"Gerado em: {datetime.now(timezone.utc).isoformat()}",
+        "",
+        "== ERROS SALVOS DO APP (500) ==",
+    ]
+    logs = _listar_logs_app()
+    if logs:
+        for log in logs:
+            linhas.append(f"[{log.get('criado_em')}] {log.get('mensagem')}")
+            if log.get("detalhe"):
+                linhas.append(str(log["detalhe"]))
+            linhas.append("-" * 60)
+    else:
+        linhas.append("Nenhum erro salvo.")
+    linhas += ["", "== LOGS DO RENDER (pagamento / erro grave) =="]
+    if render:
+        for log in render:
+            linhas.append(f"[{log.get('criado_em')}] {log.get('mensagem')}")
+    else:
+        linhas.append(render_erro or "Sem logs do Render.")
+    conteudo = "\n".join(linhas)
+    nome = "log-corridas-" + datetime.now(timezone.utc).strftime(
+        "%Y-%m-%d-%H%M") + ".txt"
+    return Response(
+        conteudo, mimetype="text/plain; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{nome}"'})
+
+
 @app.route("/api/status-banco")
 def api_status_banco():
     """Conferência rápida (sem segredo): onde os dados estão salvando."""
