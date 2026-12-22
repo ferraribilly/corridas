@@ -1975,8 +1975,8 @@ function mostrarAtiva(c) {
     </div>`;
   }
   const encerrada = ["finalizada", "cancelada"].includes(c.status);
-  if (!encerrada) {
-    html += `<div class="card"><h2 style="margin-top:0">Forma de pagamento</h2>
+  if (!encerrada && c.pagamento !== "Mercado Pago") {
+    html += `<div class="card" id="formaPagamentoCard"><h2 style="margin-top:0">Forma de pagamento</h2>
       <p class="sub">Escolha agora ou troque no final da corrida, antes de pagar.</p>
       <div class="pag-grid" id="pagGridAtiva"></div>
       <p class="erro-campo oculto" id="erroTrocarPagamento" style="margin-top:10px"></p></div>`;
@@ -2104,6 +2104,8 @@ function mostrarAtiva(c) {
   if (btnRecusarValor) btnRecusarValor.onclick = () => responderValor(false);
   document.querySelectorAll("[data-mp-online]").forEach(btn => btn.onclick = async () => {
     const metodo = btn.dataset.mpOnline;
+    const formaCard = $("formaPagamentoCard");
+    if (formaCard) formaCard.remove();
     btn.disabled = true;
     const textoOriginal = btn.innerHTML;
     btn.innerHTML = "<strong>Abrindo…</strong>";
