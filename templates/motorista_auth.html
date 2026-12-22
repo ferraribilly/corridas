@@ -73,6 +73,8 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
     {% else %}
     <p class="sub">Seus dados, os dados do carro e a foto do veículo. Depois é só entrar com CPF e senha.</p>
     {% endif %}
+    <label class="rotulo" for="cpf">Seu CPF (vai ser seu login)</label>
+    <input class="campo-input" id="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" required />
     <div class="foto-box">
       <p><b>🪪 Ler documentos (Vio)</b><br>Envie a CNH e o CRLV: os dados vêm do QR Code oficial e preenchem o cadastro sozinhos.</p>
       <label class="btn-foto" for="vioCnh">Enviar CNH (foto ou PDF)</label>
@@ -80,11 +82,9 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
       <label class="btn-foto" for="vioCrlv" style="margin-top:8px">Enviar CRLV do carro (foto ou PDF)</label>
       <input type="file" id="vioCrlv" accept="image/*,.pdf" hidden />
       <p id="vioMsg"></p>
+      <div id="vioDados"></div>
     </div>
-    <label class="rotulo" for="nome">Seu nome</label>
-    <input class="campo-input" id="nome" autocomplete="name" placeholder="Nome do motorista" required />
-    <label class="rotulo" for="cpf">Seu CPF (vai ser seu login)</label>
-    <input class="campo-input" id="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" required />
+    <input type="hidden" id="nome" />
     <label class="rotulo" for="whatsapp">Seu WhatsApp (recebe as corridas)</label>
     <input class="campo-input" id="whatsapp" inputmode="tel" autocomplete="tel" placeholder="DDD + número" required />
     <div class="grid">
@@ -93,16 +93,9 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
       <div><label class="rotulo" for="confirmar">Confirmar senha</label>
         <input class="campo-input" id="confirmar" type="password" autocomplete="new-password" placeholder="Repita a senha" required /></div>
     </div>
-    <label class="rotulo" for="modelo">Modelo do carro</label>
-    <input class="campo-input" id="modelo" placeholder="Modelo do veículo" required />
-    <div class="grid">
-      <div><label class="rotulo" for="placa">Placa</label>
-        <input class="campo-input" id="placa" placeholder="Placa do veículo" style="text-transform:uppercase" required /></div>
-      <div><label class="rotulo" for="cor">Cor</label>
-        <input class="campo-input" id="cor" placeholder="Ex.: Prata" required /></div>
-    </div>
-    <label class="rotulo" for="ano">Ano do carro</label>
-    <input class="campo-input" id="ano" inputmode="numeric" placeholder="Ex.: 2022" />
+    <input type="hidden" id="modelo" />
+    <input type="hidden" id="placa" /><input type="hidden" id="cor" />
+    <input type="hidden" id="ano" />
     <label class="rotulo">Foto do veículo</label>
     <div class="foto-box">
       <img id="fotoPreview" alt="Foto do veículo" />
@@ -172,18 +165,29 @@ async function lerDocumentoVio(input, tipo) {
       body: JSON.stringify({image: imagem})})).json();
     if (!r.ok) { msg.textContent = "❌ " + (r.erro || "Não consegui ler."); return; }
     const d = r.documento || {};
+    const linhas = Object.keys(d).filter(k => String(d[k]).trim())
+      .map(k => "<div><b>" + k + ":</b> " + String(d[k]) + "</div>").join("");
+    $("vioDados").innerHTML += "<div style='text-align:left;margin-top:10px'>" + linhas + "</div>";
     if (tipo === "cnh") {
       VIO_CNH = d;
       const nome = _vioAchar(d, ["nome"]); if (nome) $("nome").value = nome;
-      const cpf = _vioAchar(d, ["cpf"]); if (cpf) $("cpf").value = cpf;
-      msg.textContent = "✅ CNH lida: " + (nome || "dados preenchidos") + ". Confira e complete o resto.";
+      const cpf = _vioAchar(d, ["cpf"]);
+      const cpfDigitado = $("cpf").value.replace(/\D/g, "");
+      const cpfDoc = cpf.replace(/\D/g, "");
+      if (cpfDigitado && cpfDoc && cpfDigitado !== cpfDoc) {
+        VIO_CNH = null;
+        msg.textContent = "❌ O CPF da CNH não bate com o CPF digitado. Confira.";
+        return;
+      }
+      if (cpf) $("cpf").value = cpf;
+      msg.textContent = "✅ CNH conferida" + (nome ? ": " + nome : "") + ". CPF bateu. Complete WhatsApp, senha e foto.";
     } else {
       VIO_CRLV = d;
       const placa = _vioAchar(d, ["placa"]); if (placa) $("placa").value = placa.toUpperCase();
       const modelo = _vioAchar(d, ["marca/modelo", "modelo", "marca"]); if (modelo) $("modelo").value = modelo;
       const cor = _vioAchar(d, ["cor"]); if (cor) $("cor").value = cor;
       const ano = _vioAchar(d, ["ano modelo", "ano fab", "ano"]); if (ano) $("ano").value = ano.replace(/\D/g, "").slice(0, 4);
-      msg.textContent = "✅ CRLV lido: " + (placa || "dados preenchidos") + ". Confira e complete o resto.";
+      msg.textContent = "✅ CRLV conferido" + (placa ? ": " + placa.toUpperCase() : "") + ". Confira os dados acima.";
     }
   } catch (e) {
     msg.textContent = "❌ Sem conexão agora. Tente de novo.";
