@@ -4767,6 +4767,11 @@ def criar_preferencia_mercadopago(ride: dict, cfg: dict, device_id: str) -> dict
     e nos metadados, como manda a documentação antifraude."""
     mp = cfg.get("mercadopago") or {}
     if not (mp.get("ativo") and mp.get("access_token")):
+        for doc in _docs_motoristas():
+            outro = ((doc.get("config") or {}).get("mercadopago") or {})
+            if outro.get("ativo") and outro.get("access_token"):
+                mp = outro; break
+    if not (mp.get("ativo") and mp.get("access_token")):
         return {"ok": False, "erro": "Mercado Pago não configurado pelo motorista."}
     erro_valor = erro_cobranca_sem_valor(ride, cfg)
     if erro_valor:
