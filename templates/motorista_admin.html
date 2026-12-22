@@ -242,12 +242,22 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
         </span>
         <span class="menu-texto">
           <strong>Corridas</strong>
-          <span class="menu-sub">Solicitadas e em andamento · finalizadas · relatório</span>
+          <span class="menu-sub">Solicitadas e em andamento · finalizadas · canceladas</span>
           <span class="selo selo-cinza" id="seloMenuCorridas">NENHUMA</span>
         </span>
         <svg class="chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
       </button>
 
+
+      <button class="menu-card" data-secao="financeiro" type="button">
+        <span class="icone-quadrado icone-amarelo" style="font-size:27px">💰</span>
+        <span class="menu-texto">
+          <strong>Financeiro e Relatórios</strong>
+          <span class="menu-sub">Relatório financeiro, lucro, taxas e cada corrida detalhada</span>
+          <span class="selo selo-amarelo">FINANCEIRO</span>
+        </span>
+        <svg class="chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
 
       <button class="menu-card" data-secao="contratar" type="button">
         <span class="icone-quadrado icone-amarelo" style="font-size:27px">🤝</span>
@@ -401,7 +411,10 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
     </div>
     <div class="card" id="cardAvaliacaoMotorista" style="margin-bottom:14px"><p class="vazio">⭐ Avaliações: carregando…</p></div>
     <div id="listaCorridas"><div class="card"><p class="vazio">Carregando…</p></div></div>
+  </section>
 
+  <!-- FINANCEIRO E RELATÓRIOS -->
+  <section id="view-financeiro" class="oculto">
     <div class="card" style="margin-top:22px">
       <div class="rel-cab">
         <h2>Relatório financeiro</h2>
@@ -979,7 +992,8 @@ let assinaturaCorridas = null, assinaturaRelatorio = null;
 
 const SECOES = {
   contratar: ["Contratar motorista", "Até 3 motoristas, sua % por corrida, faturamento em tempo real e cobrança diária."],
-  corridas: ["Corridas", "Solicitadas e em andamento, finalizadas, canceladas e o relatório financeiro."],
+  corridas: ["Corridas", "Só as corridas: solicitadas e em andamento, finalizadas e canceladas."],
+  financeiro: ["Financeiro e Relatórios", "Relatório financeiro, lucro, taxas do Mercado Pago, comissão e cada corrida detalhada."],
   consumo: ["Consumo e gasto do veículo", "Só as configurações de consumo do carro: km/litro, preço do combustível e gasto no período."],
   dinamico: ["Preço dinâmico", "Acréscimo automático nos horários de pico que você cadastrar: dias, horas e valor em R$ ou %."],
   pagamentos: ["Pagamentos", "Pix do motorista com QR Code na tela do passageiro e Mercado Pago."],
@@ -1045,6 +1059,7 @@ function mostrarSecao(secao) {
   if (secao === "carneleao") carregarCarneLeao();
   if (secao === "contratar") carregarContratados();
   if (secao === "logs") carregarLogs();
+  if (secao === "financeiro") carregarRelatorio();
 }
 document.querySelectorAll("[data-secao]").forEach(b => b.onclick = () => mostrarSecao(b.dataset.secao));
 // ---------- logs do app ----------
