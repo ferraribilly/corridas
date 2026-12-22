@@ -148,7 +148,7 @@ DEFAULT_CONFIG = {
         "access_token": "", "public_key": "", "refresh_token": "",
         "user_id": "", "expiracao": "", "ativo": False,
         # URLs do servidor do William (wfsvp) — configuráveis no painel.
-        "webhook_url": "https://wfsvp.onrender.com/checkout-trasparente/notificacoes",
+        "webhook_url": "https://wfsvp.onrender.com/checkout_preference/notificacoes",
         "success_url": "https://wfsvp.onrender.com/success",
         "failure_url": "https://wfsvp.onrender.com/recusado",
         "parcelas": 1,
