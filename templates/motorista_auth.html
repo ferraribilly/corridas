@@ -76,13 +76,18 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
     <label class="rotulo" for="cpf">Seu CPF (vai ser seu login)</label>
     <input class="campo-input" id="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" required />
     <div class="foto-box">
-      <p><b>🪪 Ler documentos (Vio)</b><br>Envie a CNH e o CRLV: os dados vêm do QR Code oficial e preenchem o cadastro sozinhos.</p>
+      <p><b>🪪 CNH</b><br>Envie a foto ou PDF da sua CNH. Os dados vêm do QR Code oficial (Vio).</p>
       <label class="btn-foto" for="vioCnh">Enviar CNH (foto ou PDF)</label>
       <input type="file" id="vioCnh" accept="image/*,.pdf" hidden />
-      <label class="btn-foto" for="vioCrlv" style="margin-top:8px">Enviar CRLV do carro (foto ou PDF)</label>
+      <p id="vioMsgCnh"></p>
+      <div id="vioDadosCnh"></div>
+    </div>
+    <div class="foto-box">
+      <p><b>🚗 CRLV do carro</b><br>Envie a foto ou PDF do documento do carro. Os dados vêm do QR Code oficial (Vio).</p>
+      <label class="btn-foto" for="vioCrlv">Enviar CRLV (foto ou PDF)</label>
       <input type="file" id="vioCrlv" accept="image/*,.pdf" hidden />
-      <p id="vioMsg"></p>
-      <div id="vioDados"></div>
+      <p id="vioMsgCrlv"></p>
+      <div id="vioDadosCrlv"></div>
     </div>
     <input type="hidden" id="nome" />
     <label class="rotulo" for="whatsapp">Seu WhatsApp (recebe as corridas)</label>
@@ -152,7 +157,7 @@ function _vioAchar(doc, trechos) {
 }
 async function lerDocumentoVio(input, tipo) {
   const arq = input.files[0]; if (!arq) return;
-  const msg = $("vioMsg");
+  const msg = $(tipo === "cnh" ? "vioMsgCnh" : "vioMsgCrlv");
   msg.textContent = "Lendo documento na Vio… não feche a tela.";
   try {
     const imagem = await new Promise((res, rej) => {
@@ -167,7 +172,7 @@ async function lerDocumentoVio(input, tipo) {
     const d = r.documento || {};
     const linhas = Object.keys(d).filter(k => String(d[k]).trim())
       .map(k => "<div><b>" + k + ":</b> " + String(d[k]) + "</div>").join("");
-    $("vioDados").innerHTML += "<div style='text-align:left;margin-top:10px'>" + linhas + "</div>";
+    $(tipo === "cnh" ? "vioDadosCnh" : "vioDadosCrlv").innerHTML = "<div style='text-align:left;margin-top:10px'>" + linhas + "</div>";
     if (tipo === "cnh") {
       VIO_CNH = d;
       const nome = _vioAchar(d, ["nome"]); if (nome) $("nome").value = nome;
