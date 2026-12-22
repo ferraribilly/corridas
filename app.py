@@ -1599,30 +1599,40 @@ def geocodificar_google(texto: str, chave: str):
 
 def geocodificar_osm(texto: str, dica_cidade: str = ""):
     """Busca reforçada: variantes do texto e cidade do outro ponto."""
-    variantes = []
+    import unicodedata
     base = str(texto or "").strip()
     if not base:
         return None
-    variantes.append(base)
+    sem_acento = "".join(c for c in unicodedata.normalize("NFKD", base)
+                         if not unicodedata.combining(c))
+    sem_numero = re.sub(r"\b\d{1,6}\b", "", base).strip(" ,-")
+    variantes = [base]
     if dica_cidade and dica_cidade.lower() not in base.lower():
         variantes.append(f"{base}, {dica_cidade}")
-    variantes.append(f"{base}, Brasil")
+    variantes += [f"{base}, Brasil", sem_acento,
+                  f"Rua {sem_numero}", f"{sem_numero}, Franca, SP",
+                  f"{sem_acento}, Franca, SP"]
     if dica_cidade:
         variantes.append(f"{base}, {dica_cidade}, Brasil")
     vistos = set()
     for variante in variantes:
-        if variante.lower() in vistos:
+        if not variante or variante.lower() in vistos:
             continue
         vistos.add(variante.lower())
         url = "https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode(
             {"format": "json", "limit": 5, "countrycodes": "br", "q": variante})
-        try:
-            data = http_json(url)
-        except Exception:
-            continue
+        data = None
+        for tentativa in range(2):
+            try:
+                data = http_json(url)
+                break
+            except Exception:
+                # Limite de uso do Nominatim (429) é comum em servidor
+                # compartilhado: espera um pouco e tenta de novo.
+                if tentativa == 0:
+                    time.sleep(1.2)
         if not data:
             continue
-        # Prefere resultado na cidade da dica, senão o primeiro.
         escolhido = data[0]
         if dica_cidade:
             for item in data:
