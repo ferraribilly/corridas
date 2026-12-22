@@ -46,7 +46,7 @@ input{font-family:inherit}
 .mapa-fallback{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:var(--superficie);color:var(--cinza);z-index:0}
 .mapa-fallback strong{display:block;font-size:17px;font-weight:900;color:var(--texto);margin-bottom:4px}
 .mapa-fallback span{font-size:14px}
-.mapa-topo{position:absolute;top:0;left:0;right:0;z-index:600;display:flex;align-items:flex-start;justify-content:space-between;padding:14px}
+.mapa-topo{position:absolute;top:0;left:0;right:0;z-index:900;display:flex;align-items:flex-start;justify-content:space-between;padding:14px}
 .btn-circular{width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.35);flex:none}
 .btn-voltar{background:#fff;color:var(--preto)}
 .btn-pessoa{background:var(--amarelo);color:var(--preto)}
@@ -295,9 +295,8 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
       </button>
       <div class="mapa-direita">
-        </span>
-        <button class="btn-circular btn-pessoa" id="btnPessoa" type="button" aria-label="Meu perfil e histórico">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+        <button class="btn-circular btn-pessoa" id="btnPessoa" type="button" aria-label="Meu perfil e histórico" style="padding:0;overflow:hidden">
+          <img id="fotoBtnPessoa" alt="Meu perfil" style="width:44px;height:44px;border-radius:50%;object-fit:cover;display:block" />
         </button>
       </div>
     </div>
@@ -896,6 +895,8 @@ function ligarUploadDocumento(inputId, btnId, previaId, rotulo, guardar) {
 }
 function desenharPillPerfil() {
   const p = perfil();
+  const fotoBtn = $("fotoBtnPessoa");
+  if (fotoBtn) fotoBtn.src = (p && p.foto_perfil_url) || SEM_FOTO;
   $("pillPerfilSalvo").innerHTML = (p && p.nome)
     ? `<span class="pill-perfil">${fotoOuInicial(p.foto_perfil_url, p.nome, "avatar-mini", 36)}${esc(p.nome.trim().split(/\s+/)[0])}</span>`
     : "";
