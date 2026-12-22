@@ -77,6 +77,8 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
     <input class="campo-input" id="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" required />
     <div class="foto-box">
       <p><b>🪪 CNH</b><br>Envie a foto ou PDF da sua CNH. Os dados vêm do QR Code oficial (Vio).</p>
+      <label class="btn-foto" for="vioCnhCam">📷 Tirar foto do QR Code da CNH</label>
+      <input type="file" id="vioCnhCam" accept="image/*" capture="environment" hidden />
       <label class="btn-foto" for="vioCnh">Enviar CNH (foto ou PDF)</label>
       <input type="file" id="vioCnh" accept="image/*,.pdf" hidden />
       <p id="vioMsgCnh"></p>
@@ -84,6 +86,8 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
     </div>
     <div class="foto-box">
       <p><b>🚗 CRLV do carro</b><br>Envie a foto ou PDF do documento do carro. Os dados vêm do QR Code oficial (Vio).</p>
+      <label class="btn-foto" for="vioCrlvCam">📷 Tirar foto do QR Code do CRLV</label>
+      <input type="file" id="vioCrlvCam" accept="image/*" capture="environment" hidden />
       <label class="btn-foto" for="vioCrlv">Enviar CRLV (foto ou PDF)</label>
       <input type="file" id="vioCrlv" accept="image/*,.pdf" hidden />
       <p id="vioMsgCrlv"></p>
@@ -199,7 +203,9 @@ async function lerDocumentoVio(input, tipo) {
   }
 }
 if ($("vioCnh")) $("vioCnh").addEventListener("change", e => lerDocumentoVio(e.target, "cnh"));
+if ($("vioCnhCam")) $("vioCnhCam").addEventListener("change", e => lerDocumentoVio(e.target, "cnh"));
 if ($("vioCrlv")) $("vioCrlv").addEventListener("change", e => lerDocumentoVio(e.target, "crlv"));
+if ($("vioCrlvCam")) $("vioCrlvCam").addEventListener("change", e => lerDocumentoVio(e.target, "crlv"));
 $("formAuth").addEventListener("submit", async ev => {
   ev.preventDefault();
   const btn = $("btnEnviar"), msg = $("msg");
