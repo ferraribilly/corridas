@@ -4498,11 +4498,11 @@ def api_admin_servico_comprar():
             "quantity": 1, "currency_id": "BRL", "unit_price": dinheiro(preco),
         }],
         "external_reference": "servico-configuracao-corridas",
-        "notification_url": mp.get("webhook_url") or DEFAULT_CONFIG["mercadopago"]["webhook_url"],
+        "notification_url": (os.getenv("CORRIDAS_BASE_URL") or "https://corridas-dg3u.onrender.com").rstrip("/") + "/api/mercadopago/webhook",
         "back_urls": {
-            "success": mp.get("success_url") or DEFAULT_CONFIG["mercadopago"]["success_url"],
-            "failure": mp.get("failure_url") or DEFAULT_CONFIG["mercadopago"]["failure_url"],
-            "pending": mp.get("success_url") or DEFAULT_CONFIG["mercadopago"]["success_url"],
+            "success": (os.getenv("CORRIDAS_BASE_URL") or "https://corridas-dg3u.onrender.com").rstrip("/") + f"/pagamento/retorno?corrida={ride['id']}&status=approved",
+            "failure": (os.getenv("CORRIDAS_BASE_URL") or "https://corridas-dg3u.onrender.com").rstrip("/") + f"/pagamento/retorno?corrida={ride['id']}&status=failure",
+            "pending": (os.getenv("CORRIDAS_BASE_URL") or "https://corridas-dg3u.onrender.com").rstrip("/") + f"/pagamento/retorno?corrida={ride['id']}&status=pending",
         },
         "auto_return": "approved",
         "payment_methods": {"installments": 1,
@@ -4773,16 +4773,16 @@ def criar_preferencia_mercadopago(ride: dict, cfg: dict, device_id: str) -> dict
         "items": [{
             "id": f"corrida-{ride['id']}",
             "title": f"Corrida {ride['id']} — {ride.get('embarque','')} → {ride.get('destino','')}"[:120],
-            "quantity": 1, "currency_id": "BRL", "unit_price": valor,
+            "quantity": 1, "currency_id": "BRL", "unit_price": valor, "picture_url": (os.getenv("CORRIDAS_BASE_URL") or "https://corridas-dg3u.onrender.com").rstrip("/") + f"/api/corridas/{ride['id']}/mapa-rota.png",
         }],
         "payer": {"name": (ride.get("passageiro") or {}).get("nome", ""),
                   "phone": {"number": (ride.get("passageiro") or {}).get("telefone", "")}},
-        "external_reference": f"corrida-{ride['id']}",
-        "notification_url": mp.get("webhook_url") or DEFAULT_CONFIG["mercadopago"]["webhook_url"],
+        "external_reference": f"corrida-{ride['id']}", "marketplace_fee": dinheiro(valor * float((cfg.get("financeiro") or {}).get("comissao_marketplace_percent", 5.0) or 0) / 100),
+        "notification_url": (os.getenv("CORRIDAS_BASE_URL") or "https://corridas-dg3u.onrender.com").rstrip("/") + "/api/mercadopago/webhook",
         "back_urls": {
-            "success": mp.get("success_url") or DEFAULT_CONFIG["mercadopago"]["success_url"],
-            "failure": mp.get("failure_url") or DEFAULT_CONFIG["mercadopago"]["failure_url"],
-            "pending": mp.get("success_url") or DEFAULT_CONFIG["mercadopago"]["success_url"],
+            "success": (os.getenv("CORRIDAS_BASE_URL") or "https://corridas-dg3u.onrender.com").rstrip("/") + f"/pagamento/retorno?corrida={ride['id']}&status=approved",
+            "failure": (os.getenv("CORRIDAS_BASE_URL") or "https://corridas-dg3u.onrender.com").rstrip("/") + f"/pagamento/retorno?corrida={ride['id']}&status=failure",
+            "pending": (os.getenv("CORRIDAS_BASE_URL") or "https://corridas-dg3u.onrender.com").rstrip("/") + f"/pagamento/retorno?corrida={ride['id']}&status=pending",
         },
         "auto_return": "approved",
         # Pix (bank_transfer) e cartão liberados; boleto/caixa fora.
@@ -4816,6 +4816,49 @@ def criar_preferencia_mercadopago(ride: dict, cfg: dict, device_id: str) -> dict
     salvar_corrida(ride)
     return {"ok": True, "init_point": link, "preference_id": ride["mercadopago"]["preference_id"]}
 
+
+
+@app.route("/api/corridas/<int:ride_id>/mapa-rota.png")
+def mapa_rota_png(ride_id):
+    ride = obter_corrida(ride_id)
+    pontos = (ride or {}).get("pontos") or []
+    coords = [(p.get("lat"), p.get("lng")) for p in pontos if p.get("lat") is not None]
+    if coords:
+        marcadores = "|".join(f"{lat},{lng}" for lat, lng in coords)
+        url = f"https://staticmap.openstreetmap.de/staticmap.php?size=800x500&markers={marcadores}"
+        try:
+            with urllib.request.urlopen(url, timeout=10) as resp:
+                return Response(resp.read(), mimetype="image/png")
+        except Exception:
+            pass
+    return redirect("/static/icons/icon-512.png")
+
+@app.route("/api/mercadopago/webhook", methods=["GET", "POST"])
+def mercadopago_webhook():
+    dados = request.get_json(silent=True) or {}
+    ref = str(dados.get("external_reference") or request.args.get("external_reference") or "")
+    status = str(dados.get("status") or request.args.get("status") or "")
+    if ref.startswith("corrida-") and status == "approved":
+        ride = obter_corrida(int(ref.split("-")[-1]))
+        if ride:
+            ride.setdefault("mercadopago", {})["status"] = "approved"
+            salvar_corrida(ride)
+    return jsonify({"ok": True})
+
+@app.route("/pagamento/retorno")
+def pagamento_retorno():
+    ride_id = request.args.get("corrida", "")
+    status = request.args.get("status", "")
+    ride = obter_corrida(int(ride_id)) if ride_id.isdigit() else None
+    if ride and status == "approved":
+        ride.setdefault("mercadopago", {})["status"] = "approved"
+        salvar_corrida(ride)
+        cfg = load_config(ride.get("motorista_id") or MOTORISTA_PRINCIPAL_ID)
+        whats = re.sub(r"\D", "", str(cfg.get("whatsapp") or ""))
+        texto = f"Pagamento online aprovado. Corrida {ride['id']}: {ride.get('embarque','')} -> {ride.get('destino','')}"
+        if whats:
+            return redirect(f"https://wa.me/{whats}?text=" + urllib.parse.quote(texto))
+    return redirect("/")
 
 @app.route("/api/admin/mercadopago/sincronizar", methods=["POST"])
 @proteger_admin

@@ -714,8 +714,7 @@ async function atualizarMapaOnline() {
     });
   } catch (e) {}
 }
-atualizarMapaOnline();
-setInterval(atualizarMapaOnline, 15000);
+// Carrinhos online removidos do mapa do passageiro.
 function atualizarPillRota(km, aproximada) {
   const pill = $("pillRota");
   if (km) {
@@ -1399,15 +1398,15 @@ $("btnContinuar").onclick = async () => {
 // ---------- passo 2: confirmar ----------
 const PAGAMENTOS = [
   {nome: "Dinheiro", icone: "dinheiro", hint: "Pagar ao motorista", ativo: () => true, hintOff: ""},
-  {nome: "Pix", icone: "pix", hint: "QR Code do motorista", ativo: () => CONFIG.pix_ativo, hintOff: "Motorista não configurou o Pix"},
+  {nome: "Pix", icone: "pix", hint: "QR do motorista · sem comprovante", ativo: () => CONFIG.pix_ativo, hintOff: "Motorista não configurou o Pix"},
   {nome: "Maquininha", icone: "cartao", hint: "Cartão na maquininha", ativo: () => true, hintOff: ""},
-  {nome: "Mercado Pago", icone: "cartao", hint: "Cartão / online", ativo: () => CONFIG.mercadopago_ativo, hintOff: "Motorista não configurou o Mercado Pago"},
+  {nome: "Mercado Pago", rotulo: "Pagamento online seguro", icone: "cartao", hint: "Pix ou cartão · com comprovante", ativo: () => CONFIG.mercadopago_ativo, hintOff: "Motorista não configurou o Mercado Pago"},
 ];
 function desenharPagGrid(containerId, selecionado, aoEscolher) {
   $(containerId).innerHTML = PAGAMENTOS.map(p => {
     const ativo = p.ativo();
     return `<button type="button" class="pag-card ${selecionado === p.nome ? "sel" : ""}" data-pag="${p.nome}" ${ativo ? "" : "disabled"}>
-      ${ICONES[p.icone]}<strong>${p.nome}</strong><span>${ativo ? p.hint : p.hintOff}</span>
+      ${ICONES[p.icone]}<strong>${p.rotulo || p.nome}</strong><span>${ativo ? p.hint : p.hintOff}</span>
     </button>`;
   }).join("");
   $(containerId).querySelectorAll("[data-pag]").forEach(b => b.onclick = () => aoEscolher(b.dataset.pag));
