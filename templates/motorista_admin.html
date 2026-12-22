@@ -1882,6 +1882,10 @@ function botoesCorrida(c) {
   }
   if (["aceita", "aguardando", "em_andamento"].includes(c.status) && c.pagamento === "Mercado Pago" && !semValor)
     b.push(`<button class="btn-pill btn-verde" data-acao="confirmar-pagamento-finalizar" data-id="${c.id}" type="button">Finalizar corrida</button>`);
+  if (c.pagamento === "Mercado Pago" && c.mercadopago && c.mercadopago.status === "approved")
+    b.push(`<button class="btn-pill btn-cinza" data-acao="reembolsar" data-id="${c.id}" type="button">↩️ Reembolsar pagamento online</button>`);
+  if (c.mercadopago && c.mercadopago.status === "refunded")
+    b.push(`<div class="faixa faixa-amarela" style="margin:0">↩️ Pagamento online reembolsado ao passageiro.</div>`);
   if (c.status === "cancelada" && c.taxa_cancelamento > 0 && !pix.confirmado_em) {
     if (pixGerada)
       b.push(`<div class="faixa faixa-amarela" style="margin:0">Taxa de cancelamento de ${dinheiro(c.taxa_cancelamento)}: QR Code na tela do passageiro. Confira o recebimento no seu banco.</div>`);
@@ -2097,6 +2101,8 @@ function desenharCorridas() {
   document.querySelectorAll("[data-acao]").forEach(b => b.onclick = async () => {
     if (b.dataset.acao === "cancelar-motorista" &&
         !confirm("Cancelar esta corrida? Você cancelando nunca cobra taxa do passageiro.")) return;
+    if (b.dataset.acao === "reembolsar" &&
+        !confirm("Reembolsar o valor total desta corrida ao passageiro? Não tem volta.")) return;
     b.disabled = true;
     const selMetodo = document.getElementById("metodoMp" + b.dataset.id);
     const campoCodigo = document.getElementById("codigoEntrega" + b.dataset.id);
@@ -2114,6 +2120,8 @@ function desenharCorridas() {
     const r = await postJson(`/api/admin/corridas/${b.dataset.id}/${b.dataset.acao}`,
       corpoAcao);
     if (!r.ok) alert(r.erro || "Não deu certo.");
+    else if (b.dataset.acao === "reembolsar")
+      alert("Reembolso feito. O passageiro foi avisado.");
     else if (b.dataset.acao === "enviar-valor")
       alert("Valor enviado. Aguardando o passageiro confirmar no app dele — só depois libera a cobrança.");
     carregarCorridas();

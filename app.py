@@ -5398,6 +5398,39 @@ def api_admin_corridas():
                     "avaliacao_motorista": resumo_avaliacoes(eu)})
 
 
+@app.route("/api/admin/corridas/<int:ride_id>/reembolsar", methods=["POST"])
+@proteger_admin
+def api_admin_reembolsar(ride_id):
+    """Reembolso total do pagamento online, pelo motorista."""
+    ride = obter_corrida(ride_id)
+    if not ride or (ride.get("motorista_id") or MOTORISTA_PRINCIPAL_ID) != _motorista_id_sessao():
+        return jsonify({"ok": False, "erro": "Corrida não encontrada."}), 404
+    cfg = load_config(_motorista_id_sessao())
+    mp_ride = ride.get("mercadopago") or {}
+    if mp_ride.get("status") == "refunded":
+        return jsonify({"ok": False, "erro": "Esta corrida já foi reembolsada."}), 422
+    if not mp_ride.get("payment_id") or mp_ride.get("status") != "approved":
+        buscar_confirmacao_mp(ride, cfg)
+        mp_ride = ride.get("mercadopago") or {}
+    if mp_ride.get("status") != "approved" or not mp_ride.get("payment_id"):
+        return jsonify({"ok": False,
+                        "erro": "Só dá pra reembolsar pagamento online aprovado."}), 422
+    dados, erro = _mp_api(cfg, "POST",
+                          f"/v1/payments/{mp_ride['payment_id']}/refunds", {})
+    if erro:
+        return jsonify({"ok": False, "erro": f"Reembolso recusado: {erro}"}), 422
+    ride["mercadopago"]["status"] = "refunded"
+    ride["mercadopago"]["reembolso"] = {
+        "id": str(dados.get("id") or ""), "valor": dados.get("amount"),
+        "em": iso(agora())}
+    salvar_corrida(ride)
+    enviar_push("passageiro", (ride.get("passageiro") or {}).get("telefone", ""),
+                "↩️ Reembolso feito",
+                f"O valor da corrida {ride['id']} foi reembolsado pelo motorista.",
+                "/", ride_id=ride["id"])
+    return jsonify({"ok": True, "corrida": corrida_publica(ride, cfg, admin=True)})
+
+
 @app.route("/api/admin/corridas/<int:ride_id>/<acao>", methods=["POST"])
 @proteger_admin
 def api_admin_acao(ride_id, acao):
