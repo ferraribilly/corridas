@@ -3501,6 +3501,21 @@ def api_motorista_vio_ler():
     doc = resultado.get("vio_result") or {}
     if not doc:
         return jsonify({"ok": False, "erro": "QR Code lido, mas sem dados do documento."}), 422
+    # guarda a resposta inteira no Mongo, igual ao webhook: se algo
+    # sair da tela, ja esta salvo e nao precisa chamar a Vio de novo
+    try:
+        col = _colecao_nome("vio_webhooks")
+        if col is not None:
+            col.insert_one({
+                "id": uuid.uuid4().hex,
+                "recebido_em": datetime.now(timezone.utc).isoformat(),
+                "origem": "leitura",
+                "resultado_id": str(resultado.get("id") or rid or ""),
+                "status": str(resultado.get("status") or ""),
+                "dados": resultado,
+            })
+    except Exception:
+        pass
     return jsonify({"ok": True, "documento": doc,
                     "qr_type": resultado.get("qr_type") or ""})
 
