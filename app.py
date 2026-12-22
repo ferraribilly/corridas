@@ -4849,11 +4849,8 @@ def pagamento_retorno():
     if ride and status == "approved":
         ride.setdefault("mercadopago", {})["status"] = "approved"
         salvar_corrida(ride)
-        cfg = load_config(ride.get("motorista_id") or MOTORISTA_PRINCIPAL_ID)
-        whats = re.sub(r"\D", "", str(cfg.get("whatsapp") or ""))
-        texto = f"Pagamento online aprovado. Corrida {ride['id']}: {ride.get('embarque','')} -> {ride.get('destino','')}"
-        if whats:
-            return redirect(f"https://wa.me/{whats}?text=" + urllib.parse.quote(texto))
+        enviar_push("motorista", "", "✅ Pagamento confirmado", f"Corrida {ride['id']} paga online.", "/motorista_admin", ride_id=ride["id"], motorista_id=ride.get("motorista_id") or MOTORISTA_PRINCIPAL_ID)
+        return Response("<h1>✅ Pagamento confirmado</h1><p>Sua corrida está paga.</p><script>try{new AudioContext()}catch(e){} if(navigator.vibrate)navigator.vibrate([200,100,200])</script>", mimetype="text/html")
     return redirect("/")
 
 @app.route("/api/admin/mercadopago/sincronizar", methods=["POST"])
