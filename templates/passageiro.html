@@ -2550,6 +2550,13 @@ window.addEventListener("appinstalled", () => {
   };
   alca.addEventListener("pointerup", soltar);
   alca.addEventListener("pointercancel", soltar);
+  // Digitando endereço, a sheet sobe sozinha por cima do mapa.
+  document.addEventListener("focusin", e => {
+    if (e.target.matches("#embarque, #destino, .parada-input")) {
+      folha.style.transition = "height .22s ease";
+      aplicar(innerHeight * .94);
+    }
+  });
 })();
 </script>
 </body>
