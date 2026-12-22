@@ -517,6 +517,8 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
       <button class="btn-pill btn-preto" id="btnPedirCorrida" type="button" style="margin-top:6px">Pedir corrida</button>
       <button class="btn-pill btn-outline-vermelho" id="btnSairConta" type="button" style="margin-top:14px">Sair da conta</button>
       <p class="legenda">Sair apaga seu registro deste aparelho. Para pedir outra corrida, é só registrar de novo.</p>
+      <button class="btn-pill btn-outline-vermelho" id="btnExcluirConta" type="button" style="margin-top:14px">Excluir conta</button>
+      <p class="legenda">Excluir apaga seu cadastro do servidor: nome, foto, documento e pagamento preferido. Não tem volta.</p>
     </section>
   </main>
 </div>
@@ -2219,6 +2221,27 @@ $("btnSairConta").onclick = () => {
   desenharPillPerfil();
   mostrar("entrada");
 };
+$("btnExcluirConta").onclick = async () => {
+  const p = perfil();
+  if (!p || !p.telefone) { alert("Nenhuma conta salva neste aparelho."); return; }
+  if (!confirm("Excluir sua conta? Seu cadastro (nome, foto, documento e pagamento preferido) sai do servidor e não tem volta.")) return;
+  try {
+    const r = await (await fetch("/api/passageiro/excluir-conta", {method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({telefone: p.telefone})})).json();
+    if (!r.ok) { alert(r.erro || "Não consegui excluir agora. Tente de novo."); return; }
+  } catch (e) { alert("Sem conexão. Tente de novo."); return; }
+  pararLocalizacaoPassageiro();
+  localStorage.removeItem("perfilPassageiro");
+  localStorage.removeItem("corridaAtiva");
+  documentoSalvoServidor = false; documentoFrenteUrl = "";
+  documentoVersoUrl = ""; fotoPerfilUrl = ""; _reconhecidoTel = "";
+  corridaAtiva = null; ultimaCorrida = null; assinaturaAtiva = null;
+  if (pollTimer) clearInterval(pollTimer);
+  desenharPillPerfil();
+  alert("Conta excluída.");
+  mostrar("entrada");
+};
 $("btnSalvarPerfil").onclick = () => {
   const nome = $("perfilNome").value.trim();
   const telefone = $("perfilTel").value.trim();
@@ -2256,13 +2279,14 @@ async function carregarHistorico() {
     r = await (await fetch("/api/historico?telefone=" + encodeURIComponent(p.telefone))).json();
   } catch (e) { r = {ok: false}; }
   const corridas = (r && r.corridas) || [];
+  HISTORICO_CORRIDAS = corridas;
   const total = corridas.reduce((soma, c) => soma + Number(c.valor_total || 0), 0);
   let html = `<div class="stats-grid">
     <div class="stat-card"><span>Corridas pedidas</span><strong>${corridas.length}</strong></div>
     <div class="stat-card"><span>Total estimado</span><strong>${dinheiro(total)}</strong></div>
   </div>`;
   if (!corridas.length) html += `<p class="sub">Nenhuma corrida ainda. Peça a primeira no botão abaixo.</p>`;
-  html += corridas.map(c => {
+  html += corridas.map((c, idx) => {
     const [seloTexto, seloClasse] = SELOS_ATIVA[c.status] || [c.status, "selo-cinza"];
     const pix = c.pix || {};
     const mostrarQr = pix.payload && !pix.confirmado_em && c.status !== "finalizada";
@@ -2279,6 +2303,7 @@ async function carregarHistorico() {
         ${c.tipo === "entrega" && c.entrega_recebedor_nome ? `<span>Quem recebeu <b>${esc(c.entrega_recebedor_nome)}</b></span>` : ""}
         ${c.entrega_codigo_ativo ? `<span>🔐 Com código${c.entrega_codigo_confirmado_em ? " confirmado" : ""}</span>` : ""}
       </div>
+      <button class="btn-pill btn-amarelo" type="button" data-repetir="${idx}" style="margin-top:10px">Repetir corrida</button>
       ${mostrarQr ? `<div class="hist-qr">
         <p class="sub" style="margin-bottom:8px"><b>Pague com Pix: ${dinheiro(pix.valor)}</b></p>
         <img src="/api/qr.png?texto=${encodeURIComponent(pix.payload)}" alt="QR Code Pix" />
@@ -2287,6 +2312,34 @@ async function carregarHistorico() {
     </div>`;
   }).join("");
   box.innerHTML = html;
+  box.querySelectorAll("[data-repetir]").forEach(b =>
+    b.onclick = () => repetirCorrida(HISTORICO_CORRIDAS[Number(b.dataset.repetir)]));
+}
+let HISTORICO_CORRIDAS = [];
+function repetirCorrida(c) {
+  if (!c) return;
+  const d = detalhesDeCorrida(c);
+  $("embarque").value = c.embarque || "";
+  $("embarqueNumero").value = d.embarqueNumero || "";
+  $("embarqueReferencia").value = d.embarqueReferencia || "";
+  $("destino").value = c.destino || "";
+  $("destinoNumero").value = d.destinoNumero || "";
+  $("destinoReferencia").value = d.destinoReferencia || "";
+  $("paradasBox").innerHTML = "";
+  (c.paradas || []).slice(0, 4).forEach((parada, i) => {
+    $("btnParada").click();
+    const linhas = document.querySelectorAll(".parada-linha");
+    const linha = linhas[linhas.length - 1];
+    if (!linha) return;
+    linha.querySelector(".parada-input").value = parada || "";
+    linha.querySelector(".parada-numero").value = (d.paradasDetalhes[i] || {}).numero || "";
+    linha.querySelector(".parada-referencia").value = (d.paradasDetalhes[i] || {}).referencia || "";
+  });
+  renumerarParadas();
+  if (c.pagamento) pagamento = c.pagamento;
+  if (c.tipo) escolherTipo(c.tipo);
+  mostrar("passo1");
+  agendarCalculo(true);
 }
 
 // ---------- início ----------

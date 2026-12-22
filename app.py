@@ -3768,6 +3768,26 @@ def api_passageiro_registro():
                     **_perfil_passageiro_publico(salvo)})
 
 
+@app.route("/api/passageiro/excluir-conta", methods=["POST"])
+def api_passageiro_excluir_conta():
+    """Excluir conta: apaga o cadastro do passageiro (nome, foto,
+    documento, pagamento preferido) do servidor. As corridas já feitas
+    ficam no relatório do motorista."""
+    dados = request.get_json(force=True, silent=True) or {}
+    telefone = normalizar_telefone(dados.get("telefone"))
+    if len(telefone) < 10:
+        return jsonify({"ok": False, "erro": "Informe o WhatsApp."}), 400
+    col = _colecao_nome("passageiros")
+    if col is not None:
+        col.delete_many({"telefone": {"$in": [telefone, "55" + telefone]}})
+    else:
+        with _lock:
+            itens = [a for a in _json_local_lista(PASSAGEIROS_LOCAL_PATH)
+                     if normalizar_telefone(a.get("telefone")) != telefone]
+            _salvar_json_local_lista(PASSAGEIROS_LOCAL_PATH, itens)
+    return jsonify({"ok": True, "excluido": True})
+
+
 @app.route("/api/passageiro/perfil")
 def api_passageiro_perfil():
     """Reconhece pelo WhatsApp e devolve o cadastro salvo no servidor
