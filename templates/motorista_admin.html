@@ -370,6 +370,18 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
         </span>
         <svg class="chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
       </button>
+
+      <button class="menu-card" data-secao="logs" type="button">
+        <span class="icone-quadrado icone-preto">
+          <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6Z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg>
+        </span>
+        <span class="menu-texto">
+          <strong>Logs do app</strong>
+          <span class="menu-sub">Erros salvos do app e logs do Render, com botão para enviar ao desenvolvedor</span>
+          <span class="selo selo-cinza" id="seloMenuLogs">SEM ERRO SALVO</span>
+        </span>
+        <svg class="chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
     </div>
     <p class="rodape-menu" id="rodapeMenu">Painel protegido pelo seu login. Não compartilhe sua senha.</p>
   </section>
@@ -896,6 +908,23 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
     <p class="msg oculto" id="msgVeiculo"></p>
   </section>
 
+  <!-- LOGS DO APP (depois de Dados do veículo) -->
+  <section id="view-logs" class="oculto">
+    <div class="card">
+      <h2>Logs do app</h2>
+      <p class="sub">Se der erro no app, ele fica salvo aqui. Toque em enviar para mandar o log ao desenvolvedor no WhatsApp.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+        <button class="btn-pill btn-preto" id="btnAtualizarLogs" type="button">Atualizar logs</button>
+        <a class="btn-pill btn-amarelo" id="btnEnviarLogs" href="https://wa.me/5527998031796" target="_blank" rel="noopener" style="text-decoration:none">Enviar ao desenvolvedor</a>
+      </div>
+      <div id="listaLogsApp" style="margin-top:14px"><p class="vazio">Carregando…</p></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Logs do Render</h2>
+      <div id="listaLogsRender" style="margin-top:10px"><p class="vazio">Carregando…</p></div>
+    </div>
+  </section>
+
   <!-- TARIFAS (card próprio, fora de Dados do veículo) -->
   <section id="view-tarifas" class="oculto">
     <div class="card">
@@ -952,6 +981,7 @@ const SECOES = {
   tarifas: ["Tarifas", "Preço por km, taxa base/bandeirada, espera e cancelamento — só aqui."],
   veiculo: ["Dados do veículo", "Só dados do veículo e do motorista: modelo, placa, cor, ano, fotos, nome, WhatsApp e CPF."],
   qrcarro: ["QR Code do carro", "Arte pronta para imprimir e colar no banco de trás do carro."],
+  logs: ["Logs do app", "Erros salvos do app e logs do Render. Envie ao desenvolvedor pelo WhatsApp."],
 };
 
 // ---------- som + vibração ----------
@@ -1005,8 +1035,44 @@ function mostrarSecao(secao) {
   if (secao === "cloudinary") carregarConsumoCloudinary();
   if (secao === "carneleao") carregarCarneLeao();
   if (secao === "contratar") carregarContratados();
+  if (secao === "logs") carregarLogs();
 }
 document.querySelectorAll("[data-secao]").forEach(b => b.onclick = () => mostrarSecao(b.dataset.secao));
+// ---------- logs do app ----------
+let LOGS_TEXTO = "";
+function fmtDataLog(iso) {
+  const d = new Date(iso);
+  return isNaN(d) ? String(iso || "") : d.toLocaleString("pt-BR");
+}
+async function carregarLogs() {
+  $("listaLogsApp").innerHTML = '<p class="vazio">Carregando…</p>';
+  $("listaLogsRender").innerHTML = '<p class="vazio">Carregando…</p>';
+  try {
+    const r = await fetch("/api/admin/logs");
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.erro || "Erro ao carregar logs");
+    const logs = d.logs || [], render = d.render || [];
+    const selo = $("seloMenuLogs");
+    if (selo) selo.textContent = logs.length ? logs.length + " ERRO(S) SALVO(S)" : "SEM ERRO SALVO";
+    $("listaLogsApp").innerHTML = logs.length
+      ? logs.map(l => '<div style="border-top:1px solid #333;padding:10px 0"><p class="sub">' + esc(fmtDataLog(l.criado_em)) + '</p><p style="word-break:break-word">' + esc(l.mensagem) + "</p>" + (l.detalhe ? '<pre style="white-space:pre-wrap;word-break:break-word;font-size:11px;opacity:.75;max-height:160px;overflow:auto">' + esc(l.detalhe) + "</pre>" : "") + "</div>").join("")
+      : '<p class="vazio">Nenhum erro salvo. 🎉</p>';
+    $("listaLogsRender").innerHTML = render.length
+      ? render.map(l => '<div style="border-top:1px solid #333;padding:8px 0"><p class="sub">' + esc(fmtDataLog(l.criado_em)) + '</p><p style="word-break:break-word;font-size:13px">' + esc(l.mensagem) + "</p></div>").join("")
+      : '<p class="vazio">' + esc(d.render_erro || "Sem logs do Render.") + "</p>";
+    const partes = ["Log do app Corridas", ""];
+    logs.slice(0, 5).forEach(l => partes.push(fmtDataLog(l.criado_em) + " — " + l.mensagem));
+    if (render.length) { partes.push("", "Render:"); render.slice(0, 10).forEach(l => partes.push(l.mensagem)); }
+    if (!logs.length && !render.length) partes.push("Nenhum erro salvo.");
+    LOGS_TEXTO = partes.join("\n").slice(0, 1500);
+    $("btnEnviarLogs").href = "https://wa.me/5527998031796?text=" + encodeURIComponent(LOGS_TEXTO);
+  } catch (e) {
+    $("listaLogsApp").innerHTML = '<p class="vazio">' + esc(e.message) + "</p>";
+    $("listaLogsRender").innerHTML = '<p class="vazio">—</p>';
+  }
+}
+$("btnAtualizarLogs").onclick = carregarLogs;
+
 $("btnVoltar").onclick = () => {
   if (secaoAtual) mostrarSecao(null);
   else window.location.href = "/";

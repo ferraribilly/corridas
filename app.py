@@ -3549,6 +3549,124 @@ def _erro_banco(exc):
             503)
 
 
+
+# ---------- LOGS DO APP (card no painel do motorista) ----------
+# Erro 500 do app fica SALVO (Mongo coleção app_logs, ou arquivo local sem
+# Mongo) e aparece no card "Logs do app", depois de Dados do veículo.
+# Com RENDER_API_KEY (ou RENDER_API) no ambiente, o card também puxa os
+# logs do serviço no Render. A chave nunca sai do servidor.
+LOGS_LOCAL_PATH = Path(os.getenv("LOGS_LOCAL_PATH", BASE_DIR / "logs_app_local.json"))
+
+
+def _salvar_log_app(nivel: str, mensagem: str, detalhe: str = "") -> None:
+    """Salva um erro do app. Nunca quebra a requisição por causa do log."""
+    try:
+        doc = {
+            "id": uuid.uuid4().hex,
+            "criado_em": datetime.now(timezone.utc).isoformat(),
+            "nivel": str(nivel or "erro")[:20],
+            "mensagem": str(mensagem or "")[:500],
+            "detalhe": str(detalhe or "")[:4000],
+        }
+        col = _colecao_nome("app_logs")
+        if col is not None:
+            col.insert_one(doc)
+            return
+        lista = _json_local_lista(LOGS_LOCAL_PATH)
+        lista.append(doc)
+        LOGS_LOCAL_PATH.write_text(
+            json.dumps(lista[-200:], ensure_ascii=False), encoding="utf-8")
+    except Exception:
+        pass
+
+
+def _listar_logs_app(limite: int = 50) -> list:
+    try:
+        col = _colecao_nome("app_logs")
+        if col is not None:
+            docs = list(col.find({}, {"_id": 0}).sort("criado_em", -1)
+                        .limit(limite))
+            return docs
+        return list(reversed(_json_local_lista(LOGS_LOCAL_PATH)[-limite:]))
+    except Exception:
+        return []
+
+
+def _logs_render(limite: int = 50) -> tuple:
+    """Logs do serviço no Render via RENDER_API_KEY/RENDER_API do ambiente.
+
+    Retorna (linhas, erro). Sem chave no ambiente: ([], aviso). A chave
+    nunca é devolvida nem registrada.
+    """
+    chave = (os.getenv("RENDER_API_KEY") or os.getenv("RENDER_API") or "").strip()
+    if not chave:
+        return [], "RENDER_API_KEY não está no ambiente do Render."
+    cabecalhos = {"Authorization": f"Bearer {chave}",
+                  "Accept": "application/json"}
+
+    def _get(url):
+        req = urllib.request.Request(url, headers=cabecalhos)
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+
+    try:
+        servico_id = (os.getenv("RENDER_SERVICE_ID") or "").strip()
+        dono_id = (os.getenv("RENDER_OWNER_ID") or "").strip()
+        if not servico_id or not dono_id:
+            servicos = _get("https://api.render.com/v1/services?limit=100")
+            escolhido = None
+            for item in servicos if isinstance(servicos, list) else []:
+                svc = item.get("service") or item
+                if "corridas" in str(svc.get("name") or "").lower():
+                    escolhido = svc
+                    break
+            if escolhido is None and servicos:
+                escolhido = servicos[0].get("service") or servicos[0]
+            if not escolhido:
+                return [], "Nenhum serviço encontrado na conta do Render."
+            servico_id = servico_id or str(escolhido.get("id") or "")
+            dono_id = dono_id or str(escolhido.get("ownerId") or "")
+        params = urllib.parse.urlencode({
+            "ownerId": dono_id, "resource": servico_id,
+            "limit": limite, "direction": "backward"})
+        dados = _get(f"https://api.render.com/v1/logs?{params}")
+        linhas = []
+        for log in dados.get("logs") or []:
+            linhas.append({
+                "criado_em": log.get("timestamp") or "",
+                "mensagem": str(log.get("message") or "")[:500],
+            })
+        return linhas, ""
+    except Exception as exc:
+        return [], f"Não consegui puxar os logs do Render: {type(exc).__name__}"
+
+
+@app.errorhandler(500)
+def _erro_500_salvar_log(exc):
+    """Erro interno: salva no log do app e responde 500 como antes."""
+    import traceback
+    original = getattr(exc, "original_exception", None) or exc
+    try:
+        detalhe = "".join(traceback.format_exception(
+            type(original), original, original.__traceback__))
+    except Exception:
+        detalhe = str(original)
+    _salvar_log_app("erro", f"{request.method} {request.path} — {original}",
+                    detalhe)
+    if request.path.startswith("/api/"):
+        return jsonify({"ok": False, "erro": "Erro interno do servidor."}), 500
+    return ("<h1>Erro interno do servidor</h1>", 500)
+
+
+@app.route("/api/admin/logs")
+@proteger_admin
+def api_admin_logs():
+    """Card Logs do app: erros salvos + logs do Render (se tiver chave)."""
+    render, render_erro = _logs_render()
+    return jsonify({"ok": True, "logs": _listar_logs_app(),
+                    "render": render, "render_erro": render_erro})
+
+
 @app.route("/api/status-banco")
 def api_status_banco():
     """Conferência rápida (sem segredo): onde os dados estão salvando."""
