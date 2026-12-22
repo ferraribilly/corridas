@@ -206,6 +206,9 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
   .btn-pill{position:relative;overflow:hidden}
   .btn-pill.enchendo::after{content:"";position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.45);animation:encherBotao 1.1s ease forwards}
   @keyframes encherBotao{from{width:0}to{width:100%}}
+  .card-financeiro-corrida{margin:0 0 12px}
+  .card-financeiro-corrida summary{list-style:none;cursor:pointer;background:var(--superficie);border:1px solid var(--borda);border-radius:14px;padding:13px 15px;font-weight:800;font-size:15px}
+  .card-financeiro-corrida summary::-webkit-details-marker{display:none}
 </style>
 </head>
 <body>
@@ -2083,14 +2086,14 @@ function desenharCorridas() {
         ${c.valor_espera ? `<span>Espera <b>${dinheiro(c.valor_espera)}</b></span>` : ""}
         ${c.taxa_cancelamento ? `<span>Taxa de cancelamento <b>${dinheiro(c.taxa_cancelamento)}</b></span>` : ""}
       </div>
-      ${c.calculo ? `<div class="faixa faixa-azul" style="margin:0 0 12px">
+      ${c.calculo ? `<details class="card-financeiro-corrida"><summary>💰 Financeiro da corrida · você fica com ${dinheiro(c.calculo.lucro)}</summary><div class="faixa faixa-azul" style="margin:10px 0 0">
         <b>💰 Cálculo da corrida</b><br>
         Passageiro paga: <b>${dinheiro(c.calculo.bruto)}</b> (${esc(c.pagamento)})<br>
         ${c.pagamento === "Mercado Pago" ? `− Taxa do Mercado Pago${c.calculo.taxa_mp_percent ? ` (${String(c.calculo.taxa_mp_percent).replace(".", ",")}%)` : ""}: <b>${dinheiro(c.calculo.taxa_mp)}</b><br>
         − Comissão marketplace (${String(c.calculo.comissao_percent).replace(".", ",")}%): <b>${dinheiro(c.calculo.comissao)}</b><br>` : `− Taxa/comissão: <b>${dinheiro(0)}</b> (fora do Mercado Pago)<br>`}
         − Combustível estimado${c.calculo.litros ? ` (${String(c.calculo.litros).replace(".", ",")} L)` : ""}: <b>${dinheiro(c.calculo.combustivel)}</b><br>
         = Você fica com: <b>${dinheiro(c.calculo.lucro)}</b>
-      </div>` : ""}
+      </div></details>` : ""}
       ${c.status === "aguardando" ? `<div class="espera-linha" data-espera="${c.id}"></div>` : ""}
       ${botoesCorrida(c)}
     </div>`;
