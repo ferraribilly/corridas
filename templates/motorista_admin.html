@@ -1793,7 +1793,7 @@ function botoesCorrida(c) {
     b.push(`<button class="btn-pill btn-verde" data-acao="confirmar-pagamento-finalizar" data-id="${c.id}" type="button">Confirmar pagamento e finalizar corrida</button>`);
     b.push(`<button class="btn-pill btn-cinza" data-acao="gerar-pix" data-id="${c.id}" type="button">Gerar QR de novo</button>`);
   }
-  if (["aceita", "aguardando", "em_andamento"].includes(c.status) && c.pagamento !== "Pix" && !semValor) {
+  if (["aceita", "aguardando", "em_andamento"].includes(c.status) && c.pagamento !== "Pix" && c.pagamento !== "Mercado Pago" && !semValor) {
     if (c.pagamento === "Mercado Pago")
       b.push(`<label class="rotulo" for="metodoMp${c.id}">Como o cliente pagou no Mercado Pago?</label>
         <select class="campo-input" id="metodoMp${c.id}">
