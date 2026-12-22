@@ -1683,8 +1683,13 @@ async function enviarCorrida() {
   qrVisto = false;
   mostrarAtiva(r.corrida);
   compartilharLocalizacaoPassageiro();
-  window.open(`https://wa.me/${numeroWhatsApp()}?text=${encodeURIComponent(mensagemWhatsApp(r.corrida))}`, "_blank", "noopener");
   iniciarPoll();
+  if (pagamento === "Mercado Pago") {
+    const chk = await (await fetch(`/api/corridas/${r.corrida.id}/mercadopago/checkout`, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({codigo: r.codigo, device_id: deviceIdMercadoPago()})})).json();
+    if (chk.ok && chk.init_point) { window.location.href = chk.init_point; return; }
+  } else {
+    window.open(`https://wa.me/${numeroWhatsApp()}?text=${encodeURIComponent(mensagemWhatsApp(r.corrida))}`, "_blank", "noopener");
+  }
 };
 
 // ---------- corrida ativa ----------
