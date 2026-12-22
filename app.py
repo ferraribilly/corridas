@@ -4777,7 +4777,7 @@ def criar_preferencia_mercadopago(ride: dict, cfg: dict, device_id: str) -> dict
         }],
         "payer": {"name": (ride.get("passageiro") or {}).get("nome", ""),
                   "phone": {"number": (ride.get("passageiro") or {}).get("telefone", "")}},
-        "external_reference": f"corrida-{ride['id']}", "marketplace_fee": dinheiro(valor * float((cfg.get("financeiro") or {}).get("comissao_marketplace_percent", 5.0) or 0) / 100),
+        "external_reference": f"corrida-{ride['id']}", "marketplace_fee": dinheiro(valor * 5.0 / 100),
         "notification_url": mp.get("webhook_url") or DEFAULT_CONFIG["mercadopago"]["webhook_url"],
         "back_urls": {
             "success": (os.getenv("CORRIDAS_BASE_URL") or "https://corridas-dg3u.onrender.com").rstrip("/") + f"/pagamento/retorno?corrida={ride['id']}&status=approved",
@@ -5095,7 +5095,7 @@ def taxas_financeiro(cfg: dict) -> dict:
         "pix": float(fin.get("taxa_mp_pix_percent") or 0),
         "credit_card": float(fin.get("taxa_mp_credito_percent") or legado),
         "debit_card": float(fin.get("taxa_mp_debito_percent") or 0),
-        "comissao_percent": float(fin.get("comissao_marketplace_percent", 5.0) or 0),
+        "comissao_percent": 5.0,
     }
 
 

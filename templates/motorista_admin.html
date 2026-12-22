@@ -399,26 +399,6 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
       <div id="resumoRelatorio"></div>
     </div>
 
-    <div class="card">
-      <h2>Valores para o cálculo</h2>
-      <p class="sub">Preencha uma vez: o relatório recalcula e salva.</p>
-      <p class="hint" style="margin:0 0 12px">Taxas do Mercado Pago são <b>estimativas editáveis</b>: preencha com as taxas da <b>sua conta</b> (Pix, crédito e débito separados). Quando a transação aprovada é sincronizada, o relatório usa a taxa real que veio da API. A comissão marketplace é <b>só sobre recebimento pelo Mercado Pago</b>, como serviço prestado. <b>Não se aplica</b> em dinheiro nem em Pix pela sua chave própria.</p>
-      <div class="grid-campos tres">
-        <div><label class="rotulo" for="finTaxaPix">Taxa MP — Pix (%)</label>
-          <input class="campo-input" id="finTaxaPix" type="number" step="0.01" min="0" inputmode="decimal" /></div>
-        <div><label class="rotulo" for="finTaxaCredito">Taxa MP — cartão de crédito (%)</label>
-          <input class="campo-input" id="finTaxaCredito" type="number" step="0.01" min="0" inputmode="decimal" /></div>
-        <div><label class="rotulo" for="finTaxaDebito">Taxa MP — cartão de débito (%)</label>
-          <input class="campo-input" id="finTaxaDebito" type="number" step="0.01" min="0" inputmode="decimal" /></div>
-        <div><label class="rotulo" for="finComissao">Comissão marketplace (% — só Mercado Pago)</label>
-          <input class="campo-input" id="finComissao" type="number" step="0.01" min="0" inputmode="decimal" /></div>
-      </div>
-      <div class="botoes-empilhados">
-        <button class="btn-pill btn-amarelo" id="btnFinanceiro" type="button">Salvar valores do financeiro</button>
-      </div>
-      <p class="msg oculto" id="msgFinanceiro"></p>
-    </div>
-
     <div id="statsRelatorio"></div>
     <h2 style="font-size:19px;font-weight:900;margin:20px 2px 12px" id="tituloDetalhadas">Cada corrida detalhada (0)</h2>
     <div id="relatorioCorridas"></div>
