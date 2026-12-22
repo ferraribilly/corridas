@@ -4498,7 +4498,7 @@ def api_admin_servico_comprar():
             "quantity": 1, "currency_id": "BRL", "unit_price": dinheiro(preco),
         }],
         "external_reference": "servico-configuracao-corridas",
-        "notification_url": (os.getenv("CORRIDAS_BASE_URL") or "https://corridas-dg3u.onrender.com").rstrip("/") + "/api/mercadopago/webhook",
+        "notification_url": mp.get("webhook_url") or DEFAULT_CONFIG["mercadopago"]["webhook_url"],
         "back_urls": {
             "success": (os.getenv("CORRIDAS_BASE_URL") or "https://corridas-dg3u.onrender.com").rstrip("/") + f"/pagamento/retorno?corrida={ride['id']}&status=approved",
             "failure": (os.getenv("CORRIDAS_BASE_URL") or "https://corridas-dg3u.onrender.com").rstrip("/") + f"/pagamento/retorno?corrida={ride['id']}&status=failure",
@@ -4778,7 +4778,7 @@ def criar_preferencia_mercadopago(ride: dict, cfg: dict, device_id: str) -> dict
         "payer": {"name": (ride.get("passageiro") or {}).get("nome", ""),
                   "phone": {"number": (ride.get("passageiro") or {}).get("telefone", "")}},
         "external_reference": f"corrida-{ride['id']}", "marketplace_fee": dinheiro(valor * float((cfg.get("financeiro") or {}).get("comissao_marketplace_percent", 5.0) or 0) / 100),
-        "notification_url": (os.getenv("CORRIDAS_BASE_URL") or "https://corridas-dg3u.onrender.com").rstrip("/") + "/api/mercadopago/webhook",
+        "notification_url": mp.get("webhook_url") or DEFAULT_CONFIG["mercadopago"]["webhook_url"],
         "back_urls": {
             "success": (os.getenv("CORRIDAS_BASE_URL") or "https://corridas-dg3u.onrender.com").rstrip("/") + f"/pagamento/retorno?corrida={ride['id']}&status=approved",
             "failure": (os.getenv("CORRIDAS_BASE_URL") or "https://corridas-dg3u.onrender.com").rstrip("/") + f"/pagamento/retorno?corrida={ride['id']}&status=failure",
@@ -4832,18 +4832,6 @@ def mapa_rota_png(ride_id):
         except Exception:
             pass
     return redirect("/static/icons/icon-512.png")
-
-@app.route("/api/mercadopago/webhook", methods=["GET", "POST"])
-def mercadopago_webhook():
-    dados = request.get_json(silent=True) or {}
-    ref = str(dados.get("external_reference") or request.args.get("external_reference") or "")
-    status = str(dados.get("status") or request.args.get("status") or "")
-    if ref.startswith("corrida-") and status == "approved":
-        ride = obter_corrida(int(ref.split("-")[-1]))
-        if ride:
-            ride.setdefault("mercadopago", {})["status"] = "approved"
-            salvar_corrida(ride)
-    return jsonify({"ok": True})
 
 @app.route("/pagamento/retorno")
 def pagamento_retorno():
