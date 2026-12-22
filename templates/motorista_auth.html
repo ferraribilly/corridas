@@ -73,6 +73,14 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
     {% else %}
     <p class="sub">Seus dados, os dados do carro e a foto do veículo. Depois é só entrar com CPF e senha.</p>
     {% endif %}
+    <div class="foto-box">
+      <p><b>🪪 Ler documentos (Vio)</b><br>Envie a CNH e o CRLV: os dados vêm do QR Code oficial e preenchem o cadastro sozinhos.</p>
+      <label class="btn-foto" for="vioCnh">Enviar CNH (foto ou PDF)</label>
+      <input type="file" id="vioCnh" accept="image/*,.pdf" hidden />
+      <label class="btn-foto" for="vioCrlv" style="margin-top:8px">Enviar CRLV do carro (foto ou PDF)</label>
+      <input type="file" id="vioCrlv" accept="image/*,.pdf" hidden />
+      <p id="vioMsg"></p>
+    </div>
     <label class="rotulo" for="nome">Seu nome</label>
     <input class="campo-input" id="nome" autocomplete="name" placeholder="Nome do motorista" required />
     <label class="rotulo" for="cpf">Seu CPF (vai ser seu login)</label>
@@ -141,6 +149,48 @@ if (foto) foto.addEventListener("change", () => {
   img.src = URL.createObjectURL(arq);
   img.style.display = "block";
 });
+let VIO_CNH = null, VIO_CRLV = null;
+function _vioAchar(doc, trechos) {
+  for (const k of Object.keys(doc || {})) {
+    const kk = k.toLowerCase();
+    if (trechos.some(t => kk.includes(t)) && String(doc[k]).trim()) return String(doc[k]).trim();
+  }
+  return "";
+}
+async function lerDocumentoVio(input, tipo) {
+  const arq = input.files[0]; if (!arq) return;
+  const msg = $("vioMsg");
+  msg.textContent = "Lendo documento na Vio… não feche a tela.";
+  try {
+    const imagem = await new Promise((res, rej) => {
+      const fr = new FileReader();
+      fr.onload = () => res(fr.result); fr.onerror = rej;
+      fr.readAsDataURL(arq);
+    });
+    const r = await (await fetch("/api/motorista/vio/ler", {method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({image: imagem})})).json();
+    if (!r.ok) { msg.textContent = "❌ " + (r.erro || "Não consegui ler."); return; }
+    const d = r.documento || {};
+    if (tipo === "cnh") {
+      VIO_CNH = d;
+      const nome = _vioAchar(d, ["nome"]); if (nome) $("nome").value = nome;
+      const cpf = _vioAchar(d, ["cpf"]); if (cpf) $("cpf").value = cpf;
+      msg.textContent = "✅ CNH lida: " + (nome || "dados preenchidos") + ". Confira e complete o resto.";
+    } else {
+      VIO_CRLV = d;
+      const placa = _vioAchar(d, ["placa"]); if (placa) $("placa").value = placa.toUpperCase();
+      const modelo = _vioAchar(d, ["marca/modelo", "modelo", "marca"]); if (modelo) $("modelo").value = modelo;
+      const cor = _vioAchar(d, ["cor"]); if (cor) $("cor").value = cor;
+      const ano = _vioAchar(d, ["ano modelo", "ano fab", "ano"]); if (ano) $("ano").value = ano.replace(/\D/g, "").slice(0, 4);
+      msg.textContent = "✅ CRLV lido: " + (placa || "dados preenchidos") + ". Confira e complete o resto.";
+    }
+  } catch (e) {
+    msg.textContent = "❌ Sem conexão agora. Tente de novo.";
+  }
+}
+if ($("vioCnh")) $("vioCnh").addEventListener("change", e => lerDocumentoVio(e.target, "cnh"));
+if ($("vioCrlv")) $("vioCrlv").addEventListener("change", e => lerDocumentoVio(e.target, "crlv"));
 $("formAuth").addEventListener("submit", async ev => {
   ev.preventDefault();
   const btn = $("btnEnviar"), msg = $("msg");
@@ -160,6 +210,8 @@ $("formAuth").addEventListener("submit", async ev => {
       form.append("placa", $("placa").value);
       form.append("cor", $("cor").value);
       form.append("ano", $("ano").value);
+      if (VIO_CNH) form.append("vio_cnh", JSON.stringify(VIO_CNH));
+      if (VIO_CRLV) form.append("vio_crlv", JSON.stringify(VIO_CRLV));
       if (foto.files[0]) form.append("foto_veiculo", foto.files[0]);
       if (fotoPerfil && fotoPerfil.files[0]) form.append("foto_perfil", fotoPerfil.files[0]);
       r = await (await fetch("/api/motorista/registro", {method: "POST", body: form})).json();

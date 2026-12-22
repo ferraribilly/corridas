@@ -3445,6 +3445,65 @@ def motorista_login():
                            ja_registrado=True)
 
 
+# ---------------------------------------------------------------- Vio (CNH/CRLV)
+@app.route("/api/motorista/vio/ler", methods=["POST"])
+def api_motorista_vio_ler():
+    """Le QR Code Vio (CNH/CRLV) via vio.api.br. Chave so do ambiente.
+    Uma chamada por clique, sem repetir o POST: cada leitura custa."""
+    chave = (os.getenv("VIO_API_KEY") or os.getenv("VIO_API") or "").strip()
+    if not chave:
+        return jsonify({"ok": False, "erro": "Falta VIO_API_KEY no ambiente do servidor."}), 503
+    dados = request.get_json(force=True, silent=True) or {}
+    imagem = str(dados.get("image") or "")
+    if not imagem.startswith("data:") or ";base64," not in imagem:
+        return jsonify({"ok": False, "erro": "Envie a foto ou PDF do documento."}), 400
+    if len(imagem) > 14_000_000:
+        return jsonify({"ok": False, "erro": "Arquivo grande demais. Envie foto menor."}), 413
+    cab = {"X-API-Key": chave, "Content-Type": "application/json"}
+    def _vio_chamar(metodo, url, corpo_json=None):
+        req = urllib.request.Request(
+            url, method=metodo, headers=cab,
+            data=json.dumps(corpo_json).encode() if corpo_json is not None else None)
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return resp.status, json.loads(resp.read().decode() or "{}")
+        except urllib.error.HTTPError as exc:
+            try:
+                return exc.code, json.loads(exc.read().decode() or "{}")
+            except Exception:
+                return exc.code, {}
+    try:
+        status_http, corpo = _vio_chamar("POST", "https://vio.api.br/api/qrcode/read",
+                                         {"image": imagem})
+    except Exception:
+        return jsonify({"ok": False, "erro": "Sem conexão com a Vio agora. Tente de novo."}), 502
+    if status_http in (401, 403):
+        return jsonify({"ok": False, "erro": "Chave da Vio recusada. Confira a VIO_API_KEY."}), 502
+    if status_http == 402:
+        return jsonify({"ok": False, "erro": "Saldo da Vio acabou."}), 402
+    if status_http >= 400:
+        return jsonify({"ok": False, "erro": "A Vio recusou o documento. Confira a foto do QR Code."}), 422
+    resultado = corpo
+    rid = corpo.get("id")
+    # processamento assincrono: consulta o resultado ate completar
+    for _ in range(15):
+        if str(resultado.get("status") or "").lower() in ("completed", "failed", "error"):
+            break
+        if not rid:
+            break
+        time.sleep(2)
+        try:
+            _s, resultado = _vio_chamar("GET", f"https://vio.api.br/api/qrcode/result/{rid}")
+        except Exception:
+            continue
+    if str(resultado.get("status") or "").lower() != "completed":
+        return jsonify({"ok": False, "erro": "A Vio ainda está lendo ou não achou QR Code no documento."}), 422
+    doc = resultado.get("vio_result") or {}
+    if not doc:
+        return jsonify({"ok": False, "erro": "QR Code lido, mas sem dados do documento."}), 422
+    return jsonify({"ok": True, "documento": doc,
+                    "qr_type": resultado.get("qr_type") or ""})
+
 @app.route("/api/motorista/registro", methods=["POST"])
 def api_motorista_registro():
     form = request.form
@@ -3512,12 +3571,20 @@ def api_motorista_registro():
                 foto_url, foto_nome = url, local
             else:
                 perfil_url, perfil_nome = url, local
+    def _vio_form(campo):
+        try:
+            v = json.loads(str(form.get(campo) or "{}"))
+            return v if isinstance(v, dict) else {}
+        except Exception:
+            return {}
     cfg["motorista"] = {"nome": nome, "whatsapp": whatsapp, "cpf": cpf,
                         "senha_hash": hash_senha(senha), "foto_veiculo": foto_nome,
                         "foto_veiculo_url": foto_url, "foto_perfil": perfil_nome,
-                        "foto_perfil_url": perfil_url}
+                        "foto_perfil_url": perfil_url,
+                        "documento_vio_cnh": _vio_form("vio_cnh")}
     cfg["whatsapp"] = whatsapp
-    cfg["veiculo"] = {"modelo": modelo, "placa": placa, "cor": cor, "ano": ano}
+    cfg["veiculo"] = {"modelo": modelo, "placa": placa, "cor": cor, "ano": ano,
+                      "documento_vio_crlv": _vio_form("vio_crlv")}
     cfg["_motorista_id"] = novo_id
     _salvar_doc_motorista({"id": novo_id, "principal_id": principal_id,
                            "comissao_percentual": comissao, "convites": [],
