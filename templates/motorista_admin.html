@@ -399,6 +399,17 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
       <div id="resumoRelatorio"></div>
     </div>
 
+    <div class="card">
+      <h2>Valores para o cálculo</h2>
+      <p class="hint" style="margin:0 0 12px">Taxas do Mercado Pago vêm da API do Mercado Pago. Comissão marketplace fixa de 5%, só sobre recebimento pelo Mercado Pago.</p>
+      <div class="grid-campos tres">
+        <div><label class="rotulo">Taxa MP — Pix (%)</label><input class="campo-input" id="finTaxaPix" readonly /></div>
+        <div><label class="rotulo">Taxa MP — cartão de crédito (%)</label><input class="campo-input" id="finTaxaCredito" readonly /></div>
+        <div><label class="rotulo">Taxa MP — cartão de débito (%)</label><input class="campo-input" id="finTaxaDebito" readonly /></div>
+        <div><label class="rotulo">Comissão marketplace (% — só Mercado Pago)</label><input class="campo-input" id="finComissao" value="5" readonly /></div>
+      </div>
+    </div>
+
     <div id="statsRelatorio"></div>
     <h2 style="font-size:19px;font-weight:900;margin:20px 2px 12px" id="tituloDetalhadas">Cada corrida detalhada (0)</h2>
     <div id="relatorioCorridas"></div>
