@@ -553,6 +553,13 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
 
 <script>
 let CONFIG = {{ config|tojson }};
+window.atualizarConfigPagamento = async function() {
+  try {
+    const placa = (CONFIG.veiculo && CONFIG.veiculo.placa) || "";
+    const r = await fetch("/api/config" + (placa ? "?placa=" + encodeURIComponent(placa) : ""), {cache: "no-store"});
+    if (r.ok) CONFIG = await r.json();
+  } catch (e) {}
+};
 // Device id do Mercado Pago (antifraude): script oficial gera a sessão.
 if (CONFIG.mercadopago_ativo) {
   const sc = document.createElement("script");
@@ -889,7 +896,8 @@ function perfilValido() {
   return !!(p && p.nome && String(p.telefone || "").replace(/\D/g, "").length >= 10 && documentoOk());
 }
 let pagamentoRegistro = "Dinheiro";
-function abrirRegistro() {
+async function abrirRegistro() {
+  await window.atualizarConfigPagamento();
   const p = perfil();
   $("registroNome").value = p ? (p.nome || "") : "";
   $("registroTel").value = p ? (p.telefone || "") : "";
@@ -2147,7 +2155,8 @@ async function cancelarCorrida() {
 }
 
 // ---------- perfil + histórico ----------
-function abrirPerfil(rolarHistorico) {
+async function abrirPerfil(rolarHistorico) {
+  await window.atualizarConfigPagamento();
   const p = perfil();
   $("perfilNome").value = p ? p.nome : "";
   $("perfilTel").value = p ? p.telefone : "";
