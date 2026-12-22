@@ -40,8 +40,8 @@ input{font-family:inherit}
 .oculto{display:none!important}
 
 /* moldura: mapa no topo + folha PRETA sobreposta */
-.layout{display:flex;flex-direction:column;height:100dvh;background:var(--fundo)}
-.mapa-wrap{position:relative;height:38dvh;flex:none;background:var(--superficie)}
+.layout{display:flex;flex-direction:column;height:100dvh;background:var(--fundo);position:relative}
+.mapa-wrap{position:absolute;inset:0;height:100dvh;background:var(--superficie)}
 #map{position:absolute;inset:0;z-index:1}
 .mapa-fallback{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:var(--superficie);color:var(--cinza);z-index:0}
 .mapa-fallback strong{display:block;font-size:17px;font-weight:900;color:var(--texto);margin-bottom:4px}
@@ -54,12 +54,13 @@ input{font-family:inherit}
 .pill-placa{display:flex;align-items:center;gap:7px;background:rgba(10,10,11,.94);color:#fff;border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:10px 14px;font-weight:900;font-size:14px;letter-spacing:.4px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 .pill-placa svg{color:var(--amarelo)}
 .pill-rota{position:absolute;left:50%;transform:translateX(-50%);bottom:30px;z-index:600;background:rgba(10,10,11,.85);color:#fff;border:1px solid rgba(255,255,255,.10);border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:700;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
-.folha{min-height:0;position:relative;z-index:700;flex:1;overflow-y:auto;background:var(--folha);color:var(--texto);border-radius:28px 28px 0 0;margin-top:-20px;box-shadow:0 -10px 36px rgba(0,0,0,.45);padding:10px 20px calc(22px + env(safe-area-inset-bottom))}
+.folha{min-height:0;position:absolute;left:0;right:0;bottom:0;height:62dvh;z-index:700;overflow-y:auto;background:var(--folha);color:var(--texto);border-radius:28px 28px 0 0;margin-top:-20px;box-shadow:0 -10px 36px rgba(0,0,0,.45);padding:10px 20px calc(22px + env(safe-area-inset-bottom))}
 .alca{width:64px;height:22px;touch-action:none;cursor:grab;position:relative;border-radius:99px;background:#3f3f46;margin:2px auto 16px}
 @media(min-width:900px){
   .layout{display:grid;grid-template-columns:1fr 480px}
   .mapa-wrap{height:100dvh}
-  .folha{margin-top:0;border-radius:0;border-left:1px solid var(--borda);box-shadow:-12px 0 36px rgba(0,0,0,.35);padding:22px 26px 28px}
+  .mapa-wrap{position:relative;height:100dvh}
+  .folha{position:relative;height:auto;margin-top:0;border-radius:0;border-left:1px solid var(--borda);box-shadow:-12px 0 36px rgba(0,0,0,.35);padding:22px 26px 28px}
   .alca{display:none}
   .pill-rota{bottom:18px}
 }
@@ -271,6 +272,15 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
   .radio-pag{margin-left:auto;width:26px;height:26px;border-radius:50%;border:2px solid #bbb;flex:0 0 auto;position:relative}
   .radio-pag.sel{border-color:#111;background:#111}
   .radio-pag.sel::after{content:"";position:absolute;inset:6px;border-radius:50%;background:#fff}
+  .motorista-linha{display:flex;align-items:center;gap:13px;width:100%;background:var(--superficie);border:1px solid var(--borda);border-radius:18px;padding:14px;margin:0 0 10px;color:var(--texto);text-align:left;cursor:pointer}
+  .motorista-linha.sel{border-color:var(--amarelo)}
+  .motorista-linha img{width:54px;height:54px;object-fit:cover;border-radius:14px;background:var(--amarelo)}
+  .motorista-linha strong{font-size:16.5px;display:block}
+  .motorista-linha small{color:var(--cinza);font-size:13px;display:block;margin-top:2px}
+  .motorista-preco{margin-left:auto;text-align:right}
+  .motorista-preco strong{font-size:17px}
+  .check-motorista{width:27px;height:27px;border-radius:8px;border:2px solid #52525b;display:grid;place-items:center;font-weight:900;flex:0 0 auto}
+  .check-motorista.sel{background:var(--amarelo);color:#111;border-color:var(--amarelo)}
 </style>
 </head>
 <body>
@@ -378,19 +388,8 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
 
       <div id="caixaDistancia"></div>
 
-      <div class="card card-veiculo">
-        <span class="icone-veiculo">
-          <img src="/static/img/carro-motorista.png" alt="" style="height:36px;width:auto;vertical-align:middle" />
-        </span>
-        <div class="veiculo-info">
-          <strong id="veiculoNome1"></strong>
-          <span id="veiculoDetalhe1"></span>
-        </div>
-        <div class="veiculo-valor">
-          <strong id="veiculoValor1"></strong>
-          <span id="veiculoValorLegenda1">a partir de</span>
-        </div>
-      </div>
+      <p class="sub" style="margin:4px 0 10px">Escolha o motorista</p>
+      <div id="listaMotoristas"></div>
 
       <button class="btn-pill btn-amarelo" id="btnContinuar" type="button">Continuar</button>
     </section>
@@ -494,9 +493,6 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
         <img id="docVersoPrevia" alt="Verso do documento" class="oculto" style="width:100%;border-radius:14px;margin-top:11px;max-height:240px;object-fit:cover" />
         <p class="erro-campo oculto" id="erroDocumento" style="margin-top:10px"></p>
       </div>
-      <h2>Forma de pagamento preferida</h2>
-      <div class="pag-grid" id="pagGridRegistro" style="margin-bottom:6px"></div>
-      <p class="sub" style="font-size:12.5px">Já vem escolhida quando você pede a corrida. Dá para trocar na hora de confirmar e também no final da corrida, antes de pagar.</p>
       <p class="sub oculto" id="avisoReconhecido" style="margin-bottom:10px"></p>
       <p class="erro-campo oculto" id="erroRegistro" style="margin-bottom:10px"></p>
       <button class="btn-pill btn-amarelo" id="btnSalvarRegistro" type="button">Salvar registro e pedir corrida</button>
@@ -960,14 +956,7 @@ async function abrirRegistro() {
   desenharPagGridRegistro();
   mostrar("registro");
 }
-function desenharPagGridRegistro() {
-  if (typeof desenharPagGrid === "function") {
-    desenharPagGrid("pagGridRegistro", pagamentoRegistro, nome => {
-      pagamentoRegistro = nome;
-      desenharPagGridRegistro();
-    });
-  }
-}
+function desenharPagGridRegistro() {}
 function entrarPassageiro() {
   compartilharLocalizacaoPassageiro();
   if (corridaAtiva && !(ultimaCorrida && ["finalizada", "cancelada"].includes(ultimaCorrida.status))) {
@@ -1145,23 +1134,45 @@ $("btnPedirCorrida").onclick = () => { if (!perfilValido()) { abrirRegistro(); r
 
 // ---------- passo 1: trajeto ----------
 $("placaPill").textContent = CONFIG.veiculo.placa;
-function desenharVeiculo1() {
-  $("veiculoNome1").textContent = `${CONFIG.veiculo.modelo} · ${CONFIG.veiculo.cor}`;
-  $("veiculoDetalhe1").textContent = `Placa ${CONFIG.veiculo.placa} · ${dinheiro(CONFIG.taxa_base)} base + ${dinheiro(CONFIG.preco_km)}/km`;
-  const av = CONFIG.avaliacao_motorista;
-  if (av && av.total) $("veiculoDetalhe1").textContent += ` · ⭐ ${String(av.media).replace(".", ",")} (${av.total})`;
-  const dinAgora = (rota && rota.dinamico) || CONFIG.dinamico_agora;
-  if (dinAgora) $("veiculoDetalhe1").textContent += ` · ⚡ Preço dinâmico ${dinAgora.rotulo} agora`;
-  if (rota && rota.a_confirmar) {
-    $("veiculoValor1").textContent = "A confirmar";
-    $("veiculoValorLegenda1").textContent = "distância e valor";
-  } else if (rota) {
-    $("veiculoValor1").textContent = dinheiro(rota.valor);
-    $("veiculoValorLegenda1").textContent = kmTxt(rota.distancia_km);
-  } else {
-    $("veiculoValor1").textContent = dinheiro(CONFIG.taxa_base);
-    $("veiculoValorLegenda1").textContent = "a partir de";
+let MOTORISTAS = null;
+async function desenharVeiculo1() {
+  if (!MOTORISTAS) {
+    try { MOTORISTAS = (await (await fetch("/api/motoristas", {cache: "no-store"})).json()).motoristas || []; }
+    catch (e) { MOTORISTAS = []; }
   }
+  const caixa = $("listaMotoristas");
+  if (!caixa) return;
+  if (!MOTORISTAS.length) {
+    caixa.innerHTML = `<div class="card card-veiculo"><div class="veiculo-info"><strong>${esc(CONFIG.veiculo.modelo)} · ${esc(CONFIG.veiculo.cor)}</strong><span>Placa ${esc(CONFIG.veiculo.placa)}</span></div></div>`;
+    return;
+  }
+  caixa.innerHTML = MOTORISTAS.map(m => {
+    const sel = m.placa && m.placa === CONFIG.veiculo.placa;
+    const valor = rota && !rota.a_confirmar
+      ? dinheiro(m.taxa_base + rota.distancia_km * m.preco_km)
+      : dinheiro(m.taxa_base);
+    const av = m.avaliacao && m.avaliacao.total ? ` · ⭐ ${String(m.avaliacao.media).replace(".", ",")} (${m.avaliacao.total})` : "";
+    return `<button type="button" class="motorista-linha ${sel ? "sel" : ""}" data-placa-motorista="${esc(m.placa)}">
+      <img src="${esc(m.foto_perfil || "/static/img/carro-motorista.png")}" alt="" onerror="this.src='/static/img/carro-motorista.png'" />
+      <span><strong>${esc(m.nome || m.modelo)}${m.nome ? " · " + esc(m.modelo) : ""}</strong>
+      <small>${esc(m.cor)} · Placa ${esc(m.placa)}${av}</small>
+      <small>${m.online ? "🟢 Online agora" : "⚪ Offline"} · ${dinheiro(m.taxa_base)} base + ${dinheiro(m.preco_km)}/km</small></span>
+      <span class="motorista-preco"><strong>${valor}</strong><small>${rota && !rota.a_confirmar ? kmTxt(rota.distancia_km) : "a partir de"}</small></span>
+      <span class="check-motorista ${sel ? "sel" : ""}">${sel ? "✓" : ""}</span>
+    </button>`;
+  }).join("");
+  caixa.querySelectorAll("[data-placa-motorista]").forEach(b => b.onclick = async () => {
+    const placa = b.dataset.placaMotorista;
+    if (!placa || placa === CONFIG.veiculo.placa) return;
+    try {
+      const r = await fetch("/api/config?placa=" + encodeURIComponent(placa), {cache: "no-store"});
+      if (!r.ok) return;
+      CONFIG = await r.json();
+      $("placaPill").textContent = CONFIG.veiculo.placa;
+      desenharVeiculo1();
+      if (typeof agendarCalculo === "function") agendarCalculo(true);
+    } catch (e) {}
+  });
 }
 function inputsParadas() { return [...document.querySelectorAll(".parada-input")]; }
 function enderecoCompleto(texto, numero, referencia) {

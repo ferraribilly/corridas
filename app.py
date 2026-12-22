@@ -3924,6 +3924,27 @@ def api_config():
     return jsonify(config_publica(cfg))
 
 
+@app.route("/api/motoristas")
+def api_motoristas():
+    """Motoristas para o passageiro selecionar (lista estilo 99)."""
+    lista = []
+    for doc in _docs_motoristas():
+        cfg = load_config(doc["id"])
+        veiculo = cfg.get("veiculo") or {}
+        lista.append({
+            "nome": (cfg.get("motorista") or {}).get("nome", ""),
+            "modelo": veiculo.get("modelo", ""), "cor": veiculo.get("cor", ""),
+            "placa": veiculo.get("placa", ""),
+            "taxa_base": cfg["taxa_base"], "preco_km": cfg["preco_km"],
+            "avaliacao": resumo_avaliacoes(doc["id"]),
+            "foto_perfil": _url_foto_motorista(cfg, "foto_perfil_url", "foto_perfil", "/foto-perfil-motorista"),
+            "online": bool(doc.get("online_em_ts")
+                           and time.time() - float(doc["online_em_ts"]) < 120),
+        })
+    lista.sort(key=lambda m: (not m["online"], m["taxa_base"] + m["preco_km"]))
+    return jsonify({"motoristas": lista})
+
+
 @app.route("/api/rota", methods=["POST"])
 def api_rota():
     dados = request.get_json(force=True, silent=True) or {}
