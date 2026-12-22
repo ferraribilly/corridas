@@ -2351,9 +2351,11 @@ def config_publica(cfg: dict) -> dict:
     pix_cfg = cfg.get("pix") or {}
     mp = cfg.get("mercadopago") or {}
     if not (mp.get("ativo") and mp.get("access_token")):
-        mp_principal = (load_config(MOTORISTA_PRINCIPAL_ID).get("mercadopago") or {})
-        if mp_principal.get("ativo") and mp_principal.get("access_token"):
-            mp = mp_principal
+        for doc in _docs_motoristas():
+            mp_outro = ((doc.get("config") or {}).get("mercadopago") or {})
+            if mp_outro.get("ativo") and mp_outro.get("access_token"):
+                mp = mp_outro
+                break
     return {
         "whatsapp": cfg["whatsapp"],
         "preco_km": cfg["preco_km"],
