@@ -1378,6 +1378,7 @@ $("btnContinuar").onclick = async () => {
 const PAGAMENTOS = [
   {nome: "Dinheiro", icone: "dinheiro", hint: "Pagar ao motorista", ativo: () => true, hintOff: ""},
   {nome: "Pix", icone: "pix", hint: "QR Code do motorista", ativo: () => CONFIG.pix_ativo, hintOff: "Motorista não configurou o Pix"},
+  {nome: "Maquininha", icone: "cartao", hint: "Cartão na maquininha", ativo: () => true, hintOff: ""},
   {nome: "Mercado Pago", icone: "cartao", hint: "Cartão / online", ativo: () => CONFIG.mercadopago_ativo, hintOff: "Motorista não configurou o Mercado Pago"},
 ];
 function desenharPagGrid(containerId, selecionado, aoEscolher) {
