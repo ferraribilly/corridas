@@ -2120,6 +2120,34 @@ def _detalhes_enderecos(ride: dict) -> dict:
     }
 
 
+TEMPO_ACEITE_SEGUNDOS = 300  # 5 minutos para o motorista aceitar
+
+
+def _expirar_solicitada(ride: dict) -> dict:
+    """Solicitada há mais de 5 min sem aceite: cancela sozinha."""
+    if ride.get("status") != "solicitada":
+        return ride
+    criado_ts = float(ride.get("criado_em_ts") or 0)
+    if not criado_ts or time.time() - criado_ts <= TEMPO_ACEITE_SEGUNDOS:
+        return ride
+    ride["status"] = "cancelada"
+    ride["cancelado_por"] = "tempo"
+    ride["cancelamento_motivo"] = "Motorista não aceitou em 5 minutos"
+    ride["taxa_cancelamento"] = 0
+    ride["taxa_cancelamento_pendente"] = False
+    ride["atualizado_em"] = iso(agora())
+    salvar_corrida(ride)
+    enviar_push("motorista", "", "Corrida cancelada por tempo",
+                f"Corrida #{ride['id']} cancelou: ninguém aceitou em 5 minutos.",
+                "/motorista_admin?secao=corridas", ride_id=ride["id"],
+                motorista_id=ride.get("motorista_id") or MOTORISTA_PRINCIPAL_ID)
+    enviar_push("passageiro", (ride.get("passageiro") or {}).get("telefone", ""),
+                "Corrida cancelada",
+                "O motorista não aceitou em 5 minutos e a corrida foi cancelada.",
+                "/", ride_id=ride["id"])
+    return ride
+
+
 def corrida_publica(ride: dict, cfg: dict, admin: bool = False) -> dict:
     espera = espera_atual(ride, cfg)
     passageiro = dict(ride.get("passageiro") or {})
@@ -2131,6 +2159,10 @@ def corrida_publica(ride: dict, cfg: dict, admin: bool = False) -> dict:
     dados = {
         "id": ride["id"],
         "criado_em": ride.get("criado_em"),
+        "criado_em_ts": ride.get("criado_em_ts") or 0,
+        "expira_em_ts": (float(ride.get("criado_em_ts") or 0)
+                         + TEMPO_ACEITE_SEGUNDOS)
+                        if ride.get("status") == "solicitada" else 0,
         "passageiro": passageiro,
         "embarque": ride.get("embarque"),
         "paradas": ride.get("paradas") or [],
@@ -4152,6 +4184,8 @@ def _corrida_do_passageiro(ride_id):
 @app.route("/api/corridas/<int:ride_id>")
 def api_corrida_passageiro(ride_id):
     ride = _corrida_do_passageiro(ride_id)
+    if ride:
+        ride = _expirar_solicitada(ride)
     if not ride:
         return jsonify({"ok": False, "erro": "Corrida não encontrada."}), 404
     return jsonify({"ok": True, "corrida": corrida_publica(ride, load_config(ride.get("motorista_id") or MOTORISTA_PRINCIPAL_ID))})
@@ -5102,6 +5136,7 @@ def api_admin_corridas():
     principal = _principal_equipe(eu)
     rides = []
     for r in listar_corridas():
+        r = _expirar_solicitada(r)
         dono = r.get("motorista_id") or MOTORISTA_PRINCIPAL_ID
         equipe = r.get("equipe_principal_id") or _principal_equipe(dono)
         visivel_equipe = equipe == principal and r.get("status") in STATUS_ATIVOS

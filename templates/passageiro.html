@@ -184,6 +184,9 @@ details.mensagem summary::-webkit-details-marker{display:none}
 .circulo-status{width:80px;height:80px;border-radius:50%;background:rgba(255,212,0,.16);border:1px solid rgba(255,212,0,.45);color:var(--amarelo);display:grid;place-items:center;margin:0 auto 15px}
 .circulo-status.verde{background:rgba(30,190,93,.16);border-color:rgba(30,190,93,.5);color:#4ade80}
 .circulo-status.vermelho{background:rgba(220,38,38,.14);border-color:rgba(220,38,38,.5);color:#f87171}
+.circulo-status.girando img{animation:giroCarro 2.4s linear infinite}
+@keyframes giroCarro{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.timer-aceite{font-size:15px;font-weight:800;color:var(--amarelo);margin:-4px 0 12px}
 .ativa-topo h1{margin-bottom:8px}
 .ativa-topo p{color:var(--cinza);font-size:14px;line-height:1.6;margin:0 auto 14px;max-width:420px}
 .pill-som{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--borda);background:var(--superficie);color:var(--texto);border-radius:999px;padding:9px 16px;font-weight:800;font-size:13.5px;margin-bottom:16px}
@@ -437,6 +440,7 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
     <section id="view-ativa" class="oculto">
       <div class="ativa-topo">
         <div class="circulo-status" id="circuloStatus"></div>
+        <p class="timer-aceite oculto" id="timerAceite"></p>
         <h1 id="ativaTitulo">Sua corrida está ativa</h1>
         <p>Sua corrida fica salva aqui nesta tela: voltar do WhatsApp não limpa nada. Se o pagamento for Pix, o QR Code aparece aqui e quem confirma o pagamento é o motorista.</p>
         <button class="pill-som" id="btnSom" type="button"></button>
@@ -1799,6 +1803,21 @@ function pararLocalizacaoPassageiro() {
   locAutomaticaTentou = false;
   locPrimeiraPosicao = true;
 }
+let timerAceiteIntervalo = null;
+function atualizarTimerAceite(c) {
+  const el = $("timerAceite");
+  if (timerAceiteIntervalo) { clearInterval(timerAceiteIntervalo); timerAceiteIntervalo = null; }
+  if (!c || c.status !== "solicitada" || !c.expira_em_ts) { el.classList.add("oculto"); return; }
+  el.classList.remove("oculto");
+  const desenhar = () => {
+    const resta = Math.max(0, Math.round(c.expira_em_ts - Date.now() / 1000));
+    el.textContent = "⏳ Aguardando o motorista aceitar: " + mmss(resta) +
+      " — se não aceitar, a corrida cancela sozinha.";
+    if (resta <= 0 && timerAceiteIntervalo) { clearInterval(timerAceiteIntervalo); timerAceiteIntervalo = null; }
+  };
+  desenhar();
+  timerAceiteIntervalo = setInterval(desenhar, 1000);
+}
 function mostrarAtiva(c) {
   // Sem piscar: se nada que aparece na tela mudou, não redesenha.
   // O cronômetro de espera e o carro no mapa atualizam sozinhos.
@@ -1826,8 +1845,9 @@ function mostrarAtiva(c) {
   $("ativaTitulo").textContent = (pixPendente && c.pagamento === "Pix" && c.status !== "cancelada")
     ? "Pague com Pix" : (TITULOS_ATIVA[c.status] || "Sua corrida está ativa");
   const circulo = $("circuloStatus");
-  circulo.className = "circulo-status" + (c.status === "finalizada" ? " verde" : c.status === "cancelada" ? " vermelho" : "");
+  circulo.className = "circulo-status" + (c.status === "finalizada" ? " verde" : c.status === "cancelada" ? " vermelho" : c.status === "solicitada" ? " girando" : "");
   circulo.innerHTML = c.status === "finalizada" ? ICONES.check : c.status === "cancelada" ? ICONES.x : ICONES.carro;
+  atualizarTimerAceite(c);
   desenharBotaoSom();
   if (c.status === "aguardando") esperaBase = {segundos: c.espera_segundos || 0, em: Date.now()};
   else esperaBase = null;
