@@ -2620,6 +2620,54 @@ def _vapid_subject() -> str:
     return "https://corridas-dg3u.onrender.com"
 
 
+def _token_push_motorista(motorista_id: str) -> str:
+    """Token assinado p/ o push daquele motorista entrar sem senha.
+
+    Assinado com o hash da senha dele (guardado no banco, estável mesmo
+    quando o Render reinicia e troca a SECRET_KEY). Vale 30 dias; trocar
+    a senha invalida os tokens antigos.
+    """
+    doc = _doc_motorista(motorista_id) or {}
+    senha_hash = ((doc.get("config") or {}).get("motorista") or {}).get("senha_hash", "")
+    if not senha_hash:
+        return ""
+    exp = int(time.time()) + 30 * 24 * 3600
+    base = f"{motorista_id}:{exp}"
+    assinatura = hmac.new(senha_hash.encode(), base.encode(),
+                          hashlib.sha256).hexdigest()
+    return f"{base}:{assinatura}"
+
+
+@app.route("/motorista/entrar-push")
+def motorista_entrar_push():
+    """Clique na notificação push: entra direto, sem digitar senha."""
+    token = str(request.args.get("token") or "")
+    destino = str(request.args.get("next") or "/motorista_admin")
+    if not destino.startswith("/motorista_admin"):
+        destino = "/motorista_admin"
+    partes = token.split(":")
+    if len(partes) == 3:
+        motorista_id, exp_txt, assinatura = partes
+        doc = _doc_motorista(motorista_id) or {}
+        motorista = (doc.get("config") or {}).get("motorista") or {}
+        senha_hash = motorista.get("senha_hash", "")
+        esperado = hmac.new(senha_hash.encode(),
+                            f"{motorista_id}:{exp_txt}".encode(),
+                            hashlib.sha256).hexdigest() if senha_hash else ""
+        try:
+            valido = bool(esperado) and int(exp_txt) > int(time.time()) \
+                and hmac.compare_digest(assinatura, esperado)
+        except ValueError:
+            valido = False
+        if valido:
+            session.permanent = True
+            session["motorista"] = (re.sub(r"\D", "", str(motorista.get("cpf") or ""))
+                                    or re.sub(r"\D", "", str(motorista.get("whatsapp") or "")))
+            session["motorista_id"] = motorista_id
+            return redirect(destino)
+    return redirect("/motorista/login")
+
+
 def _enviar_push_sync(papel, telefone, titulo, corpo, url="/", icone="",
                       ride_id=None, motorista_id=None) -> list:
     """Envia de verdade e devolve resultado por aparelho (p/ status/teste)."""
@@ -2633,6 +2681,11 @@ def _enviar_push_sync(papel, telefone, titulo, corpo, url="/", icone="",
     if not (pub and priv):
         print("[push] sem chaves VAPID", flush=True)
         return [{"ok": False, "erro": "sem chaves VAPID no servidor"}]
+    if papel == "motorista" and motorista_id:
+        token = _token_push_motorista(motorista_id)
+        if token:
+            url = ("/motorista/entrar-push?token=" + urllib.parse.quote(token)
+                   + "&next=" + urllib.parse.quote(url, safe=""))
     payload = json.dumps({
         "titulo": titulo, "corpo": corpo, "url": url,
         "icone": icone or "/static/icons/icon-192.png",
