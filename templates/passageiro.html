@@ -259,6 +259,18 @@ details.mensagem summary::-webkit-details-marker{display:none}
 }
 html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!important}
 .alca::after{content:"";position:absolute;left:10px;right:10px;top:8px;height:5px;border-radius:99px;background:#52525b}.folha{transition:flex-basis .18s ease}
+  .pag-linha{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:1px solid #e5e5e5;border-radius:16px;padding:16px;font-size:17px;font-weight:700;color:#111;text-align:left;cursor:pointer;margin:0 0 14px}
+  .pag-linha .pag-seta{margin-left:auto;font-size:22px;color:#111}
+  .pag-linha small{display:block;font-size:13px;font-weight:500;color:#777;margin-top:2px}
+  .painel-pag-fundo{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90;display:flex;align-items:flex-end}
+  .painel-pag{background:#f6f6f6;width:100%;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px 26px}
+  .painel-pag h2{margin:2px 4px 14px;font-size:22px}
+  .metodo-linha{display:flex;align-items:center;gap:14px;width:100%;background:#fff;border:0;border-radius:16px;padding:18px 16px;margin:0 0 10px;font-size:17px;font-weight:700;color:#111;text-align:left;cursor:pointer}
+  .metodo-linha small{display:block;font-size:13px;font-weight:500;color:#777;margin-top:3px}
+  .metodo-linha:disabled{opacity:.45}
+  .radio-pag{margin-left:auto;width:26px;height:26px;border-radius:50%;border:2px solid #bbb;flex:0 0 auto;position:relative}
+  .radio-pag.sel{border-color:#111;background:#111}
+  .radio-pag.sel::after{content:"";position:absolute;inset:6px;border-radius:50%;background:#fff}
 </style>
 </head>
 <body>
@@ -408,8 +420,7 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
 
       <div class="card" id="cardTarifa"></div>
 
-      <h2>Forma de pagamento</h2>
-      <div class="pag-grid" id="pagGrid"></div>
+      <button type="button" class="pag-linha" id="pagLinha"></button>
       <div class="caixa-pix oculto" id="caixaPixInfo">
         Pagando com Pix, o QR Code aparece aqui nesta tela quando o motorista gerar a cobrança. Você paga pelo seu banco e o motorista confirma — não precisa mandar comprovante no WhatsApp.
       </div>
@@ -447,6 +458,13 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
       </div>
       <div id="ativaConteudo"></div>
     </section>
+    <div id="painelPagamento" class="painel-pag-fundo oculto">
+      <div class="painel-pag">
+        <h2>Métodos de pagamento</h2>
+        <div id="metodosPagamento"></div>
+        <button type="button" class="btn-pill btn-cinza" id="btnFecharPainelPag">Fechar</button>
+      </div>
+    </div>
 
     <!-- REGISTRO DO PASSAGEIRO (primeiro acesso) -->
     <section id="view-registro" class="oculto">
@@ -1492,8 +1510,36 @@ async function abrirPasso2() {
   atualizarMensagem();
   mostrar("passo2");
 }
+function rotuloPagamento(nome) {
+  const p = PAGAMENTOS.find(x => x.nome === nome);
+  return p ? (p.rotulo || p.nome) : nome;
+}
+function linhaPagamentoHtml(nome) {
+  const p = PAGAMENTOS.find(x => x.nome === nome) || PAGAMENTOS[0];
+  return `${ICONES[p.icone]}<span>${p.rotulo || p.nome}<small>${p.hint}</small></span><span class="pag-seta">›</span>`;
+}
+let aoEscolherPagamento = null;
+function abrirPainelPagamento(selecionado, aoEscolher) {
+  aoEscolherPagamento = aoEscolher;
+  $("metodosPagamento").innerHTML = PAGAMENTOS.map(p => {
+    const ativo = p.ativo();
+    return `<button type="button" class="metodo-linha" data-metodo="${p.nome}" ${ativo ? "" : "disabled"}>
+      ${ICONES[p.icone]}<span>${p.rotulo || p.nome}<small>${ativo ? p.hint : p.hintOff}</small></span>
+      <span class="radio-pag ${selecionado === p.nome ? "sel" : ""}"></span></button>`;
+  }).join("");
+  $("metodosPagamento").querySelectorAll("[data-metodo]").forEach(b => b.onclick = () => {
+    $("painelPagamento").classList.add("oculto");
+    if (aoEscolherPagamento) aoEscolherPagamento(b.dataset.metodo);
+  });
+  $("painelPagamento").classList.remove("oculto");
+}
+$("btnFecharPainelPag").onclick = () => $("painelPagamento").classList.add("oculto");
+$("painelPagamento").addEventListener("click", e => {
+  if (e.target.id === "painelPagamento") $("painelPagamento").classList.add("oculto");
+});
 function desenharPagamento2() {
-  desenharPagGrid("pagGrid", pagamento, nome => {
+  $("pagLinha").innerHTML = linhaPagamentoHtml(pagamento);
+  $("pagLinha").onclick = () => abrirPainelPagamento(pagamento, nome => {
     pagamento = nome;
     desenharPagamento2();
     atualizarMensagem();
@@ -1976,10 +2022,8 @@ function mostrarAtiva(c) {
   }
   const encerrada = ["finalizada", "cancelada"].includes(c.status);
   if (!encerrada && c.pagamento !== "Mercado Pago") {
-    html += `<div class="card" id="formaPagamentoCard"><h2 style="margin-top:0">Forma de pagamento</h2>
-      <p class="sub">Escolha agora ou troque no final da corrida, antes de pagar.</p>
-      <div class="pag-grid" id="pagGridAtiva"></div>
-      <p class="erro-campo oculto" id="erroTrocarPagamento" style="margin-top:10px"></p></div>`;
+    html += `<button type="button" class="pag-linha" id="formaPagamentoCard">${linhaPagamentoHtml(c.pagamento)}</button>
+      <p class="erro-campo oculto" id="erroTrocarPagamento" style="margin:-6px 0 12px"></p>`;
   }
   if (["aceita", "aguardando", "em_andamento"].includes(c.status)) {
     if (c.mercadopago && c.mercadopago.status === "approved")
@@ -2040,8 +2084,8 @@ function mostrarAtiva(c) {
   $("ativaConteudo").innerHTML = html;
 
   if (c.status === "aguardando") desenharEspera(c);
-  const gridAtiva = $("pagGridAtiva");
-  if (gridAtiva) desenharPagGrid("pagGridAtiva", c.pagamento, async nome => {
+  const linhaAtiva = $("formaPagamentoCard");
+  if (linhaAtiva) linhaAtiva.onclick = () => abrirPainelPagamento(c.pagamento, async nome => {
     if (nome === c.pagamento) return;
     try {
       const r = await (await fetch(`/api/corridas/${c.id}/pagamento`, {method: "POST",
