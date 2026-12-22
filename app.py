@@ -2412,7 +2412,7 @@ def config_admin(cfg: dict) -> dict:
             "failure_url": mp.get("failure_url") or DEFAULT_CONFIG["mercadopago"]["failure_url"],
             "parcelas": 1,
         },
-        "financeiro": cfg["financeiro"],
+        "financeiro": {**cfg["financeiro"], **{f"taxa_mp_{m}_percent": round(t["taxa_mp"]*100/t["valor_bruto"],2) for t in listar_transacoes_mp() if t.get("valor_bruto") for m in [t.get("metodo")] if m in ("pix","credit_card","debit_card")}},
         "dinamico": {
             "ativo": bool((cfg.get("dinamico") or {}).get("ativo")),
             "faixas": (cfg.get("dinamico") or {}).get("faixas") or [],
@@ -4560,7 +4560,7 @@ def _parse_txt_mercadopago(texto: str) -> dict:
         "public_key": campos.get("public_key", ""),
         "refresh_token": campos.get("refresh_token", ""),
         "user_id": campos.get("user_id", ""),
-        "expiracao": campos.get("expiracao") or campos.get("expires_at") or campos.get("expiration") or "",
+        "expiracao": campos.get("expiracao") or campos.get("expires_at") or campos.get("expiration") or ((agora() + timedelta(seconds=int(float(campos["expires_in"])))).strftime("%Y-%m-%d %H:%M:%S") if campos.get("expires_in") else ""),
     }
 
 
