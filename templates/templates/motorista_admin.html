@@ -202,6 +202,7 @@ input[type=month].campo-input{color-scheme:dark}
 .leaflet-container{background:#1a1a1c;font-family:inherit}
 .leaflet-control-attribution{font-size:9px!important;background:rgba(12,12,13,.78)!important;color:#a1a1aa!important}
 html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!important}
+#statusPush,#msgPush{overflow-wrap:anywhere;word-break:break-word;max-width:100%}
 </style>
 </head>
 <body>
@@ -2250,7 +2251,6 @@ async function carregarStatusPush() {
     $("statusPush").textContent = r.assinaturas
       ? `✅ Assinado de verdade no servidor: ${r.assinaturas} aparelho(s) recebendo corrida nova.`
       : "⚠️ Nenhum aparelho assinado ainda: toque em Ativar notificações neste aparelho.";
-    if (r.ultimos_resultados && r.ultimos_resultados.length) $("statusPush").textContent += " Último envio: " + JSON.stringify(r.ultimos_resultados);
   } catch (e) {}
 }
 $("btnPushTeste").onclick = async () => {
