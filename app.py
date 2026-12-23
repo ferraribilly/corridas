@@ -734,6 +734,8 @@ _INDICE_UNICO_POR_COLECAO = {
     "transacoes_mp": "id", "google_consumo": "id",
     "cloudinary_consumo": "id", "push_assinaturas": "endpoint",
     "motoristas": "id", "cobrancas": "id",
+    "enderecos_salvos": "chave", "ativacoes": "compra_id",
+    "vio_webhooks": "id", "app_logs": "id",
 }
 _indices_prontos: set = set()
 
@@ -3959,6 +3961,18 @@ cadastre-se como motorista e comece a receber corridas direto no seu celular.</p
 <p>Funciona no celular como app, com ícone na tela inicial. Passageiro e motorista separados, cada um no seu painel.</p></div>
 </div>
 
+<h2>Plano do seu app</h2>
+<div class="grid">
+<div class="card"><div class="ico">🆓</div><h3>Gratuito</h3>
+<p>Seu app roda no plano gratuito: sem mensalidade de servidor pra você.</p></div>
+<div class="card"><div class="ico">💾</div><h3>512 MB de memória</h3>
+<p>Memória do servidor onde seu aplicativo fica hospedado.</p></div>
+<div class="card"><div class="ico">⏱️</div><h3>750 horas por mês</h3>
+<p>Horas de funcionamento incluídas todo mês no plano gratuito.</p></div>
+<div class="card"><div class="ico">🟢</div><h3>Sempre acordado</h3>
+<p>Monitoramento mantém seu app acordado e pronto pra receber corrida a qualquer hora.</p></div>
+</div>
+
 <h2>Como funciona a ativação</h2>
 <div class="passo"><div class="n">1</div><div><h3>Compre aqui nesta página</h3>
 <p>Preencha nome e WhatsApp e pague pelo Mercado Pago, no Pix ou cartão.</p></div></div>
@@ -4760,7 +4774,10 @@ def api_criar_corrida():
                 _texto = str(_ponto.get("texto") or "").strip()
                 if not _texto or _ponto.get("lat") is None:
                     continue
-                _chave = re.sub(r"\s+", " ", _texto.lower())
+                _sem_acento = "".join(
+                    c for c in unicodedata.normalize("NFKD", _texto.lower())
+                    if not unicodedata.combining(c))
+                _chave = re.sub(r"[^a-z0-9]+", " ", _sem_acento).strip()
                 _col_end.update_one(
                     {"chave": _chave},
                     {"$set": {"chave": _chave, "endereco": _texto,
