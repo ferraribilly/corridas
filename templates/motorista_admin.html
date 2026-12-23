@@ -232,7 +232,7 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
 
 <main class="conteudo">
   <!-- MENU -->
-  <section id="view-menu">
+  <section id="view-menu" class="oculto">
     <div id="alertaMotoristaBox"></div>
     <div class="card" id="cardPush" style="margin-bottom:14px"><h2>🔔 Notificações</h2><p class="sub" id="textoPush">Receba aviso de corrida nova com foto e dados do passageiro, mesmo com o app fechado. Tocando no aviso, abre direto no card Corridas.</p><button class="btn-pill btn-amarelo" id="btnPush" type="button">Ativar notificações</button><button class="btn-pill btn-cinza" id="btnPushTeste" type="button" style="margin-top:10px">Testar notificação</button><p class="sub" id="statusPush" style="margin-top:10px"></p><p class="msg oculto" id="msgPush"></p></div>
     <div class="menu-lista">
@@ -403,7 +403,7 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
   </section>
 
   <!-- CORRIDAS + RELATÓRIO -->
-  <section id="view-corridas" class="oculto">
+  <section id="view-corridas">
     <div class="abas" id="abas">
       <button class="aba sel-amarelo" data-aba="solicitadas" type="button">Solicitadas</button>
       <button class="aba" data-aba="finalizadas" type="button">Finalizadas</button>
@@ -1048,6 +1048,8 @@ function mostrarSecao(secao) {
   if (secao === "financeiro") carregarRelatorio();
 }
 document.querySelectorAll("[data-secao]").forEach(b => b.onclick = () => mostrarSecao(b.dataset.secao));
+// Abre direto em Corridas, sem esperar o resto da pagina.
+mostrarSecao(new URLSearchParams(location.search).get("secao") || "corridas");
 // ---------- logs do app ----------
 let LOGS_TEXTO = "";
 function fmtDataLog(iso) {
