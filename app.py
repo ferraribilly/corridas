@@ -3687,6 +3687,16 @@ def api_ativacao_comprar():
     try:
         with urllib.request.urlopen(req, timeout=20) as resp:
             corpo = json.loads(resp.read().decode() or "{}")
+    except urllib.error.HTTPError as exc:
+        detalhe = ""
+        try:
+            corpo_erro = json.loads(exc.read().decode() or "{}")
+            detalhe = str(corpo_erro.get("message") or corpo_erro.get("error") or "")
+        except Exception:
+            pass
+        return jsonify({"ok": False, "erro":
+            "Mercado Pago recusou (" + str(exc.code) + ")"
+            + (": " + detalhe if detalhe else "")}), 502
     except Exception:
         return jsonify({"ok": False, "erro": "Não consegui abrir o pagamento agora."}), 502
     link = corpo.get("init_point") or ""
