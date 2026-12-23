@@ -3692,6 +3692,155 @@ def api_ativacao_status(compra_id):
     return jsonify({"ok": True, "status": "approved", "chave": chave})
 
 
+
+def _api_json(url, token, metodo="GET", corpo=None, cabecalhos=None):
+    dados = json.dumps(corpo).encode() if corpo is not None else None
+    headers = {"Authorization": "Bearer " + token,
+               "Content-Type": "application/json",
+               "Accept": "application/vnd.github+json",
+               "User-Agent": "corridas-ativacao"}
+    if cabecalhos:
+        headers.update(cabecalhos)
+    req = urllib.request.Request(url, data=dados, method=metodo, headers=headers)
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        texto = resp.read().decode() or "{}"
+        return resp.status, json.loads(texto)
+
+
+def _slug_empresa(nome):
+    texto = unicodedata.normalize("NFKD", str(nome or ""))
+    texto = "".join(c for c in texto if not unicodedata.combining(c)).lower()
+    texto = re.sub(r"[^a-z0-9]+", "-", texto).strip("-")
+    return texto[:40] or "corridas"
+
+
+@app.route("/api/ativacao/criar-app", methods=["POST"])
+def api_ativacao_criar_app():
+    """Comprador aprovado: nome da empresa + logo -> repo novo (copia do
+    corridas, original intocado) com nome/logo trocados + servico Render."""
+    compra_id = str(request.form.get("compra_id") or "").strip()
+    empresa = str(request.form.get("empresa") or "").strip()
+    if not compra_id or not empresa:
+        return jsonify({"ok": False, "erro": "Informe o nome da empresa."}), 400
+    col = _colecao_nome("ativacoes")
+    doc = col.find_one({"compra_id": compra_id}) if col is not None else None
+    if not doc or doc.get("status") != "approved":
+        return jsonify({"ok": False, "erro": "Pagamento ainda não aprovado."}), 400
+    if doc.get("app_url"):
+        return jsonify({"ok": True, "app_url": doc["app_url"],
+                        "repo": doc.get("repo", "")})
+    logo192 = request.files.get("logo192")
+    logo512 = request.files.get("logo512")
+    if not logo192 or not logo512:
+        return jsonify({"ok": False,
+                        "erro": "Envie a logo 192x192 e a 512x512."}), 400
+    logo192_b64 = base64.b64encode(logo192.read()).decode()
+    logo512_b64 = base64.b64encode(logo512.read()).decode()
+    gh_token = (os.getenv("GITHUB_API") or os.getenv("GITHUB_TOKEN") or "").strip()
+    if not gh_token:
+        return jsonify({"ok": False,
+                        "erro": "GITHUB_API não está no ambiente do servidor."}), 503
+    dono = os.getenv("GITHUB_DONO") or "ferraribilly"
+    repo_origem = os.getenv("GITHUB_REPO_ORIGEM") or "corridas"
+    repo_novo = "corridas-" + _slug_empresa(empresa)
+    try:
+        # 1) cria repositorio NOVO (o original nao e tocado)
+        try:
+            _api_json("https://api.github.com/user/repos", gh_token, "POST",
+                      {"name": repo_novo, "private": True,
+                       "description": "App de corridas - " + empresa})
+        except urllib.error.HTTPError as e:
+            if e.code != 422:  # 422 = ja existe
+                raise
+        # 2) copia os arquivos do repo origem
+        _, ref = _api_json(
+            f"https://api.github.com/repos/{dono}/{repo_origem}/git/ref/heads/main",
+            gh_token)
+        _, arvore = _api_json(
+            f"https://api.github.com/repos/{dono}/{repo_origem}/git/trees/"
+            f"{ref['object']['sha']}?recursive=1", gh_token)
+        itens = []
+        for item in arvore.get("tree") or []:
+            if item.get("type") != "blob":
+                continue
+            caminho = item["path"]
+            _, blob = _api_json(
+                f"https://api.github.com/repos/{dono}/{repo_origem}/git/blobs/{item['sha']}",
+                gh_token)
+            conteudo = base64.b64decode(blob.get("content") or "")
+            if caminho.endswith("static/icons/icon-192.png"):
+                conteudo = base64.b64decode(logo192_b64)
+            elif caminho.endswith("static/icons/icon-512.png"):
+                conteudo = base64.b64decode(logo512_b64)
+            elif caminho.rsplit(".", 1)[-1].lower() in (
+                    "py", "html", "json", "txt", "md", "js", "css"):
+                try:
+                    texto = conteudo.decode("utf-8")
+                    texto = texto.replace("OLIVEIRA MOB (019)", empresa)
+                    texto = texto.replace("OLIVEIRA MOB", empresa)
+                    conteudo = texto.encode("utf-8")
+                except UnicodeDecodeError:
+                    pass
+            _, novo_blob = _api_json(
+                f"https://api.github.com/repos/{dono}/{repo_novo}/git/blobs",
+                gh_token, "POST",
+                {"content": base64.b64encode(conteudo).decode(),
+                 "encoding": "base64"})
+            itens.append({"path": caminho, "mode": "100644",
+                          "type": "blob", "sha": novo_blob["sha"]})
+        _, nova_arvore = _api_json(
+            f"https://api.github.com/repos/{dono}/{repo_novo}/git/trees",
+            gh_token, "POST", {"tree": itens})
+        _, commit = _api_json(
+            f"https://api.github.com/repos/{dono}/{repo_novo}/git/commits",
+            gh_token, "POST",
+            {"message": "App de corridas - " + empresa,
+             "tree": nova_arvore["sha"]})
+        try:
+            _api_json(f"https://api.github.com/repos/{dono}/{repo_novo}/git/refs",
+                      gh_token, "POST",
+                      {"ref": "refs/heads/main", "sha": commit["sha"]})
+        except urllib.error.HTTPError:
+            _api_json(f"https://api.github.com/repos/{dono}/{repo_novo}/git/refs/heads/main",
+                      gh_token, "PATCH", {"sha": commit["sha"], "force": True})
+    except Exception as exc:
+        return jsonify({"ok": False,
+                        "erro": f"Não consegui criar o repositório: {exc}"}), 502
+    repo_url = f"https://github.com/{dono}/{repo_novo}"
+    app_url = ""
+    chaves_render = [c.strip() for c in
+                     (os.getenv("RENDER_API_KEYS") or "").split(",") if c.strip()]
+    unica = (os.getenv("RENDER_API_KEY") or os.getenv("RENDER_API") or "").strip()
+    if unica and unica not in chaves_render:
+        chaves_render.append(unica)
+    for render_token in chaves_render:
+        if app_url:
+            break
+        try:
+            _, donos = _api_json("https://api.render.com/v1/owners", render_token)
+            owner_id = (donos[0].get("owner") or {}).get("id") if donos else ""
+            _, servico = _api_json("https://api.render.com/v1/services",
+                                   render_token, "POST", {
+                "type": "web_service", "name": repo_novo, "ownerId": owner_id,
+                "repo": repo_url, "branch": "main", "autoDeploy": "yes",
+                "serviceDetails": {
+                    "runtime": "python", "plan": "free", "region": "oregon",
+                    "envSpecificDetails": {
+                        "buildCommand": "pip install -r requirements.txt",
+                        "startCommand": "gunicorn app:app"}}})
+            app_url = ((servico.get("service") or {}).get("serviceDetails") or {}).get("url") or ""
+        except Exception:
+            continue
+    if col is not None:
+        col.update_one({"compra_id": compra_id},
+                       {"$set": {"empresa": empresa, "repo": repo_url,
+                                 "app_url": app_url}})
+    return jsonify({"ok": True, "repo": repo_url, "app_url": app_url,
+                    "mensagem": ("App criado!" if app_url else
+                                 "Repositório criado. Render ainda não subiu — "
+                                 "confira a chave da API do Render no ambiente.")})
+
+
 ATIVACAO_HTML = """<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Comprar ativação — App de Corridas do Motorista</title>
@@ -3787,7 +3936,18 @@ cadastre-se como motorista e comece a receber corridas direto no seu celular.</p
 <div class="chave" id="chave"></div>
 <button onclick="copiar()">Copiar chave</button>
 <p class="unico" style="margin-top:12px">Guarde essa chave. Depois é só colar ela no
-<a href="/motorista/registro">registro do motorista</a>.</p></div>
+<a href="/motorista/registro">registro do motorista</a>.</p>
+<h2 style="text-align:left">Monte seu app</h2>
+<p class="unico" style="text-align:left">Nome da sua empresa e sua logo.
+A logo precisa ser PNG nos tamanhos <b>192x192</b> e <b>512x512</b> —
+é o tamanho que o manifest exige pra instalar como aplicativo.</p>
+<input id="empresa" placeholder="Nome da sua empresa">
+<label class="unico" style="display:block;text-align:left;margin-top:12px">Logo 192x192 (PNG)</label>
+<input id="logo192" type="file" accept="image/png">
+<label class="unico" style="display:block;text-align:left;margin-top:12px">Logo 512x512 (PNG)</label>
+<input id="logo512" type="file" accept="image/png">
+<button id="btnApp" onclick="criarApp()">Criar meu app</button>
+<p id="msgApp"></p></div>
 <p id="msg"></p>
 </div>
 <p class="rodape">Ativação do app de corridas do motorista.<br>
@@ -3820,6 +3980,20 @@ async function vigiar(){
     }
   }catch(e){}
   setTimeout(vigiar,4000);
+}
+async function criarApp(){
+  const f=new FormData();
+  f.append("compra_id",compra);
+  f.append("empresa",$("empresa").value);
+  if($("logo192").files[0])f.append("logo192",$("logo192").files[0]);
+  if($("logo512").files[0])f.append("logo512",$("logo512").files[0]);
+  $("btnApp").disabled=true;
+  $("msgApp").textContent="Criando seu app… isso leva um pouquinho, não saia desta tela.";
+  try{
+    const r=await(await fetch("/api/ativacao/criar-app",{method:"POST",body:f})).json();
+    if(!r.ok){$("msgApp").textContent="❌ "+(r.erro||"Erro.");$("btnApp").disabled=false;return;}
+    $("msgApp").innerHTML="✅ "+r.mensagem+(r.app_url?'<br>Seu app: <a href="'+r.app_url+'" target="_blank">'+r.app_url+"</a>":"");
+  }catch(e){$("msgApp").textContent="❌ Sem conexão. Tente de novo.";$("btnApp").disabled=false;}
 }
 function copiar(){navigator.clipboard&&navigator.clipboard.writeText($("chave").textContent);
   $("msg").textContent="✅ Chave copiada.";}
