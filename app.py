@@ -3500,7 +3500,8 @@ def api_motorista_vio_ler():
                 return exc.code, {}
     try:
         status_http, corpo = _vio_chamar("POST", "https://vio.api.br/api/qrcode/read",
-                                         {"image": imagem})
+                                         {"image": imagem, "include_photo_base64": True,
+                                          "include_photo": True})
     except Exception:
         return jsonify({"ok": False, "erro": "Sem conexão com a Vio agora. Tente de novo."}), 502
     if status_http in (401, 403):
