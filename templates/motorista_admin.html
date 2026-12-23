@@ -1027,7 +1027,6 @@ $("btnSom").onclick = () => {
   if (!somLigado && _somAudio) { _somAudio.pause(); _somAudio.currentTime = 0; }
   localStorage.setItem("somAdmin", somLigado ? "on" : "off");
   desenharSom();
-  if (somLigado) tocar(1);
 };
 
 // ---------- navegação: menu abre só a sua tela ----------
@@ -2344,7 +2343,7 @@ async function assinarPush() {
   if (r.ok) { $("textoPush").textContent = "✅ Notificações ativadas neste aparelho: corrida nova avisa com foto e dados do passageiro, mesmo com o app fechado."; $("btnPush").textContent = "Notificações ativadas ✓"; }
   return r.ok;
 }
-$("btnPush").onclick = assinarPush;
+$("btnPush").onclick = () => assinarPush().catch(e => msg("msgPush", "Erro ao ativar: " + (e && e.message || e), false));
 async function carregarStatusPush() {
   try {
     const r = await api("/api/push/status?papel=motorista");
@@ -2354,7 +2353,7 @@ async function carregarStatusPush() {
   } catch (e) {}
 }
 $("btnPushTeste").onclick = async () => {
-  await assinarPush();
+  try { await assinarPush(); } catch (e) { msg("msgPush", "Erro ao ativar: " + (e && e.message || e), false); return; }
   const r = await postJson("/api/push/testar", {papel: "motorista"});
   msg("msgPush", r.ok ? "✅ Teste enviado: a notificação deve aparecer agora, mesmo com o app fechado."
                       : ((r.erro || "Teste não chegou.") + " Detalhe: " + JSON.stringify(r.resultados || [])), !!r.ok);

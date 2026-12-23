@@ -1,7 +1,7 @@
 // Corridas — service worker do PWA (um app só).
 // Rede primeiro: tela sempre atualizada, sem piscar versão velha.
 // Cache só como reserva se a internet cair. APIs nunca entram no cache.
-const CACHE = "corridas-v21-pwa-instalar";
+const CACHE = "corridas-v22-push-som";
 const RESERVA = ["/", "/manifest.json", "/static/icons/icon-192.png", "/static/icons/icon-512.png"];
 self.addEventListener("install", ev => {
   // Um arquivo da reserva falhando nao pode matar a instalacao do app:
