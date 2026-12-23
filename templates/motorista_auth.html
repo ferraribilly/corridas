@@ -306,7 +306,8 @@ $("formAuth").addEventListener("submit", async ev => {
 });
 </script>
 
-<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js", {scope: "/"}).catch(() => {});<script>
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js", {scope: "/"}).catch(() => {});</script>
+<script>
 (function(){
   var campo=document.getElementById("chaveAtivacao");
   var msg=document.getElementById("chaveMsg");
@@ -333,7 +334,6 @@ $("formAuth").addEventListener("submit", async ev => {
     clearTimeout(timer);timer=setTimeout(verificar,700);});
   campo.addEventListener("blur",verificar);
 })();
-</script>
 </script>
 </body>
 </html>
