@@ -4119,6 +4119,43 @@ def api_motorista_registro():
         if _placa_norm((outro.get("veiculo") or {}).get("placa")) == _placa_norm(placa) \
                 and (outro.get("motorista") or {}).get("senha_hash") and doc["id"] != novo_id:
             return jsonify({"ok": False, "erro": "Esta placa já está cadastrada para outro motorista."}), 409
+    # Irregularidade no documento barra o registro: CNH vencida/suspensa/
+    # cassada e CRLV de exercicio vencido nao registram.
+    def _vio_doc(campo):
+        try:
+            v = json.loads(str(form.get(campo) or "{}"))
+            return v if isinstance(v, dict) else {}
+        except Exception:
+            return {}
+    def _campo_doc(doc, trechos):
+        for k, v in (doc or {}).items():
+            kk = "".join(c for c in unicodedata.normalize("NFKD", str(k).lower())
+                         if not unicodedata.combining(c))
+            if any(t in kk for t in trechos) and str(v).strip():
+                return str(v).strip()
+        return ""
+    _cnh = _vio_doc("vio_cnh")
+    _validade = _campo_doc(_cnh, ["validade", "vencimento"])
+    _m = re.search(r"(\d{2})[/-](\d{2})[/-](\d{4})", _validade)
+    if _m:
+        try:
+            _venc = datetime(int(_m.group(3)), int(_m.group(2)),
+                             int(_m.group(1)), tzinfo=timezone.utc)
+            if _venc < datetime.now(timezone.utc):
+                return jsonify({"ok": False, "erro":
+                    f"CNH vencida em {_validade}. Renove a habilitação para se registrar."}), 400
+        except ValueError:
+            pass
+    _situacao = _campo_doc(_cnh, ["situacao", "status"]).lower()
+    if any(t in _situacao for t in ("suspens", "cassad", "vencid", "irregular")):
+        return jsonify({"ok": False, "erro":
+            "CNH com irregularidade (" + _situacao + "). Regularize para se registrar."}), 400
+    _crlv = _vio_doc("vio_crlv")
+    _exercicio = _campo_doc(_crlv, ["exercicio", "ano exercicio", "licenciamento"])
+    _ano_ex = re.search(r"(20\d{2})", _exercicio)
+    if _ano_ex and int(_ano_ex.group(1)) < datetime.now(timezone.utc).year:
+        return jsonify({"ok": False, "erro":
+            f"CRLV do exercício {_ano_ex.group(1)} vencido. Licencie o veículo para se registrar."}), 400
     foto_nome = foto_url = perfil_nome = perfil_url = ""
     for campo, nome_local in (("foto_veiculo", f"foto-veiculo-{novo_id}.jpg"),
                               ("foto_perfil", f"foto-perfil-{novo_id}.jpg")):
