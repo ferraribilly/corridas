@@ -3699,37 +3699,99 @@ ATIVACAO_HTML = """<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"
 <meta property="og:title" content="Comprar ativação — App de Corridas do Motorista">
 <meta property="og:description" content="Ative seu app de corridas: pague e receba a chave de ativação na hora. Sem validade, pagamento único.">
 <meta property="og:type" content="website">
-<style>body{background:#0b0b0d;color:#fff;font-family:system-ui;margin:0;padding:20px}
-.card{max-width:520px;margin:30px auto;background:#15171c;border:1px solid #262a33;border-radius:18px;padding:22px}
-h1{font-size:24px;margin:0 0 6px}.sub{color:#9aa3b2;font-size:14px;line-height:1.5}
-.preco{font-size:38px;font-weight:800;color:#ffd400;margin:16px 0 2px}
-input{width:100%;box-sizing:border-box;background:#0c0e12;border:1px solid #2c3242;color:#fff;
-border-radius:12px;padding:14px;font-size:16px;margin-top:10px}
-button{width:100%;margin-top:16px;background:#ffd400;color:#111;border:0;border-radius:13px;
-padding:16px;font-size:17px;font-weight:800;cursor:pointer}
-button:disabled{opacity:.5}.chave{background:#0c0e12;border:1.8px dashed #57c46a;border-radius:14px;
-padding:18px;text-align:center;font-family:monospace;font-size:19px;font-weight:700;word-break:break-all;margin-top:16px}
-#msg{color:#9aa3b2;font-size:14px;margin-top:14px;line-height:1.5}
-a{color:#ffd400}</style></head><body><div class="card">
-<div style="text-align:center;font-size:52px">🚕</div>
-<h1 style="text-align:center">Comprar ativação do app</h1>
-<p class="sub" style="text-align:center">Ative seu <b>app de corridas de motorista</b> e comece a trabalhar.
-Pague e receba sua <b>chave de ativação aqui nesta tela</b>, sem sair dela.</p>
-<p class="sub">✓ Chave gerada na hora que o pagamento aprova<br>
-✓ Sem validade — pagou uma vez, é sua<br>
-✓ Pode usar quantas vezes quiser no registro<br>
-✓ Pagamento seguro via Mercado Pago (Pix ou cartão)</p>
+<style>
+*{box-sizing:border-box}body{background:#070708;color:#fff;font-family:system-ui;margin:0}
+.topo{background:linear-gradient(180deg,#1a1a05,#070708);padding:38px 20px 8px;text-align:center}
+.topo .carro{font-size:64px;line-height:1}
+.topo h1{font-size:31px;margin:14px 0 8px;line-height:1.15}
+.topo h1 b{color:#ffd400}
+.topo p{color:#aab2c0;font-size:16px;line-height:1.55;max-width:560px;margin:0 auto}
+.wrap{max-width:640px;margin:0 auto;padding:18px 16px 44px}
+h2{font-size:20px;margin:30px 0 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+.card{background:#14161b;border:1px solid #262a33;border-radius:18px;padding:18px}
+.card .ico{font-size:30px}
+.card h3{margin:10px 0 6px;font-size:16.5px}
+.card p{margin:0;color:#9aa3b2;font-size:14px;line-height:1.55}
+.passo{display:flex;gap:14px;background:#14161b;border:1px solid #262a33;border-radius:18px;padding:16px;margin-bottom:12px}
+.passo .n{flex:0 0 38px;height:38px;border-radius:50%;background:#ffd400;color:#111;font-weight:800;
+ display:flex;align-items:center;justify-content:center;font-size:18px}
+.passo h3{margin:2px 0 4px;font-size:16px}
+.passo p{margin:0;color:#9aa3b2;font-size:14px;line-height:1.55}
+.compra{background:linear-gradient(180deg,#1c1a08,#14161b);border:1.5px solid #ffd400;
+ border-radius:20px;padding:24px 20px;margin-top:30px;text-align:center}
+.compra .preco{font-size:52px;font-weight:800;color:#ffd400;line-height:1}
+.compra .unico{color:#9aa3b2;font-size:14px;margin:8px 0 4px}
+.compra ul{text-align:left;color:#cfd6e2;font-size:15px;line-height:1.9;margin:14px 6px;padding-left:22px}
+input{width:100%;background:#0c0e12;border:1px solid #2c3242;color:#fff;border-radius:12px;
+ padding:15px;font-size:16px;margin-top:10px}
+button{width:100%;margin-top:16px;background:#ffd400;color:#111;border:0;border-radius:14px;
+ padding:17px;font-size:18px;font-weight:800;cursor:pointer}
+button:disabled{opacity:.5}
+.chave{background:#0c0e12;border:1.8px dashed #57c46a;border-radius:14px;padding:18px;text-align:center;
+ font-family:monospace;font-size:19px;font-weight:700;word-break:break-all;margin-top:16px}
+#msg{color:#aab2c0;font-size:14.5px;margin-top:14px;line-height:1.55}
+a{color:#ffd400}
+.rodape{text-align:center;color:#6b7382;font-size:12.5px;margin-top:28px;line-height:1.6}
+</style></head><body>
+<div class="topo">
+<div class="carro">🚕</div>
+<h1>Seu app de corridas,<br><b>com a sua marca</b></h1>
+<p>Saia das plataformas que ficam com o seu lucro. Ative o sistema,
+cadastre-se como motorista e comece a receber corridas direto no seu celular.</p>
+</div>
+<div class="wrap">
+<h2>O que o sistema tem</h2>
+<div class="grid">
+<div class="card"><div class="ico">🗺️</div><h3>Mapa em tempo real</h3>
+<p>Passageiro pede, você vê no mapa onde ele está, a rota, a distância e o valor estimado antes de aceitar.</p></div>
+<div class="card"><div class="ico">💳</div><h3>Pagamento online seguro</h3>
+<p>Pix e cartão pelo Mercado Pago, com confirmação automática no app. Também aceita Pix próprio, dinheiro e maquininha.</p></div>
+<div class="card"><div class="ico">🪪</div><h3>Cadastro verificado</h3>
+<p>Registro com leitura oficial do QR Code da CNH e do CRLV. Nome, foto e dados do carro vêm do documento.</p></div>
+<div class="card"><div class="ico">🔔</div><h3>Aviso de corrida nova</h3>
+<p>Notificação no celular quando chega corrida e quando o pagamento confirma. Você não perde corrida.</p></div>
+<div class="card"><div class="ico">👥</div><h3>Equipe de motoristas</h3>
+<p>Convide outros motoristas, cada um com seu cadastro, e acompanhe o faturamento da equipe.</p></div>
+<div class="card"><div class="ico">📊</div><h3>Financeiro e relatórios</h3>
+<p>Quanto você fez no dia, na semana e no mês, taxas separadas e relatório pronto pra declarar.</p></div>
+<div class="card"><div class="ico">💬</div><h3>WhatsApp com o passageiro</h3>
+<p>Depois que você aceita, botão direto pro WhatsApp do passageiro — e ele fala com você também.</p></div>
+<div class="card"><div class="ico">📱</div><h3>Instala como aplicativo</h3>
+<p>Funciona no celular como app, com ícone na tela inicial. Passageiro e motorista separados, cada um no seu painel.</p></div>
+</div>
+
+<h2>Como funciona a ativação</h2>
+<div class="passo"><div class="n">1</div><div><h3>Compre aqui nesta página</h3>
+<p>Preencha nome e WhatsApp e pague pelo Mercado Pago, no Pix ou cartão.</p></div></div>
+<div class="passo"><div class="n">2</div><div><h3>Receba sua chave na hora</h3>
+<p>Assim que o pagamento aprova, a chave de ativação aparece aqui nesta tela. Não saia dela.</p></div></div>
+<div class="passo"><div class="n">3</div><div><h3>Cole a chave no registro</h3>
+<p>No registro do motorista, cole a chave, envie CNH e CRLV e pronto: você já está trabalhando.</p></div></div>
+
+<div class="compra">
 <div class="preco" id="preco">R$ 0,50</div>
-<p class="sub">pagamento único via Mercado Pago</p>
+<p class="unico">pagamento único · sem mensalidade da ativação</p>
+<ul>
+<li>Chave gerada na hora que o pagamento aprova</li>
+<li>Sem validade — pagou uma vez, é sua</li>
+<li>Pode usar quantas vezes quiser no registro</li>
+<li>Pagamento seguro via Mercado Pago</li>
+</ul>
 <input id="nome" placeholder="Seu nome">
 <input id="whatsapp" placeholder="WhatsApp com DDD" inputmode="tel">
 <button id="btn" onclick="comprar()">Comprar ativação</button>
 <div id="chaveBox" style="display:none">
 <div class="chave" id="chave"></div>
 <button onclick="copiar()">Copiar chave</button>
-<p class="sub" style="margin-top:12px">Guarde essa chave. Depois é só colar ela no
+<p class="unico" style="margin-top:12px">Guarde essa chave. Depois é só colar ela no
 <a href="/motorista/registro">registro do motorista</a>.</p></div>
-<p id="msg"></p></div>
+<p id="msg"></p>
+</div>
+<p class="rodape">Ativação do app de corridas do motorista.<br>
+Pagamento processado pelo Mercado Pago.</p>
+</div>
 <script>
 const $=id=>document.getElementById(id);
 let compra=new URLSearchParams(location.search).get("compra")||"";
