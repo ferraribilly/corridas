@@ -3650,6 +3650,14 @@ def som_arquivo(nome):
         return jsonify({"ok": False}), 404
     return Response(base64.b64decode(sons[nome]), mimetype="audio/mpeg")
 
+@app.route("/ativacao/sucesso")
+def ativacao_sucesso():
+    pagina = ativacao_tela()
+    return pagina.replace(
+        "<script>\nconst $=",
+        "<script>window.__SUCESSO__=true;</script><script>\nconst $=", 1)
+
+
 @app.route("/ativacao")
 def ativacao_tela():
     def _fmt(v):
@@ -3681,7 +3689,7 @@ def api_ativacao_comprar():
                    "quantity": 1, "currency_id": "BRL",
                    "unit_price": round(preco, 2)}],
         "external_reference": compra_id,
-        "back_urls": {"success": base + "/ativacao?compra=" + compra_id,
+        "back_urls": {"success": base + "/ativacao/sucesso?compra=" + compra_id,
                       "failure": base + "/ativacao?compra=" + compra_id,
                       "pending": base + "/ativacao?compra=" + compra_id},
         "auto_return": "approved",
@@ -4233,6 +4241,11 @@ function mostrarMonte(){
 }
 function copiar(){navigator.clipboard&&navigator.clipboard.writeText($("chave").textContent);
   $("msg").textContent="✅ Chave copiada.";}
+if(window.__SUCESSO__){
+  $("btn").style.display="none";$("btnCartao").style.display="none";
+  $("nome").style.display="none";$("whatsapp").style.display="none";
+  $("preco").style.display="none";
+}
 if(compra){$("msg").textContent="Conferindo seu pagamento… não saia desta tela.";vigiar();}
 </script></body></html>"""
 
