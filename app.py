@@ -4026,7 +4026,7 @@ ATIVACAO_HTML = """<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"
 .topo{background:linear-gradient(180deg,#1a1a05,#070708);padding:38px 20px 8px;text-align:center}
 .topo .carro{font-size:64px;line-height:1}
 .topo h1{font-size:31px;margin:14px 0 8px;line-height:1.15}
-.topo h1 b{color:#ffd400}
+.topo h1 b{color:#22c55e}
 .topo p{color:#aab2c0;font-size:16px;line-height:1.55;max-width:560px;margin:0 auto}
 .wrap{max-width:640px;margin:0 auto;padding:18px 16px 44px}
 h2{font-size:20px;margin:30px 0 12px}
@@ -4037,24 +4037,24 @@ h2{font-size:20px;margin:30px 0 12px}
 .card h3{margin:10px 0 6px;font-size:16.5px}
 .card p{margin:0;color:#9aa3b2;font-size:14px;line-height:1.55}
 .passo{display:flex;gap:14px;background:#14161b;border:1px solid #262a33;border-radius:18px;padding:16px;margin-bottom:12px}
-.passo .n{flex:0 0 38px;height:38px;border-radius:50%;background:#ffd400;color:#111;font-weight:800;
+.passo .n{flex:0 0 38px;height:38px;border-radius:50%;background:#22c55e;color:#fff;font-weight:800;
  display:flex;align-items:center;justify-content:center;font-size:18px}
 .passo h3{margin:2px 0 4px;font-size:16px}
 .passo p{margin:0;color:#9aa3b2;font-size:14px;line-height:1.55}
-.compra{background:linear-gradient(180deg,#1c1a08,#14161b);border:1.5px solid #ffd400;
+.compra{background:linear-gradient(180deg,#1c1a08,#14161b);border:1.5px solid #22c55e;
  border-radius:20px;padding:24px 20px;margin-top:30px;text-align:center}
-.compra .preco{font-size:52px;font-weight:800;color:#ffd400;line-height:1}
+.compra .preco{font-size:52px;font-weight:800;color:#22c55e;line-height:1}
 .compra .unico{color:#9aa3b2;font-size:14px;margin:8px 0 4px}
 .compra ul{text-align:left;color:#cfd6e2;font-size:15px;line-height:1.9;margin:14px 6px;padding-left:22px}
 input{width:100%;background:#0c0e12;border:1px solid #2c3242;color:#fff;border-radius:12px;
  padding:15px;font-size:16px;margin-top:10px}
-button{width:100%;margin-top:16px;background:#ffd400;color:#111;border:0;border-radius:14px;
+button{width:100%;margin-top:16px;background:#22c55e;color:#fff;border:0;border-radius:14px;
  padding:17px;font-size:18px;font-weight:800;cursor:pointer}
 button:disabled{opacity:.5}
 .chave{background:#0c0e12;border:1.8px dashed #57c46a;border-radius:14px;padding:18px;text-align:center;
  font-family:monospace;font-size:19px;font-weight:700;word-break:break-all;margin-top:16px}
 #msg{color:#aab2c0;font-size:14.5px;margin-top:14px;line-height:1.55}
-a{color:#ffd400}
+a{color:#22c55e}
 .rodape{text-align:center;color:#6b7382;font-size:12.5px;margin-top:28px;line-height:1.6}
 </style></head><body>
 <div class="topo">
@@ -4119,6 +4119,7 @@ cadastre-se como motorista e comece a receber corridas direto no seu celular.</p
 <input id="whatsapp" placeholder="WhatsApp com DDD" inputmode="tel">
 <button id="btn" onclick="comprar('pix')">Comprar no Pix — R$ 250,00</button>
 <button id="btnCartao" onclick="comprar('cartao')" style="margin-top:10px">Comprar no cartão — R$ 350,00 em até 12x</button>
+<p id="msgCompra" style="font-weight:700"></p>
 <div id="chaveBox" style="display:none">
 <div class="chave" id="chave"></div>
 <button onclick="copiar()">Copiar chave</button>
@@ -4145,7 +4146,7 @@ A logo precisa ser PNG nos tamanhos <b>192x192</b> e <b>512x512</b> —
 <button id="btnApp" onclick="criarApp()">Criar meu app</button>
 <div id="barraBox" style="display:none;margin-top:14px">
 <div style="background:#222;border-radius:999px;height:22px;overflow:hidden">
-<div id="barra" style="background:#ffd400;height:100%;width:0%;transition:width .5s"></div></div>
+<div id="barra" style="background:#22c55e;height:100%;width:0%;transition:width .5s"></div></div>
 <p id="barraPct" style="font-weight:800;margin:8px 0 0">0%</p></div>
 <p id="msgApp"></p></div>
 </div>
@@ -4164,12 +4165,12 @@ async function comprar(forma){
     const r=await(await fetch("/api/ativacao/comprar",{method:"POST",
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify({nome:$("nome").value,whatsapp:$("whatsapp").value,forma:forma||"pix",device_id:window.MP_DEVICE_SESSION_ID||""})})).json();
-    if(!r.ok){$("msg").textContent="❌ "+(r.erro||"Erro.");$("btn").disabled=false;return;}
+    if(!r.ok){$("msgCompra").textContent="❌ "+(r.erro||"Erro.");$("btn").disabled=false;$("btnCartao").disabled=false;return;}
     compra=r.compra_id;
     window.open(r.link,"_blank");
     $("msg").textContent="Pague na aba que abriu e volte pra cá — não saia desta tela. Assim que aprovar, sua chave aparece aqui sozinha.";
     vigiar();
-  }catch(e){$("msg").textContent="❌ Sem conexão. Tente de novo.";$("btn").disabled=false;}
+  }catch(e){$("msgCompra").textContent="❌ Sem conexão. Tente de novo.";$("btn").disabled=false;$("btnCartao").disabled=false;}
 }
 async function vigiar(){
   if(!compra)return;
@@ -4213,7 +4214,7 @@ async function vigiarProgresso(){
     $("barraPct").textContent=(r.pct||0)+"%";
     if(r.etapa)$("msgApp").textContent=r.etapa;
     if((r.pct||0)>=100){
-      if(r.app_url)$("msgApp").innerHTML='✅ App criado! Acesse e baixe seu app:<br><a href="'+r.app_url+'" target="_blank" style="color:#ffd400;font-weight:800">'+r.app_url+"</a>";
+      if(r.app_url)$("msgApp").innerHTML='✅ App criado! Acesse e baixe seu app:<br><a href="'+r.app_url+'" target="_blank" style="color:#22c55e;font-weight:800">'+r.app_url+"</a>";
       $("btnApp").disabled=false;return;
     }
   }catch(e){}
