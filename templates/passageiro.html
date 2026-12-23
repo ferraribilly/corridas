@@ -782,7 +782,8 @@ async function recuperarFotoServidor() {
       encodeURIComponent(p.telefone))).json();
     if (!r.ok || !r.encontrado) return;
     let mudou = false;
-    if (r.foto_perfil_url && r.foto_perfil_url !== p.foto_perfil_url) {
+    if (r.foto_perfil_url && r.foto_perfil_url !== p.foto_perfil_url &&
+        r.foto_perfil_url !== sessionStorage.getItem("fotoMorta")) {
       p.foto_perfil_url = r.foto_perfil_url; fotoPerfilUrl = r.foto_perfil_url; mudou = true;
     }
     if (r.pagamento_preferido && !p.pagamento) { p.pagamento = r.pagamento_preferido; mudou = true; }
@@ -896,7 +897,9 @@ function desenharPillPerfil() {
   const fotoBtn = $("fotoBtnPessoa");
   if (fotoBtn) {
     fotoBtn.onerror = () => { fotoBtn.onerror = null; fotoBtn.src = SEM_FOTO;
-      if (p && p.foto_perfil_url) { p.foto_perfil_url = "";
+      if (p && p.foto_perfil_url) {
+        sessionStorage.setItem("fotoMorta", p.foto_perfil_url);
+        p.foto_perfil_url = "";
         localStorage.setItem("perfilPassageiro", JSON.stringify(p));
         recuperarFotoServidor(); } };
     fotoBtn.src = (p && p.foto_perfil_url) || SEM_FOTO;
