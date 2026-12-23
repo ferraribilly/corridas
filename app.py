@@ -3944,6 +3944,28 @@ def _criar_app_interno(dados_form=None, arquivos=None):
         return dados.split(",", 1)[1] if "," in dados else dados
     logo192_b64 = _logo_b64("logo192")
     logo512_b64 = _logo_b64("logo512")
+    def _icone_png(logo_b64, tamanho):
+        """Logo enviada em qualquer tamanho/formato vira PNG quadrado
+        exato (192 ou 512). Sem isso o Chrome recusa instalar o app:
+        o manifest promete 192x192/512x512 e o arquivo nao bate."""
+        if not logo_b64:
+            return None
+        try:
+            from PIL import Image
+            img = Image.open(io.BytesIO(base64.b64decode(logo_b64)))
+            img = img.convert("RGBA")
+            lado = min(img.size)
+            x = (img.size[0] - lado) // 2
+            y = (img.size[1] - lado) // 2
+            img = img.crop((x, y, x + lado, y + lado))
+            img = img.resize((tamanho, tamanho), Image.LANCZOS)
+            buf = io.BytesIO()
+            img.save(buf, "PNG")
+            return buf.getvalue()
+        except Exception:
+            return None
+    icone192 = _icone_png(logo192_b64 or logo512_b64, 192)
+    icone512 = _icone_png(logo512_b64 or logo192_b64, 512)
     # sem upload usa a logo padrao do sistema (a do preview)
     gh_token = (os.getenv("GITHUB_API") or os.getenv("GITHUB_TOKEN") or "").strip()
     if not gh_token:
@@ -3993,10 +4015,12 @@ def _criar_app_interno(dados_form=None, arquivos=None):
                     continue
                 caminho = nome_zip.split("/", 1)[1] if "/" in nome_zip else nome_zip
                 conteudo = zf.read(nome_zip)
-                if caminho.endswith("static/icons/icon-192.png") and logo192_b64:
-                    conteudo = base64.b64decode(logo192_b64)
-                elif caminho.endswith("static/icons/icon-512.png") and logo512_b64:
-                    conteudo = base64.b64decode(logo512_b64)
+                if caminho.endswith("static/icons/icon-192.png") and icone192:
+                    conteudo = icone192
+                elif caminho.endswith("static/icons/icon-512.png") and icone512:
+                    conteudo = icone512
+                elif caminho.endswith("static/icons/icon-maskable-512.png") and icone512:
+                    conteudo = icone512
                 elif caminho.rsplit(".", 1)[-1].lower() in (
                         "py", "html", "json", "txt", "md", "js", "css"):
                     try:
