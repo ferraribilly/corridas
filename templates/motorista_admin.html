@@ -223,7 +223,7 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
     <div class="header-pills">
       <span class="pill pill-amarela" id="pillMotorista">MOTORISTA</span>
       <button class="pill pill-som" id="btnSair" type="button">Sair da conta</button>
-      <button class="pill pill-som" id="btnSom" type="button"></button>
+      <button class="pill pill-som" id="btnSom" type="button">🔊 Som</button>
     </div>
     <p class="texto-som" id="textoSom"></p>
     <p class="subtitulo-secao" id="subtituloSecao">Escolha uma área para gerenciar suas corridas.</p>
@@ -234,7 +234,6 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
   <!-- MENU -->
   <section id="view-menu" class="oculto">
     <div id="alertaMotoristaBox"></div>
-    <div class="card" id="cardPush" style="margin-bottom:14px"><h2>🔔 Notificações</h2><p class="sub" id="textoPush">Receba aviso de corrida nova com foto e dados do passageiro, mesmo com o app fechado. Tocando no aviso, abre direto no card Corridas.</p><button class="btn-pill btn-amarelo" id="btnPush" type="button">Ativar notificações</button><button class="btn-pill btn-cinza" id="btnPushTeste" type="button" style="margin-top:10px">Testar notificação</button><p class="sub" id="statusPush" style="margin-top:10px"></p><p class="msg oculto" id="msgPush"></p></div>
     <div class="menu-lista">
       <button class="menu-card" data-secao="corridas" type="button">
         <span class="icone-quadrado icone-amarelo">
@@ -404,6 +403,8 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
 
   <!-- CORRIDAS + RELATÓRIO -->
   <section id="view-corridas">
+    <div class="card" id="cardPush" style="margin-bottom:14px"><h2>🔔 Notificações</h2><p class="sub" id="textoPush">Receba aviso de corrida nova com foto e dados do passageiro, mesmo com o app fechado. Tocando no aviso, abre direto no card Corridas.</p><button class="btn-pill btn-amarelo" id="btnPush" type="button">Ativar notificações</button><button class="btn-pill btn-cinza" id="btnPushTeste" type="button" style="margin-top:10px">Testar notificação</button><p class="sub" id="statusPush" style="margin-top:10px"></p><p class="msg oculto" id="msgPush"></p></div>
+
     <div class="abas" id="abas">
       <button class="aba sel-amarelo" data-aba="solicitadas" type="button">Solicitadas</button>
       <button class="aba" data-aba="finalizadas" type="button">Finalizadas</button>
@@ -1022,6 +1023,7 @@ function desenharSom() {
 }
 $("btnSom").onclick = () => {
   somLigado = !somLigado;
+  if (!somLigado && _somAudio) { _somAudio.pause(); _somAudio.currentTime = 0; }
   localStorage.setItem("somAdmin", somLigado ? "on" : "off");
   desenharSom();
   if (somLigado) tocar(1);
@@ -1047,6 +1049,7 @@ function mostrarSecao(secao) {
   if (secao === "logs") carregarLogs();
   if (secao === "financeiro") carregarRelatorio();
 }
+desenharSom();
 document.querySelectorAll("[data-secao]").forEach(b => b.onclick = () => mostrarSecao(b.dataset.secao));
 // Abre direto em Corridas, sem esperar o resto da pagina.
 mostrarSecao(new URLSearchParams(location.search).get("secao") || "corridas");
