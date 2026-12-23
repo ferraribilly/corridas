@@ -894,7 +894,13 @@ function ligarUploadDocumento(inputId, btnId, previaId, rotulo, guardar) {
 function desenharPillPerfil() {
   const p = perfil();
   const fotoBtn = $("fotoBtnPessoa");
-  if (fotoBtn) fotoBtn.src = (p && p.foto_perfil_url) || SEM_FOTO;
+  if (fotoBtn) {
+    fotoBtn.onerror = () => { fotoBtn.onerror = null; fotoBtn.src = SEM_FOTO;
+      if (p && p.foto_perfil_url) { p.foto_perfil_url = "";
+        localStorage.setItem("perfilPassageiro", JSON.stringify(p));
+        recuperarFotoServidor(); } };
+    fotoBtn.src = (p && p.foto_perfil_url) || SEM_FOTO;
+  }
   $("pillPerfilSalvo").innerHTML = (p && p.nome)
     ? `<span class="pill-perfil">${fotoOuInicial(p.foto_perfil_url, p.nome, "avatar-mini", 36)}${esc(p.nome.trim().split(/\s+/)[0])}</span>`
     : "";
