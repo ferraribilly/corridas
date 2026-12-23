@@ -222,11 +222,8 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
     </div>
     <div class="header-pills">
       <span class="pill pill-amarela" id="pillMotorista">MOTORISTA</span>
-      <button class="pill pill-som" id="btnSair" type="button">Sair da conta</button>
-      <button class="pill pill-som" id="btnSom" type="button">🔊 Som</button>
     </div>
-    <p class="texto-som" id="textoSom"></p>
-    <p class="subtitulo-secao" id="subtituloSecao">Escolha uma área para gerenciar suas corridas.</p>
+    <p class="subtitulo-secao oculto" id="subtituloSecao"></p>
   </div>
 </header>
 
@@ -401,10 +398,16 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
       </button>
     </div>
     <p class="rodape-menu" id="rodapeMenu">Painel protegido pelo seu login. Não compartilhe sua senha.</p>
-  </section>
+      <div class="card" id="cardConfigConta" style="margin-top:14px"><h2>⚙️ Configurações</h2>
+      <button class="btn-pill btn-cinza" id="btnSom" type="button">🔊 Som</button>
+      <p class="sub" id="textoSom" style="margin-top:10px"></p>
+      <button class="btn-pill btn-cinza" id="btnSair" type="button" style="margin-top:10px">Sair da conta</button>
+    </div>
+</section>
 
   <!-- CORRIDAS + RELATÓRIO -->
   <section id="view-corridas">
+    <div id="mapaGeral" class="mapa-corrida" style="height:300px;margin-top:0"></div>
 
     <div class="abas" id="abas">
       <button class="aba sel-amarelo" data-aba="solicitadas" type="button">Solicitadas</button>
@@ -2048,7 +2051,23 @@ function atualizarMapasCorridas() {
       m.linhaMot.setLatLngs([[locMot.lat, locMot.lng], [m.locPass.lat, m.locPass.lng]]);
   });
 }
+let _mapaGeral=null,_marcadoresGeral=[];
+function desenharMapaGeral(){
+  const el=$("mapaGeral"); if(!el||typeof L==="undefined") return;
+  if(!_mapaGeral){ _mapaGeral=L.map(el,{zoomControl:false}); L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(_mapaGeral); }
+  _marcadoresGeral.forEach(m=>m.remove()); _marcadoresGeral=[];
+  const alvos=[];
+  if(locAtual){ _marcadoresGeral.push(L.marker([locAtual.lat,locAtual.lng]).addTo(_mapaGeral).bindPopup("Você")); alvos.push([locAtual.lat,locAtual.lng]); }
+  (CORRIDAS||[]).forEach(c=>{
+    const loc=c.passageiro_loc||((c.pontos||[])[0]);
+    if(loc&&loc.lat!=null){ _marcadoresGeral.push(L.marker([loc.lat,loc.lng]).addTo(_mapaGeral).bindPopup("Passageiro: "+esc(c.nome||c.passageiro||""))); alvos.push([loc.lat,loc.lng]); }
+  });
+  if(alvos.length) _mapaGeral.fitBounds(alvos,{padding:[30,30],maxZoom:15});
+  else _mapaGeral.setView([-20.5386,-47.4009],13);
+  setTimeout(()=>_mapaGeral.invalidateSize(),200);
+}
 function desenharCorridas() {
+  desenharMapaGeral();
   desenharAbas();
   atualizarSeloMenuCorridas();
   const filtro = c => aba === "solicitadas"
