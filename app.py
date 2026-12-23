@@ -4158,7 +4158,7 @@ Pagamento processado pelo Mercado Pago.</p>
 <script src="https://www.mercadopago.com/v2/security.js" view="checkout"></script>
 <script>
 const $=id=>document.getElementById(id);
-let compra=new URLSearchParams(location.search).get("compra")||sessionStorage.getItem("compra_ativacao")||"";
+let compra=new URLSearchParams(location.search).get("compra")||"";
 async function comprar(forma){
   $("msgCompra").textContent="Abrindo pagamento…";
   $("btn").disabled=true;$("btnCartao").disabled=true;
@@ -4178,8 +4178,11 @@ async function vigiar(){
     const r=await(await fetch("/api/ativacao/status/"+compra)).json();
     if(r.status==="approved"&&r.chave){
       $("chave").textContent=r.chave;$("chaveBox").style.display="block";
+      $("btn").style.display="none";$("btnCartao").style.display="none";
+      $("nome").style.display="none";$("whatsapp").style.display="none";
+      $("preco").style.display="none";$("msgCompra").textContent="";
       $("msg").textContent="✅ Pagamento aprovado! Sua chave de ativação está acima.";
-      $("btn").style.display="none";return;
+      return;
     }
   }catch(e){}
   setTimeout(vigiar,4000);
