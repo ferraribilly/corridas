@@ -4189,7 +4189,7 @@ async function vigiar(){
 }
 function baixarChave(){
   const chave=$("chave").textContent.trim();if(!chave)return;
-  const blob=new Blob(["Chave de ativação do app de corridas\n\n"+chave+"\n\nGuarde essa chave. Cole ela no registro do motorista."],{type:"text/plain"});
+  const blob=new Blob(["Chave de ativação do app de corridas\\n\\n"+chave+"\\n\\nGuarde essa chave. Cole ela no registro do motorista."],{type:"text/plain"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);
   a.download="chave-ativacao.txt";a.click();URL.revokeObjectURL(a.href);
 }
