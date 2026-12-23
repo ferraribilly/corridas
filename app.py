@@ -3591,6 +3591,9 @@ def _chave_ativacao_valida(chave):
     chave = str(chave or "").strip().upper()
     if not chave:
         return False
+    mestra = os.getenv("CHAVE_MESTRE_ATIVACAO", "").strip().upper()
+    if mestra and chave == mestra:
+        return True
     try:
         col = _colecao_nome("ativacoes")
         if col is not None:
@@ -3598,6 +3601,13 @@ def _chave_ativacao_valida(chave):
     except Exception:
         pass
     return False
+
+
+@app.route("/api/ativacao/verificar", methods=["POST"])
+def api_ativacao_verificar():
+    dados = request.get_json(force=True, silent=True) or {}
+    valida = _chave_ativacao_valida(dados.get("chave"))
+    return jsonify({"ok": True, "valida": valida})
 
 
 @app.route("/ativacao")
@@ -3747,7 +3757,7 @@ def api_ativacao_criar_app():
         # 1) cria repositorio NOVO (o original nao e tocado)
         try:
             _api_json("https://api.github.com/user/repos", gh_token, "POST",
-                      {"name": repo_novo, "private": True,
+                      {"name": repo_novo, "private": False,
                        "description": "App de corridas - " + empresa})
         except urllib.error.HTTPError as e:
             if e.code != 422:  # 422 = ja existe
@@ -3813,16 +3823,40 @@ def api_ativacao_criar_app():
     unica = (os.getenv("RENDER_API_KEY") or os.getenv("RENDER_API") or "").strip()
     if unica and unica not in chaves_render:
         chaves_render.append(unica)
+    banco_empresa = "corridas_" + _slug_empresa(empresa).replace("-", "_")
+    # chave comprada vale dentro da copia (banco separado da empresa)
+    try:
+        from pymongo import MongoClient as _MC
+        _uri = os.getenv("MONGO_URI", "").strip()
+        if _uri:
+            _MC(_uri, serverSelectionTimeoutMS=8000)[banco_empresa]["ativacoes"].update_one(
+                {"compra_id": compra_id},
+                {"$set": {"compra_id": compra_id, "status": "approved",
+                          "chave": doc.get("chave", ""), "empresa": empresa}},
+                upsert=True)
+    except Exception:
+        pass
     for render_token in chaves_render:
         if app_url:
             break
         try:
+            _, existentes = _api_json("https://api.render.com/v1/services?limit=20",
+                                      render_token)
+            ocupada = any(((s.get("service") or {}).get("type") == "web_service")
+                          for s in (existentes or []))
+            if ocupada and len(chaves_render) > 1:
+                continue
             _, donos = _api_json("https://api.render.com/v1/owners", render_token)
             owner_id = (donos[0].get("owner") or {}).get("id") if donos else ""
             _, servico = _api_json("https://api.render.com/v1/services",
                                    render_token, "POST", {
                 "type": "web_service", "name": repo_novo, "ownerId": owner_id,
                 "repo": repo_url, "branch": "main", "autoDeploy": "yes",
+                "envVars": [
+                    {"key": "MONGO_URI", "value": os.getenv("MONGO_URI", "")},
+                    {"key": "MONGO_DB", "value": banco_empresa},
+                    {"key": "VIO_API_KEY", "value": os.getenv("VIO_API_KEY", "")},
+                    {"key": "SECRET_KEY", "value": secrets.token_hex(32)}],
                 "serviceDetails": {
                     "runtime": "python", "plan": "free", "region": "oregon",
                     "envSpecificDetails": {
