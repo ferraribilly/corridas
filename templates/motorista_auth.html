@@ -65,6 +65,19 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
 .doc-campo div{font-size:13.5px;font-weight:600;word-break:break-word}
 .doc-campo.largo{grid-column:1/-1}
 .doc-rodape{padding:8px 14px 0;font-size:10px;color:#7a6a35;display:flex;justify-content:space-between}
+
+.vio-box{background:#101216;border:1px solid #262a33;border-radius:18px;padding:18px;margin:14px 0;text-align:left}
+.vio-box h3{margin:0 0 4px;font-size:19px;color:#fff}
+.vio-box .vio-sub{color:#9aa3b2;font-size:13.5px;line-height:1.45;margin:0 0 14px}
+.vio-drop{display:block;border:1.8px dashed #3a4152;border-radius:16px;padding:30px 16px;text-align:center;cursor:pointer;background:#0c0e12}
+.vio-drop:active{border-color:#57c46a}
+.vio-drop .vio-icone{font-size:40px;line-height:1;color:#8b94a7}
+.vio-drop b{display:block;color:#fff;font-size:16.5px;margin:12px 0 5px}
+.vio-drop span{color:#8b94a7;font-size:12.5px}
+.vio-ler{display:block;width:100%;margin-top:14px;background:#4c9a5f;color:#fff;border:0;
+ border-radius:13px;padding:15px;font-size:16px;font-weight:700;text-align:center;cursor:pointer}
+.vio-cam{display:block;width:100%;margin-top:10px;background:#1b1f28;color:#fff;
+ border:1px solid #2c3242;border-radius:13px;padding:13px;font-size:15px;font-weight:600;text-align:center;cursor:pointer}
 </style>
 </head>
 <body>
@@ -91,21 +104,31 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
     {% endif %}
     <label class="rotulo" for="cpf">Seu CPF (vai ser seu login)</label>
     <input class="campo-input" id="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" required />
-    <div class="foto-box">
-      <p><b>🪪 CNH</b><br>Envie a foto ou PDF da sua CNH. Os dados vêm do QR Code oficial (Vio).</p>
-      <label class="btn-foto" for="vioCnhCam">📷 Tirar foto do QR Code da CNH</label>
-      <input type="file" id="vioCnhCam" accept="image/*" capture="environment" hidden />
-      <label class="btn-foto" for="vioCnh">Enviar CNH (foto ou PDF)</label>
+    <div class="vio-box">
+      <h3>🪪 Enviar CNH</h3>
+      <p class="vio-sub">Foto ou PDF da sua CNH · até 15 MB · os dados vêm do QR Code oficial (Vio)</p>
+      <label class="vio-drop" for="vioCnh">
+        <div class="vio-icone">⇪</div>
+        <b>Toque para enviar a CNH</b>
+        <span>PNG, JPG, WebP, PDF · QR Code inteiro e legível</span>
+      </label>
       <input type="file" id="vioCnh" accept="image/*,.pdf" hidden />
+      <label class="vio-ler" for="vioCnhCam">⌖ Ler documento — tirar foto do QR Code</label>
+      <input type="file" id="vioCnhCam" accept="image/*" capture="environment" hidden />
       <p id="vioMsgCnh"></p>
       <div id="vioDadosCnh"></div>
     </div>
-    <div class="foto-box">
-      <p><b>🚗 CRLV do carro</b><br>Envie a foto ou PDF do documento do carro. Os dados vêm do QR Code oficial (Vio).</p>
-      <label class="btn-foto" for="vioCrlvCam">📷 Tirar foto do QR Code do CRLV</label>
-      <input type="file" id="vioCrlvCam" accept="image/*" capture="environment" hidden />
-      <label class="btn-foto" for="vioCrlv">Enviar CRLV (foto ou PDF)</label>
+    <div class="vio-box">
+      <h3>🚗 Enviar CRLV do carro</h3>
+      <p class="vio-sub">Foto ou PDF do documento do carro · até 15 MB · os dados vêm do QR Code oficial (Vio)</p>
+      <label class="vio-drop" for="vioCrlv">
+        <div class="vio-icone">⇪</div>
+        <b>Toque para enviar o CRLV</b>
+        <span>PNG, JPG, WebP, PDF · QR Code inteiro e legível</span>
+      </label>
       <input type="file" id="vioCrlv" accept="image/*,.pdf" hidden />
+      <label class="vio-ler" for="vioCrlvCam">⌖ Ler documento — tirar foto do QR Code</label>
+      <input type="file" id="vioCrlvCam" accept="image/*" capture="environment" hidden />
       <p id="vioMsgCrlv"></p>
       <div id="vioDadosCrlv"></div>
     </div>
