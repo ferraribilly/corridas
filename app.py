@@ -4242,6 +4242,7 @@ function mostrarMonte(){
 function copiar(){navigator.clipboard&&navigator.clipboard.writeText($("chave").textContent);
   $("msg").textContent="✅ Chave copiada.";}
 if(window.__SUCESSO__){
+  document.querySelectorAll(".topo,.cards,.passo").forEach(e=>e.style.display="none");
   $("btn").style.display="none";$("btnCartao").style.display="none";
   $("nome").style.display="none";$("whatsapp").style.display="none";
   $("preco").style.display="none";
