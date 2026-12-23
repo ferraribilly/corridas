@@ -3545,21 +3545,30 @@ def api_motorista_vio_ler():
     # foto do titular, se a Vio incluir no resultado
     foto_titular = ""
     def _achar_foto(obj):
-        if isinstance(obj, dict):
-            for k, v in obj.items():
-                kl = str(k).lower()
-                if any(t in kl for t in ("foto", "photo", "imagem_titular")) \
-                        and isinstance(v, str) and len(v) > 200:
-                    return v
-                achou = _achar_foto(v)
-                if achou:
-                    return achou
-        elif isinstance(obj, list):
-            for item in obj:
-                achou = _achar_foto(item)
-                if achou:
-                    return achou
-        return ""
+        # A foto do titular e a unica string gigante (base64) da resposta.
+        # Procura por nome conhecido e, se nao achar, pega a maior string
+        # base64/data-url da resposta inteira, com o nome que a Vio usar.
+        achadas = []
+        def andar(o, chave=""):
+            if isinstance(o, dict):
+                for k, v in o.items():
+                    andar(v, str(k).lower())
+            elif isinstance(o, list):
+                for item in o:
+                    andar(item, chave)
+            elif isinstance(o, str) and (
+                    len(o) > 1000 or (o.startswith("http") and any(
+                        t in chave for t in ("foto", "photo", "imagem",
+                                             "image", "titular")))):
+                if o.startswith(("data:image", "http")) or re.fullmatch(r"[A-Za-z0-9+/=\s]+", o):
+                    achadas.append((any(t in chave for t in
+                        ("foto", "photo", "imagem", "image", "face",
+                         "retrato", "biometria", "titular")), len(o), o))
+        andar(obj)
+        if not achadas:
+            return ""
+        achadas.sort(key=lambda a: (a[0], a[1]), reverse=True)
+        return achadas[0][2]
     foto_titular = _achar_foto(resultado)
     if foto_titular and not foto_titular.startswith(("data:", "http")):
         foto_titular = "data:image/jpeg;base64," + foto_titular
