@@ -102,6 +102,8 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
     {% else %}
     <p class="sub">Seus dados, os dados do carro e a foto do veículo. Depois é só entrar com CPF e senha.</p>
     {% endif %}
+    <label class="rotulo" for="chaveAtivacao">Chave de ativação</label>
+    <input class="campo-input" id="chaveAtivacao" autocomplete="off" placeholder="ATIV-XXXX-XXXX-XXXX-XXXX" />
     <label class="rotulo" for="cpf">Seu CPF (vai ser seu login)</label>
     <input class="campo-input" id="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" required />
     <div class="vio-box">
@@ -267,6 +269,7 @@ $("formAuth").addEventListener("submit", async ev => {
       const form = new FormData();
       const convite = new URLSearchParams(location.search).get("convite");
       if (convite) form.append("convite", convite);
+      form.append("chave_ativacao", $("chaveAtivacao") ? $("chaveAtivacao").value : "");
       form.append("nome", $("nome").value);
       form.append("whatsapp", $("whatsapp").value);
       form.append("cpf", $("cpf").value);

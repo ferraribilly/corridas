@@ -3571,6 +3571,199 @@ def webhook_vio_verificar_dados():
                     f"id={doc['resultado_id']} status={doc['status']}")
     return jsonify({"ok": True}), 200
 
+
+# ---------------------------------------------------------------- Ativacao
+PRECO_ATIVACAO = float(os.getenv("PRECO_ATIVACAO") or "0.50")
+
+
+def _token_loja_ativacao():
+    token = os.getenv("ACCESS_TOKEN_LOJA", "").strip()
+    if token:
+        return token
+    try:
+        cfg = load_config(MOTORISTA_PRINCIPAL_ID)
+        return str((cfg.get("mercadopago") or {}).get("access_token") or "").strip()
+    except Exception:
+        return ""
+
+
+def _chave_ativacao_valida(chave):
+    chave = str(chave or "").strip().upper()
+    if not chave:
+        return False
+    try:
+        col = _colecao_nome("ativacoes")
+        if col is not None:
+            return bool(col.find_one({"chave": chave, "status": "approved"}))
+    except Exception:
+        pass
+    return False
+
+
+@app.route("/ativacao")
+def ativacao_tela():
+    return ATIVACAO_HTML
+
+
+@app.route("/api/ativacao/comprar", methods=["POST"])
+def api_ativacao_comprar():
+    dados = request.get_json(force=True, silent=True) or {}
+    nome = str(dados.get("nome") or "").strip()
+    whatsapp = re.sub(r"\D", "", str(dados.get("whatsapp") or ""))
+    token = _token_loja_ativacao()
+    if not token:
+        return jsonify({"ok": False, "erro": "Pagamento ainda não configurado no servidor."}), 503
+    compra_id = "ativacao-" + secrets.token_hex(8)
+    base = (os.getenv("CORRIDAS_BASE_URL") or request.host_url).rstrip("/")
+    preferencia = {
+        "items": [{"id": "ativacao-motorista", "title": "Ativação do motorista",
+                   "quantity": 1, "currency_id": "BRL",
+                   "unit_price": round(PRECO_ATIVACAO, 2)}],
+        "external_reference": compra_id,
+        "back_urls": {"success": base + "/ativacao?compra=" + compra_id,
+                      "failure": base + "/ativacao?compra=" + compra_id,
+                      "pending": base + "/ativacao?compra=" + compra_id},
+        "auto_return": "approved",
+        "payment_methods": {"installments": 1,
+                            "excluded_payment_types": [{"id": "ticket"}, {"id": "atm"}]},
+        "metadata": {"tipo": "ativacao_motorista", "nome": nome, "whatsapp": whatsapp},
+    }
+    req = urllib.request.Request(
+        "https://api.mercadopago.com/checkout/preferences",
+        data=json.dumps(preferencia).encode(), method="POST",
+        headers={"Authorization": "Bearer " + token,
+                 "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            corpo = json.loads(resp.read().decode() or "{}")
+    except Exception:
+        return jsonify({"ok": False, "erro": "Não consegui abrir o pagamento agora."}), 502
+    link = corpo.get("init_point") or ""
+    if not link:
+        return jsonify({"ok": False, "erro": "Pagamento não abriu. Tente de novo."}), 502
+    try:
+        col = _colecao_nome("ativacoes")
+        if col is not None:
+            col.insert_one({"compra_id": compra_id, "nome": nome,
+                            "whatsapp": whatsapp, "status": "pending",
+                            "preco": PRECO_ATIVACAO, "chave": "",
+                            "criado_em": datetime.now(timezone.utc).isoformat()})
+    except Exception:
+        pass
+    return jsonify({"ok": True, "link": link, "compra_id": compra_id,
+                    "preco": PRECO_ATIVACAO})
+
+
+@app.route("/api/ativacao/status/<compra_id>")
+def api_ativacao_status(compra_id):
+    col = None
+    try:
+        col = _colecao_nome("ativacoes")
+    except Exception:
+        col = None
+    doc = col.find_one({"compra_id": compra_id}) if col is not None else None
+    if doc and doc.get("status") == "approved" and doc.get("chave"):
+        return jsonify({"ok": True, "status": "approved", "chave": doc["chave"]})
+    token = _token_loja_ativacao()
+    if not token:
+        return jsonify({"ok": True, "status": "pending"})
+    url = ("https://api.mercadopago.com/v1/payments/search"
+           f"?external_reference={compra_id}&sort=date_created&criteria=desc")
+    req = urllib.request.Request(url, headers={"Authorization": "Bearer " + token})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            corpo = json.loads(resp.read().decode() or "{}")
+    except Exception:
+        return jsonify({"ok": True, "status": "pending"})
+    aprovado = None
+    for pag in corpo.get("results") or []:
+        if str(pag.get("status") or "") == "approved":
+            aprovado = pag
+            break
+    if not aprovado:
+        return jsonify({"ok": True, "status": "pending"})
+    chave = "ATIV-" + "-".join(secrets.token_hex(2).upper() for _ in range(4))
+    if col is not None:
+        col.update_one({"compra_id": compra_id},
+                       {"$set": {"status": "approved", "chave": chave,
+                                 "pagamento_id": str(aprovado.get("id") or ""),
+                                 "aprovado_em": datetime.now(timezone.utc).isoformat()}},
+                       upsert=True)
+    return jsonify({"ok": True, "status": "approved", "chave": chave})
+
+
+ATIVACAO_HTML = """<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comprar ativação — App de Corridas do Motorista</title>
+<meta name="description" content="Compre a ativação do app de corridas e receba sua chave na hora, sem sair da tela. Chave sem validade, pagamento único via Mercado Pago.">
+<meta property="og:title" content="Comprar ativação — App de Corridas do Motorista">
+<meta property="og:description" content="Ative seu app de corridas: pague e receba a chave de ativação na hora. Sem validade, pagamento único.">
+<meta property="og:type" content="website">
+<style>body{background:#0b0b0d;color:#fff;font-family:system-ui;margin:0;padding:20px}
+.card{max-width:520px;margin:30px auto;background:#15171c;border:1px solid #262a33;border-radius:18px;padding:22px}
+h1{font-size:24px;margin:0 0 6px}.sub{color:#9aa3b2;font-size:14px;line-height:1.5}
+.preco{font-size:38px;font-weight:800;color:#ffd400;margin:16px 0 2px}
+input{width:100%;box-sizing:border-box;background:#0c0e12;border:1px solid #2c3242;color:#fff;
+border-radius:12px;padding:14px;font-size:16px;margin-top:10px}
+button{width:100%;margin-top:16px;background:#ffd400;color:#111;border:0;border-radius:13px;
+padding:16px;font-size:17px;font-weight:800;cursor:pointer}
+button:disabled{opacity:.5}.chave{background:#0c0e12;border:1.8px dashed #57c46a;border-radius:14px;
+padding:18px;text-align:center;font-family:monospace;font-size:19px;font-weight:700;word-break:break-all;margin-top:16px}
+#msg{color:#9aa3b2;font-size:14px;margin-top:14px;line-height:1.5}
+a{color:#ffd400}</style></head><body><div class="card">
+<div style="text-align:center;font-size:52px">🚕</div>
+<h1 style="text-align:center">Comprar ativação do app</h1>
+<p class="sub" style="text-align:center">Ative seu <b>app de corridas de motorista</b> e comece a trabalhar.
+Pague e receba sua <b>chave de ativação aqui nesta tela</b>, sem sair dela.</p>
+<p class="sub">✓ Chave gerada na hora que o pagamento aprova<br>
+✓ Sem validade — pagou uma vez, é sua<br>
+✓ Pode usar quantas vezes quiser no registro<br>
+✓ Pagamento seguro via Mercado Pago (Pix ou cartão)</p>
+<div class="preco" id="preco">R$ 0,50</div>
+<p class="sub">pagamento único via Mercado Pago</p>
+<input id="nome" placeholder="Seu nome">
+<input id="whatsapp" placeholder="WhatsApp com DDD" inputmode="tel">
+<button id="btn" onclick="comprar()">Comprar ativação</button>
+<div id="chaveBox" style="display:none">
+<div class="chave" id="chave"></div>
+<button onclick="copiar()">Copiar chave</button>
+<p class="sub" style="margin-top:12px">Guarde essa chave. Depois é só colar ela no
+<a href="/motorista/registro">registro do motorista</a>.</p></div>
+<p id="msg"></p></div>
+<script>
+const $=id=>document.getElementById(id);
+let compra=new URLSearchParams(location.search).get("compra")||"";
+async function comprar(){
+  $("btn").disabled=true;$("msg").textContent="Abrindo pagamento…";
+  try{
+    const r=await(await fetch("/api/ativacao/comprar",{method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({nome:$("nome").value,whatsapp:$("whatsapp").value})})).json();
+    if(!r.ok){$("msg").textContent="❌ "+(r.erro||"Erro.");$("btn").disabled=false;return;}
+    compra=r.compra_id;
+    window.open(r.link,"_blank");
+    $("msg").textContent="Pague na aba que abriu e volte pra cá — não saia desta tela. Assim que aprovar, sua chave aparece aqui sozinha.";
+    vigiar();
+  }catch(e){$("msg").textContent="❌ Sem conexão. Tente de novo.";$("btn").disabled=false;}
+}
+async function vigiar(){
+  if(!compra)return;
+  try{
+    const r=await(await fetch("/api/ativacao/status/"+compra)).json();
+    if(r.status==="approved"&&r.chave){
+      $("chave").textContent=r.chave;$("chaveBox").style.display="block";
+      $("msg").textContent="✅ Pagamento aprovado! Sua chave de ativação está acima.";
+      $("btn").style.display="none";return;
+    }
+  }catch(e){}
+  setTimeout(vigiar,4000);
+}
+function copiar(){navigator.clipboard&&navigator.clipboard.writeText($("chave").textContent);
+  $("msg").textContent="✅ Chave copiada.";}
+if(compra){$("msg").textContent="Conferindo seu pagamento… não saia desta tela.";vigiar();}
+</script></body></html>"""
+
+
 @app.route("/api/motorista/registro", methods=["POST"])
 def api_motorista_registro():
     form = request.form
@@ -3598,6 +3791,8 @@ def api_motorista_registro():
         if motorista_registrado(cfg):
             return jsonify({"ok": False, "erro": "Motorista já registrado. Faça login ou use o link de convite do motorista principal."}), 409
         novo_id = MOTORISTA_PRINCIPAL_ID
+    if not convite_token and not _chave_ativacao_valida(form.get("chave_ativacao")):
+        return jsonify({"ok": False, "erro": "Chave de ativação inválida. Compre sua ativação e cole a chave aqui."}), 400
     nome = str(form.get("nome") or "").strip()
     whatsapp = re.sub(r"\D", "", str(form.get("whatsapp") or ""))
     cpf = re.sub(r"\D", "", str(form.get("cpf") or ""))
