@@ -3549,9 +3549,19 @@ def api_motorista_vio_ler():
     foto_titular = _achar_foto(resultado)
     if foto_titular and not foto_titular.startswith(("data:", "http")):
         foto_titular = "data:image/jpeg;base64," + foto_titular
+    # Token assinado: o registro confere o documento daqui, nao o JSON
+    # que a tela manda (que da pra adulterar no caminho).
+    import base64 as _b64t
+    _carga = _b64t.urlsafe_b64encode(json.dumps(
+        {"doc": doc, "qr_type": resultado.get("qr_type") or "",
+         "exp": int(time.time()) + 7200},
+        ensure_ascii=False).encode()).decode()
+    _assin = hmac.new(app.secret_key.encode(), _carga.encode(),
+                      hashlib.sha256).hexdigest()
     return jsonify({"ok": True, "documento": doc,
                     "qr_type": resultado.get("qr_type") or "",
-                    "foto_titular": foto_titular})
+                    "foto_titular": foto_titular,
+                    "token_vio": _carga + "." + _assin})
 
 
 @app.route("/webhook/verificar/dados/", methods=["GET", "POST"])
@@ -4139,7 +4149,28 @@ def api_motorista_registro():
             if any(t in kk for t in trechos) and str(v).strip():
                 return str(v).strip()
         return ""
-    _cnh = _vio_doc("vio_cnh")
+    def _doc_token(campo):
+        bruto = str(form.get(campo) or "")
+        if "." not in bruto:
+            return None
+        carga, assin = bruto.rsplit(".", 1)
+        esperado = hmac.new(app.secret_key.encode(), carga.encode(),
+                            hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(assin, esperado):
+            return None
+        try:
+            import base64 as _b64t
+            dados_t = json.loads(_b64t.urlsafe_b64decode(carga.encode()))
+        except Exception:
+            return None
+        if int(dados_t.get("exp") or 0) < int(time.time()):
+            return None
+        return dados_t.get("doc") or {}
+    _cnh = _doc_token("token_vio_cnh")
+    if form.get("vio_cnh") and _cnh is None:
+        return jsonify({"ok": False, "erro":
+            "Leitura da CNH não conferida. Leia o documento de novo."}), 400
+    _cnh = _cnh or {}
     _validade = _campo_doc(_cnh, ["validade", "vencimento"])
     _m = re.search(r"(\d{2})[/-](\d{2})[/-](\d{4})", _validade)
     if _m:
@@ -4155,7 +4186,11 @@ def api_motorista_registro():
     if any(t in _situacao for t in ("suspens", "cassad", "vencid", "irregular")):
         return jsonify({"ok": False, "erro":
             "CNH com irregularidade (" + _situacao + "). Regularize para se registrar."}), 400
-    _crlv = _vio_doc("vio_crlv")
+    _crlv = _doc_token("token_vio_crlv")
+    if form.get("vio_crlv") and _crlv is None:
+        return jsonify({"ok": False, "erro":
+            "Leitura do CRLV não conferida. Leia o documento de novo."}), 400
+    _crlv = _crlv or {}
     _exercicio = _campo_doc(_crlv, ["exercicio", "ano exercicio", "licenciamento"])
     _ano_ex = re.search(r"(20\d{2})", _exercicio)
     if _ano_ex and int(_ano_ex.group(1)) < datetime.now(timezone.utc).year:

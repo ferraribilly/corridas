@@ -192,7 +192,7 @@ if (foto) foto.addEventListener("change", () => {
   img.src = URL.createObjectURL(arq);
   img.style.display = "block";
 });
-let VIO_CNH = null, VIO_CRLV = null, VIO_FOTO = "";
+let VIO_CNH = null, VIO_CRLV = null, VIO_FOTO = "", TOKEN_CNH = "", TOKEN_CRLV = "";
 function _vioAchar(doc, trechos) {
   for (const k of Object.keys(doc || {})) {
     const kk = k.toLowerCase();
@@ -228,7 +228,7 @@ async function lerDocumentoVio(input, tipo) {
       "<div style='padding:12px'>" + fotoCartao + "<div class='doc-grade'>" + campos + "</div><div style='clear:both'></div></div>" +
       "<div class='doc-rodape'><span>Dados lidos do QR Code Vio</span><span>conferido ✓</span></div></div>";
     if (tipo === "cnh") {
-      VIO_CNH = d;
+      VIO_CNH = d; TOKEN_CNH = r.token_vio || "";
       const nome = _vioAchar(d, ["nome"]); if (nome) $("nome").value = nome;
       const cpf = _vioAchar(d, ["cpf"]);
       const cpfDigitado = $("cpf").value.replace(/\D/g, "");
@@ -247,7 +247,7 @@ async function lerDocumentoVio(input, tipo) {
       msg.textContent = "✅ CNH conferida" + (nome ? ": " + nome : "") + ". CPF bateu." +
         (VIO_FOTO ? " Foto do titular veio do documento e já é sua foto de perfil." : " Complete WhatsApp, senha e foto.");
     } else {
-      VIO_CRLV = d;
+      VIO_CRLV = d; TOKEN_CRLV = r.token_vio || "";
       const placa = _vioAchar(d, ["placa"]); if (placa) $("placa").value = placa.toUpperCase();
       const modelo = _vioAchar(d, ["marca/modelo", "modelo", "marca"]); if (modelo) $("modelo").value = modelo;
       const cor = _vioAchar(d, ["cor"]); if (cor) $("cor").value = cor;
@@ -283,8 +283,10 @@ $("formAuth").addEventListener("submit", async ev => {
       form.append("cor", $("cor").value);
       form.append("ano", $("ano").value);
       if (VIO_CNH) form.append("vio_cnh", JSON.stringify(VIO_CNH));
+      if (TOKEN_CNH) form.append("token_vio_cnh", TOKEN_CNH);
       if (VIO_FOTO) form.append("foto_vio", VIO_FOTO);
       if (VIO_CRLV) form.append("vio_crlv", JSON.stringify(VIO_CRLV));
+      if (TOKEN_CRLV) form.append("token_vio_crlv", TOKEN_CRLV);
       if (foto.files[0]) form.append("foto_veiculo", foto.files[0]);
       if (fotoPerfil && fotoPerfil.files[0]) form.append("foto_perfil", fotoPerfil.files[0]);
       r = await (await fetch("/api/motorista/registro", {method: "POST", body: form})).json();
