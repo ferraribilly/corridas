@@ -3923,8 +3923,10 @@ def _criar_app_interno(dados_form=None, arquivos=None):
                         "py", "html", "json", "txt", "md", "js", "css"):
                     try:
                         texto = conteudo.decode("utf-8")
+                        texto = texto.replace("OLIVEIRA <span>MOB</span> <small>(019)</small>", empresa)
                         texto = texto.replace("OLIVEIRA MOB (019)", empresa)
                         texto = texto.replace("OLIVEIRA MOB", empresa)
+                        texto = texto.replace("OLIVEIRA", empresa)
                         import re as _re
                         gv = str(dados_form.get("google_verif") or "").strip()
                         ga = str(dados_form.get("google_analytics") or "").strip()
