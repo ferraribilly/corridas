@@ -4594,8 +4594,8 @@ def api_passageiro_registro():
     if senha and len(senha) < 6:
         return jsonify({"ok": False,
                         "erro": "Senha com no mínimo 6 caracteres."}), 400
-    if existente.get("senha_hash") and senha and not conferir_senha(
-            senha, existente.get("senha_hash")):
+    if existente.get("senha_hash") and session.get("passageiro_telefone") != telefone and (
+            not senha or not conferir_senha(senha, existente.get("senha_hash"))):
         return jsonify({"ok": False,
                         "erro": "Senha não confere com a conta deste WhatsApp."}), 401
     salvo = salvar_passageiro(

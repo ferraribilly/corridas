@@ -1142,6 +1142,10 @@ $("btnSalvarRegistro").onclick = async () => {
         documento_frente_url: documentoFrenteUrl,
         documento_verso_url: documentoVersoUrl,
         foto_perfil_url: fotoPerfilUrl || (perfil() || {}).foto_perfil_url || ""})})).json();
+    if (!r.ok) {
+      erro.textContent = r.erro || "Não consegui registrar.";
+      erro.classList.remove("oculto"); return;
+    }
     if (r.ok) {
       if (r.foto_perfil_url) fotoPerfilUrl = r.foto_perfil_url;
       if (r.pagamento_preferido) pagamentoRegistro = r.pagamento_preferido;
