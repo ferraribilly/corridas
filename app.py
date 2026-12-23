@@ -4158,21 +4158,19 @@ Pagamento processado pelo Mercado Pago.</p>
 <script src="https://www.mercadopago.com/v2/security.js" view="checkout"></script>
 <script>
 const $=id=>document.getElementById(id);
-let compra=new URLSearchParams(location.search).get("compra")||"";
+let compra=new URLSearchParams(location.search).get("compra")||sessionStorage.getItem("compra_ativacao")||"";
 async function comprar(forma){
-  const aba=window.open("","_blank");
-  $("btn").disabled=true;$("btnCartao").disabled=true;
   $("msgCompra").textContent="Abrindo pagamento…";
+  $("btn").disabled=true;$("btnCartao").disabled=true;
   try{
     const r=await(await fetch("/api/ativacao/comprar",{method:"POST",
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify({nome:$("nome").value,whatsapp:$("whatsapp").value,forma:forma||"pix",device_id:window.MP_DEVICE_SESSION_ID||""})})).json();
-    if(!r.ok){if(aba)aba.close();$("msgCompra").textContent="❌ "+(r.erro||"Erro.");$("btn").disabled=false;$("btnCartao").disabled=false;return;}
+    if(!r.ok){$("msgCompra").textContent="❌ "+(r.erro||"Erro.");$("btn").disabled=false;$("btnCartao").disabled=false;return;}
     compra=r.compra_id;
-    if(aba){aba.location.href=r.link;}else{window.location.href=r.link;}
-    $("msgCompra").textContent="Pague na aba que abriu e volte pra cá — não saia desta tela. Assim que aprovar, sua chave aparece aqui sozinha.";
-    vigiar();
-  }catch(e){if(aba)aba.close();$("msgCompra").textContent="❌ Sem conexão. Tente de novo.";$("btn").disabled=false;$("btnCartao").disabled=false;}
+    sessionStorage.setItem("compra_ativacao",compra);
+    window.location.href=r.link;
+  }catch(e){$("msgCompra").textContent="❌ Sem conexão. Tente de novo.";$("btn").disabled=false;$("btnCartao").disabled=false;}
 }
 async function vigiar(){
   if(!compra)return;
