@@ -3650,12 +3650,129 @@ def som_arquivo(nome):
         return jsonify({"ok": False}), 404
     return Response(base64.b64decode(sons[nome]), mimetype="audio/mpeg")
 
+
+SUCESSO_HTML = """<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pagamento aprovado — Monte seu app</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0d11;color:#eef1f6;
+font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:24px 16px 40px}
+.wrap{max-width:560px;margin:0 auto}
+.compra{background:linear-gradient(180deg,#1c1a08,#14161b);border:1.5px solid #22c55e;
+border-radius:20px;padding:24px 20px;text-align:center}
+.unico{color:#9aa3b2;font-size:14px;margin:8px 0 4px}
+input{width:100%;background:#0c0e12;border:1px solid #2c3242;color:#fff;border-radius:12px;
+padding:15px;font-size:16px;margin-top:10px}
+button{width:100%;margin-top:16px;background:#22c55e;color:#fff;border:0;border-radius:14px;
+padding:17px;font-size:18px;font-weight:800;cursor:pointer}
+button:disabled{opacity:.5}
+.chave{background:#0c0e12;border:1.8px dashed #57c46a;border-radius:14px;padding:18px;text-align:center;
+font-family:monospace;font-size:19px;font-weight:700;word-break:break-all;margin-top:16px}
+#msg{color:#aab2c0;font-size:14.5px;margin-top:14px;line-height:1.55}
+a{color:#22c55e}
+</style></head><body><div class="wrap">
+<h1 style="text-align:center">✅ Pagamento aprovado</h1>
+<div class="compra">
+<div id="chaveBox" style="display:none">
+<div class="chave" id="chave"></div>
+<button onclick="copiar()">Copiar chave</button>
+<button onclick="baixarChave()" style="margin-top:10px">Baixar chave (.txt)</button>
+<p class="unico" style="margin-top:12px">Guarde essa chave. Depois é só colar ela no
+<a href="/motorista/registro">registro do motorista</a>.</p>
+<button onclick="mostrarMonte()" style="margin-top:14px">Continuar: montar meu app →</button>
+</div>
+<div id="telaMonte" style="display:none">
+<h2 style="text-align:left">Monte seu app</h2>
+<p class="unico" style="text-align:left">Nome da sua empresa e sua logo.
+A logo precisa ser PNG nos tamanhos <b>192x192</b> e <b>512x512</b> —
+é o tamanho que o manifest exige pra instalar como aplicativo.</p>
+<input id="empresa" placeholder="Nome da sua empresa">
+<label class="unico" style="display:block;text-align:left;margin-top:12px">Logo 192x192 (PNG)</label>
+<input id="logo192" type="file" accept="image/png">
+<label class="unico" style="display:block;text-align:left;margin-top:12px">Logo 512x512 (PNG)</label>
+<input id="logo512" type="file" accept="image/png">
+<label class="unico" style="display:block;text-align:left;margin-top:14px">Google Search Console — código de verificação (opcional)</label>
+<input id="googleVerif" placeholder="Cole o código do Google Search Console">
+<label class="unico" style="display:block;text-align:left;margin-top:12px">Google Analytics — ID de medição (opcional)</label>
+<input id="googleAnalytics" placeholder="Ex.: G-XXXXXXXXXX">
+<p class="unico">Quer aparecer no Google? Cole os códigos acima. Se não conseguir, pode pagar depois pelo suporte: <b>R$ 100,00</b> e a gente configura pra você.</p>
+<button id="btnApp" onclick="criarApp()">Criar meu app</button>
+<div id="barraBox" style="display:none;margin-top:14px">
+<div style="background:#222;border-radius:999px;height:22px;overflow:hidden">
+<div id="barra" style="background:#22c55e;height:100%;width:0%;transition:width .5s"></div></div>
+<p id="barraPct" style="font-weight:800;margin:8px 0 0">0%</p></div>
+<p id="msgApp"></p></div>
+</div>
+
+<p id="msg"></p>
+</div></div>
+<script>
+const $=id=>document.getElementById(id);
+let compra=new URLSearchParams(location.search).get("compra")||"";
+async function vigiar(){
+  if(!compra)return;
+  try{
+    const r=await(await fetch("/api/ativacao/status/"+compra)).json();
+    if(r.status==="approved"&&r.chave){
+      $("chave").textContent=r.chave;$("chaveBox").style.display="block";
+      $("msg").textContent="✅ Pagamento aprovado! Sua chave de ativação está acima.";
+      return;
+    }
+    $("msg").textContent="Conferindo seu pagamento… não saia desta tela.";
+  }catch(e){}
+  setTimeout(vigiar,3000);
+}
+function mostrarMonte(){
+  $("chaveBox").style.display="none";
+  $("telaMonte").style.display="block";
+  window.scrollTo(0,0);
+}
+function copiar(){
+  const chave=$("chave").textContent.trim();if(!chave)return;
+  navigator.clipboard.writeText(chave).then(()=>{
+    $("msg").textContent="✅ Chave copiada.";
+  });
+}
+function baixarChave(){
+  const chave=$("chave").textContent.trim();if(!chave)return;
+  const blob=new Blob(["Chave de ativação do app de corridas\\n\\n"+chave+"\\n\\nGuarde essa chave. Cole ela no registro do motorista."],{type:"text/plain"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="chave-ativacao.txt";a.click();URL.revokeObjectURL(a.href);
+}
+async function criarApp(){
+  const f=new FormData();
+  f.append("compra_id",compra);
+  f.append("empresa",$("empresa").value);
+  f.append("google_verif",$("googleVerif").value);
+  f.append("google_analytics",$("googleAnalytics").value);
+  if($("logo192").files[0])f.append("logo192",$("logo192").files[0]);
+  if($("logo512").files[0])f.append("logo512",$("logo512").files[0]);
+  $("btnApp").disabled=true;$("barraBox").style.display="block";
+  try{
+    const r=await(await fetch("/api/ativacao/criar-app",{method:"POST",body:f})).json();
+    if(!r.ok){$("msgApp").textContent="❌ "+(r.erro||"Erro.");$("btnApp").disabled=false;return;}
+    vigiarProgresso();
+  }catch(e){$("msgApp").textContent="❌ Sem conexão. Tente de novo.";$("btnApp").disabled=false;}
+}
+async function vigiarProgresso(){
+  try{
+    const r=await(await fetch("/api/ativacao/progresso/"+compra)).json();
+    $("barra").style.width=(r.pct||0)+"%";
+    $("barraPct").textContent=(r.pct||0)+"% — "+(r.etapa||"");
+    if((r.pct||0)>=100){
+      if(r.app_url){$("msgApp").innerHTML='✅ App criado! Acesse e baixe seu app: <a href="'+r.app_url+'">'+r.app_url+'</a>';}
+      else{$("msgApp").textContent=r.etapa||"";}
+      return;
+    }
+  }catch(e){}
+  setTimeout(vigiarProgresso,2000);
+}
+if(compra){$("msg").textContent="Conferindo seu pagamento… não saia desta tela.";vigiar();}
+</script></body></html>"""
+
 @app.route("/ativacao/sucesso")
 def ativacao_sucesso():
-    pagina = ativacao_tela()
-    return pagina.replace(
-        "<script>\nconst $=",
-        "<script>window.__SUCESSO__=true;</script><script>\nconst $=", 1)
+    return SUCESSO_HTML
 
 
 @app.route("/ativacao")
@@ -4161,36 +4278,6 @@ cadastre-se como motorista e comece a receber corridas direto no seu celular.</p
 <button id="btn" onclick="comprar('pix')">Comprar no Pix — R$ 250,00</button>
 <button id="btnCartao" onclick="comprar('cartao')" style="margin-top:10px">Comprar no cartão — R$ 350,00 em até 12x</button>
 <p id="msgCompra" style="font-weight:700"></p>
-<div id="chaveBox" style="display:none">
-<div class="chave" id="chave"></div>
-<button onclick="copiar()">Copiar chave</button>
-<button onclick="baixarChave()" style="margin-top:10px">Baixar chave (.txt)</button>
-<p class="unico" style="margin-top:12px">Guarde essa chave. Depois é só colar ela no
-<a href="/motorista/registro">registro do motorista</a>.</p>
-<button onclick="mostrarMonte()" style="margin-top:14px">Continuar: montar meu app →</button>
-</div>
-<div id="telaMonte" style="display:none">
-<h2 style="text-align:left">Monte seu app</h2>
-<p class="unico" style="text-align:left">Nome da sua empresa e sua logo.
-A logo precisa ser PNG nos tamanhos <b>192x192</b> e <b>512x512</b> —
-é o tamanho que o manifest exige pra instalar como aplicativo.</p>
-<input id="empresa" placeholder="Nome da sua empresa">
-<label class="unico" style="display:block;text-align:left;margin-top:12px">Logo 192x192 (PNG)</label>
-<input id="logo192" type="file" accept="image/png">
-<label class="unico" style="display:block;text-align:left;margin-top:12px">Logo 512x512 (PNG)</label>
-<input id="logo512" type="file" accept="image/png">
-<label class="unico" style="display:block;text-align:left;margin-top:14px">Google Search Console — código de verificação (opcional)</label>
-<input id="googleVerif" placeholder="Cole o código do Google Search Console">
-<label class="unico" style="display:block;text-align:left;margin-top:12px">Google Analytics — ID de medição (opcional)</label>
-<input id="googleAnalytics" placeholder="Ex.: G-XXXXXXXXXX">
-<p class="unico">Quer aparecer no Google? Cole os códigos acima. Se não conseguir, pode pagar depois pelo suporte: <b>R$ 100,00</b> e a gente configura pra você.</p>
-<button id="btnApp" onclick="criarApp()">Criar meu app</button>
-<div id="barraBox" style="display:none;margin-top:14px">
-<div style="background:#222;border-radius:999px;height:22px;overflow:hidden">
-<div id="barra" style="background:#22c55e;height:100%;width:0%;transition:width .5s"></div></div>
-<p id="barraPct" style="font-weight:800;margin:8px 0 0">0%</p></div>
-<p id="msgApp"></p></div>
-</div>
 <p id="msg"></p>
 </div>
 <p class="rodape">Ativação do app de corridas do motorista.<br>
