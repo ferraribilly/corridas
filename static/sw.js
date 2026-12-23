@@ -1,10 +1,16 @@
 // Corridas — service worker do PWA (um app só).
 // Rede primeiro: tela sempre atualizada, sem piscar versão velha.
 // Cache só como reserva se a internet cair. APIs nunca entram no cache.
-const CACHE = "corridas-v20-equipe-cancelamento-push";
+const CACHE = "corridas-v21-pwa-instalar";
 const RESERVA = ["/", "/manifest.json", "/static/icons/icon-192.png", "/static/icons/icon-512.png"];
 self.addEventListener("install", ev => {
-  ev.waitUntil(caches.open(CACHE).then(c => c.addAll(RESERVA)).then(() => self.skipWaiting()));
+  // Um arquivo da reserva falhando nao pode matar a instalacao do app:
+  // guarda o que der, um por um, e ativa do mesmo jeito.
+  ev.waitUntil(
+    caches.open(CACHE)
+      .then(c => Promise.all(RESERVA.map(u => c.add(u).catch(() => {}))))
+      .then(() => self.skipWaiting())
+  );
 });
 self.addEventListener("activate", ev => {
   ev.waitUntil(

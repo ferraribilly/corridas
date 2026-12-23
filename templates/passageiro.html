@@ -2,17 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta name="google-site-verification" content="ovWX4kf3e55z6NzYnPNL1wzxv-gALdvP_68O4ACgwnI" />
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-N27T992C"><script>
-(function arrastarSheet(){
- const folha=document.getElementById("folha"), alca=folha&&folha.querySelector(".alca"); if(!folha||!alca) return;
- let inicioY=0,inicioH=0,arrastando=false;
- alca.addEventListener("pointerdown",e=>{arrastando=true;inicioY=e.clientY;inicioH=folha.getBoundingClientRect().height;folha.style.transition="none";alca.setPointerCapture(e.pointerId);});
- alca.addEventListener("pointermove",e=>{if(!arrastando)return;const nova=Math.min(innerHeight*.92,Math.max(innerHeight*.28,inicioH+(inicioY-e.clientY)));folha.style.flex="0 0 "+nova+"px";folha.style.height=nova+"px";folha.style.maxHeight=nova+"px";});
- const soltar=e=>{if(!arrastando)return;arrastando=false;folha.style.transition="";const h=folha.getBoundingClientRect().height;const alvo=h>innerHeight*.75?innerHeight*.92:h<innerHeight*.45?innerHeight*.32:innerHeight*.62;folha.style.flex="0 0 "+alvo+"px";folha.style.height=alvo+"px";folha.style.maxHeight=alvo+"px";};
- alca.addEventListener("pointerup",soltar); alca.addEventListener("pointercancel",soltar);
-})();
-</script>
-</body>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-N27T992C"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
@@ -22,6 +12,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#e9e1d2" />
 <link rel="manifest" href="/manifest.json" />
+<script>
+window.__promptInstalar = null;
+window.addEventListener("beforeinstallprompt", function (ev) {
+  ev.preventDefault();
+  window.__promptInstalar = ev;
+});
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js", {scope: "/"}).catch(function () {});
+}
+</script>
 <link rel="apple-touch-icon" href="/static/icons/icon-192.png" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -2573,12 +2573,15 @@ window.addEventListener("appinstalled", () => {
   const jaInstalado = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
   if (btn && jaInstalado) btn.style.display = "none";
   if (btn) btn.onclick = async () => {
-    if (promptInstalar) {
-      promptInstalar.prompt();
-      await promptInstalar.userChoice;
+    const comando = window.__promptInstalar || promptInstalar;
+    if (comando) {
+      comando.prompt();
+      await comando.userChoice;
+      window.__promptInstalar = null;
       promptInstalar = null;
     } else if (texto) {
-      texto.textContent = "Se o botão de instalar não abrir, toque nos três pontinhos do navegador e escolha Instalar app / Adicionar à tela inicial.";
+      texto.textContent = "Toque nos três pontinhos do Chrome (canto de cima) e escolha Instalar app. Se não aparecer, feche e abra o site de novo no Chrome.";
+      texto.scrollIntoView({behavior: "smooth", block: "center"});
     }
   };
   if ("serviceWorker" in navigator) {
