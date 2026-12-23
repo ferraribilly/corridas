@@ -3796,8 +3796,40 @@ def _slug_empresa(nome):
     return texto[:40] or "corridas"
 
 
+_PROGRESSO_APP = {}
+
+def _progresso(compra_id, pct, etapa):
+    _PROGRESSO_APP[compra_id] = {"pct": pct, "etapa": etapa}
+
+
+@app.route("/api/ativacao/progresso/<compra_id>")
+def api_ativacao_progresso(compra_id):
+    return jsonify(_PROGRESSO_APP.get(compra_id) or {"pct": 0, "etapa": ""})
+
+
 @app.route("/api/ativacao/criar-app", methods=["POST"])
 def api_ativacao_criar_app():
+    compra_id = str(request.form.get("compra_id") or "").strip()
+    if compra_id and _PROGRESSO_APP.get(compra_id, {}).get("pct", 0) not in (0, 100):
+        return jsonify({"ok": True, "criando": True})
+    # copia dados do form/arquivos pra thread (request nao vive nela)
+    dados_form = {k: v for k, v in request.form.items()}
+    arquivos = {}
+    for nome_arq in ("logo192", "logo512"):
+        arq = request.files.get(nome_arq)
+        if arq:
+            arquivos[nome_arq] = arq.read()
+    _progresso(compra_id, 1, "Começando a construir seu app…")
+    def _trabalho():
+        with app.app_context():
+            try:
+                _criar_app_interno(dados_form, arquivos)
+            except Exception as exc:
+                import traceback
+                _salvar_log_app("erro", "Criar app ativacao", traceback.format_exc())
+                _progresso(compra_id, 100, "❌ Erro ao criar o app: " + str(exc))
+    threading.Thread(target=_trabalho, daemon=True).start()
+    return jsonify({"ok": True, "criando": True})
     try:
         return _criar_app_interno()
     except Exception as exc:
@@ -3807,11 +3839,12 @@ def api_ativacao_criar_app():
                         "erro": "Erro ao criar o app: " + str(exc)}), 500
 
 
-def _criar_app_interno():
+def _criar_app_interno(dados_form=None, arquivos=None):
     """Comprador aprovado: nome da empresa + logo -> repo novo (copia do
     corridas, original intocado) com nome/logo trocados + servico Render."""
-    compra_id = str(request.form.get("compra_id") or "").strip()
-    empresa = str(request.form.get("empresa") or "").strip()
+    dados_form = dados_form or {}
+    compra_id = str(dados_form.get("compra_id") or "").strip()
+    empresa = str(dados_form.get("empresa") or "").strip()
     if not compra_id or not empresa:
         return jsonify({"ok": False, "erro": "Informe o nome da empresa."}), 400
     col = _colecao_nome("ativacoes")
@@ -3821,13 +3854,13 @@ def _criar_app_interno():
     if doc.get("app_url"):
         return jsonify({"ok": True, "app_url": doc["app_url"],
                         "repo": doc.get("repo", "")})
-    logo192 = request.files.get("logo192")
-    logo512 = request.files.get("logo512")
-    if not logo192 or not logo512:
+    arquivos = arquivos or {}
+    if not arquivos.get("logo192") or not arquivos.get("logo512"):
+        _progresso(compra_id, 100, "❌ Envie a logo 192x192 e a 512x512.")
         return jsonify({"ok": False,
                         "erro": "Envie a logo 192x192 e a 512x512."}), 400
-    logo192_b64 = base64.b64encode(logo192.read()).decode()
-    logo512_b64 = base64.b64encode(logo512.read()).decode()
+    logo192_b64 = base64.b64encode(arquivos["logo192"]).decode()
+    logo512_b64 = base64.b64encode(arquivos["logo512"]).decode()
     gh_token = (os.getenv("GITHUB_API") or os.getenv("GITHUB_TOKEN") or "").strip()
     if not gh_token:
         return jsonify({"ok": False,
@@ -3836,65 +3869,72 @@ def _criar_app_interno():
     repo_origem = os.getenv("GITHUB_REPO_ORIGEM") or "corridas"
     repo_novo = "corridas-" + _slug_empresa(empresa)
     try:
+        _progresso(compra_id, 5, "Criando o repositório do seu app…")
         # 1) cria repositorio NOVO (o original nao e tocado)
         try:
             _api_json("https://api.github.com/user/repos", gh_token, "POST",
                       {"name": repo_novo, "private": False,
+                       "auto_init": True,
                        "description": "App de corridas - " + empresa})
         except urllib.error.HTTPError as e:
             if e.code != 422:  # 422 = ja existe
                 raise
-        # 2) copia os arquivos do repo origem
-        _, ref = _api_json(
-            f"https://api.github.com/repos/{dono}/{repo_origem}/git/ref/heads/main",
-            gh_token)
-        _, arvore = _api_json(
-            f"https://api.github.com/repos/{dono}/{repo_origem}/git/trees/"
-            f"{ref['object']['sha']}?recursive=1", gh_token)
-        itens = []
-        for item in arvore.get("tree") or []:
-            if item.get("type") != "blob":
-                continue
-            caminho = item["path"]
-            _, blob = _api_json(
-                f"https://api.github.com/repos/{dono}/{repo_origem}/git/blobs/{item['sha']}",
-                gh_token)
-            conteudo = base64.b64decode(blob.get("content") or "")
-            if caminho.endswith("static/icons/icon-192.png"):
-                conteudo = base64.b64decode(logo192_b64)
-            elif caminho.endswith("static/icons/icon-512.png"):
-                conteudo = base64.b64decode(logo512_b64)
-            elif caminho.rsplit(".", 1)[-1].lower() in (
-                    "py", "html", "json", "txt", "md", "js", "css"):
-                try:
-                    texto = conteudo.decode("utf-8")
-                    texto = texto.replace("OLIVEIRA MOB (019)", empresa)
-                    texto = texto.replace("OLIVEIRA MOB", empresa)
-                    conteudo = texto.encode("utf-8")
-                except UnicodeDecodeError:
-                    pass
-            _, novo_blob = _api_json(
-                f"https://api.github.com/repos/{dono}/{repo_novo}/git/blobs",
-                gh_token, "POST",
-                {"content": base64.b64encode(conteudo).decode(),
-                 "encoding": "base64"})
-            itens.append({"path": caminho, "mode": "100644",
-                          "type": "blob", "sha": novo_blob["sha"]})
-        _, nova_arvore = _api_json(
-            f"https://api.github.com/repos/{dono}/{repo_novo}/git/trees",
-            gh_token, "POST", {"tree": itens})
-        _, commit = _api_json(
-            f"https://api.github.com/repos/{dono}/{repo_novo}/git/commits",
-            gh_token, "POST",
-            {"message": "App de corridas - " + empresa,
-             "tree": nova_arvore["sha"]})
+        # repo vazio (criado antes) nao aceita blob: inicializa com README
         try:
-            _api_json(f"https://api.github.com/repos/{dono}/{repo_novo}/git/refs",
-                      gh_token, "POST",
-                      {"ref": "refs/heads/main", "sha": commit["sha"]})
+            _api_json(f"https://api.github.com/repos/{dono}/{repo_novo}/git/ref/heads/main",
+                      gh_token)
         except urllib.error.HTTPError:
-            _api_json(f"https://api.github.com/repos/{dono}/{repo_novo}/git/refs/heads/main",
-                      gh_token, "PATCH", {"sha": commit["sha"], "force": True})
+            _api_json(f"https://api.github.com/repos/{dono}/{repo_novo}/contents/README.md",
+                      gh_token, "PUT",
+                      {"message": "inicio",
+                       "content": base64.b64encode(b"# App de corridas\n").decode()})
+        _progresso(compra_id, 15, "Baixando o sistema (ZIP)…")
+        # 2) baixa o ZIP do repo origem, edita nome/logo e sobe arquivo a arquivo
+        import zipfile as _zip
+        req_zip = urllib.request.Request(
+            f"https://api.github.com/repos/{dono}/{repo_origem}/zipball/main",
+            headers={"Authorization": "Bearer " + gh_token,
+                     "Accept": "application/vnd.github+json",
+                     "User-Agent": "corridas-ativacao"})
+        with urllib.request.urlopen(req_zip, timeout=60) as resp:
+            dados_zip = resp.read()
+        _progresso(compra_id, 25, "Extraindo e editando nome e logo…")
+        with _zip.ZipFile(io.BytesIO(dados_zip)) as zf:
+            nomes = [n for n in zf.namelist() if not n.endswith("/")]
+            total = max(len(nomes), 1)
+            for indice, nome_zip in enumerate(zf.namelist()):
+                if nome_zip.endswith("/"):
+                    continue
+                caminho = nome_zip.split("/", 1)[1] if "/" in nome_zip else nome_zip
+                conteudo = zf.read(nome_zip)
+                if caminho.endswith("static/icons/icon-192.png"):
+                    conteudo = base64.b64decode(logo192_b64)
+                elif caminho.endswith("static/icons/icon-512.png"):
+                    conteudo = base64.b64decode(logo512_b64)
+                elif caminho.rsplit(".", 1)[-1].lower() in (
+                        "py", "html", "json", "txt", "md", "js", "css"):
+                    try:
+                        texto = conteudo.decode("utf-8")
+                        texto = texto.replace("OLIVEIRA MOB (019)", empresa)
+                        texto = texto.replace("OLIVEIRA MOB", empresa)
+                        conteudo = texto.encode("utf-8")
+                    except UnicodeDecodeError:
+                        pass
+                corpo_put = {"message": "App de corridas - " + empresa,
+                             "content": base64.b64encode(conteudo).decode()}
+                try:
+                    _, atual = _api_json(
+                        f"https://api.github.com/repos/{dono}/{repo_novo}/contents/"
+                        + urllib.parse.quote(caminho), gh_token)
+                    if atual.get("sha"):
+                        corpo_put["sha"] = atual["sha"]
+                except urllib.error.HTTPError:
+                    pass
+                _api_json(f"https://api.github.com/repos/{dono}/{repo_novo}/contents/"
+                          + urllib.parse.quote(caminho),
+                          gh_token, "PUT", corpo_put)
+                _progresso(compra_id, 25 + int(55 * (indice + 1) / total),
+                           "Enviando os arquivos do seu app…")
     except Exception as exc:
         return jsonify({"ok": False,
                         "erro": f"Não consegui criar o repositório: {exc}"}), 502
@@ -3918,6 +3958,7 @@ def _criar_app_interno():
                 upsert=True)
     except Exception:
         pass
+    _progresso(compra_id, 85, "Subindo seu app no servidor…")
     for render_token in chaves_render:
         if app_url:
             break
@@ -3951,6 +3992,11 @@ def _criar_app_interno():
         col.update_one({"compra_id": compra_id},
                        {"$set": {"empresa": empresa, "repo": repo_url,
                                  "app_url": app_url}})
+    _progresso(compra_id, 100,
+               ("✅ App criado! Acesse e baixe seu app: " + app_url) if app_url
+               else "✅ Repositório criado. O servidor ainda está subindo.")
+    _PROGRESSO_APP[compra_id]["app_url"] = app_url
+    _PROGRESSO_APP[compra_id]["repo"] = repo_url
     return jsonify({"ok": True, "repo": repo_url, "app_url": app_url,
                     "mensagem": ("App criado!" if app_url else
                                  "Repositório criado. Render ainda não subiu — "
@@ -4078,6 +4124,10 @@ A logo precisa ser PNG nos tamanhos <b>192x192</b> e <b>512x512</b> —
 <label class="unico" style="display:block;text-align:left;margin-top:12px">Logo 512x512 (PNG)</label>
 <input id="logo512" type="file" accept="image/png">
 <button id="btnApp" onclick="criarApp()">Criar meu app</button>
+<div id="barraBox" style="display:none;margin-top:14px">
+<div style="background:#222;border-radius:999px;height:22px;overflow:hidden">
+<div id="barra" style="background:#ffd400;height:100%;width:0%;transition:width .5s"></div></div>
+<p id="barraPct" style="font-weight:800;margin:8px 0 0">0%</p></div>
 <p id="msgApp"></p></div>
 <p id="msg"></p>
 </div>
@@ -4126,12 +4176,26 @@ async function criarApp(){
   if($("logo192").files[0])f.append("logo192",$("logo192").files[0]);
   if($("logo512").files[0])f.append("logo512",$("logo512").files[0]);
   $("btnApp").disabled=true;
+  $("barraBox").style.display="block";
   $("msgApp").textContent="Criando seu app… isso leva um pouquinho, não saia desta tela.";
   try{
     const r=await(await fetch("/api/ativacao/criar-app",{method:"POST",body:f})).json();
     if(!r.ok){$("msgApp").textContent="❌ "+(r.erro||"Erro.");$("btnApp").disabled=false;return;}
-    $("msgApp").innerHTML="✅ "+r.mensagem+(r.app_url?'<br>Seu app: <a href="'+r.app_url+'" target="_blank">'+r.app_url+"</a>":"");
+    vigiarProgresso();
   }catch(e){$("msgApp").textContent="❌ Sem conexão. Tente de novo.";$("btnApp").disabled=false;}
+}
+async function vigiarProgresso(){
+  try{
+    const r=await(await fetch("/api/ativacao/progresso/"+compra)).json();
+    $("barra").style.width=(r.pct||0)+"%";
+    $("barraPct").textContent=(r.pct||0)+"%";
+    if(r.etapa)$("msgApp").textContent=r.etapa;
+    if((r.pct||0)>=100){
+      if(r.app_url)$("msgApp").innerHTML='✅ App criado! Acesse e baixe seu app:<br><a href="'+r.app_url+'" target="_blank" style="color:#ffd400;font-weight:800">'+r.app_url+"</a>";
+      $("btnApp").disabled=false;return;
+    }
+  }catch(e){}
+  setTimeout(vigiarProgresso,2000);
 }
 function copiar(){navigator.clipboard&&navigator.clipboard.writeText($("chave").textContent);
   $("msg").textContent="✅ Chave copiada.";}
