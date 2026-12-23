@@ -3651,7 +3651,7 @@ def som_arquivo(nome):
     return Response(base64.b64decode(sons[nome]), mimetype="audio/mpeg")
 
 
-SUCESSO_HTML = '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Pagamento aprovado — Monte seu app</title>\n<style>\n*{box-sizing:border-box}body{margin:0;background:#0b0d11;color:#eef1f6;\nfont-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:24px 16px 40px}\n.wrap{max-width:560px;margin:0 auto}\n.compra{background:linear-gradient(180deg,#1c1a08,#14161b);border:1.5px solid #22c55e;\nborder-radius:20px;padding:24px 20px;text-align:center}\n.unico{color:#9aa3b2;font-size:14px;margin:8px 0 4px}\ninput{width:100%;background:#0c0e12;border:1px solid #2c3242;color:#fff;border-radius:12px;\npadding:15px;font-size:16px;margin-top:10px}\nbutton{width:100%;margin-top:16px;background:#22c55e;color:#fff;border:0;border-radius:14px;\npadding:17px;font-size:18px;font-weight:800;cursor:pointer}\nbutton:disabled{opacity:.5}\n.chave{background:#0c0e12;border:1.8px dashed #57c46a;border-radius:14px;padding:18px;text-align:center;\nfont-family:monospace;font-size:19px;font-weight:700;word-break:break-all;margin-top:16px}\n#msg{color:#aab2c0;font-size:14.5px;margin-top:14px;line-height:1.55}\na{color:#22c55e}\n</style></head><body><div class="wrap">\n<h1 style="text-align:center">✅ Pagamento aprovado</h1>\n<div class="compra">\n<div id="chaveBox" style="display:none">\n<div class="chave" id="chave"></div>\n<button onclick="copiar()">Copiar chave</button>\n<button onclick="baixarChave()" style="margin-top:10px">Baixar chave (.txt)</button>\n<p class="unico" style="margin-top:12px">Guarde essa chave. Depois é só colar ela no\n<a href="/motorista/registro">registro do motorista</a>.</p>\n<button onclick="mostrarMonte()" style="margin-top:14px">Continuar: montar meu app →</button>\n</div>\n<div id="telaMonte" style="display:none">\n<h2 style="text-align:left">Monte seu app</h2>\n<p class="unico" style="text-align:left">Nome da sua empresa e sua logo.\nA logo precisa ser PNG nos tamanhos <b>192x192</b> e <b>512x512</b> —\né o tamanho que o manifest exige pra instalar como aplicativo.</p>\n<input id="empresa" placeholder="Nome da sua empresa">\n<label class="unico" style="display:block;text-align:left;margin-top:12px">Logo 192x192 (PNG)</label>\n<input id="logo192" type="file" accept="image/png">\n<label class="unico" style="display:block;text-align:left;margin-top:12px">Logo 512x512 (PNG)</label>\n<input id="logo512" type="file" accept="image/png">\n<label class="unico" style="display:block;text-align:left;margin-top:14px">Google Search Console — código de verificação (opcional)</label>\n<input id="googleVerif" placeholder="Cole o código do Google Search Console">\n<label class="unico" style="display:block;text-align:left;margin-top:12px">Google Analytics — ID de medição (opcional)</label>\n<input id="googleAnalytics" placeholder="Ex.: G-XXXXXXXXXX">\n<p class="unico">Quer aparecer no Google? Cole os códigos acima. Se não conseguir, pode pagar depois pelo suporte: <b>R$ 100,00</b> e a gente configura pra você.</p>\n<button id="btnApp" onclick="criarApp()">Criar meu app</button>\n<div id="barraBox" style="display:none;margin-top:14px">\n<div style="background:#222;border-radius:999px;height:22px;overflow:hidden">\n<div id="barra" style="background:#22c55e;height:100%;width:0%;transition:width .5s"></div></div>\n<p id="barraPct" style="font-weight:800;margin:8px 0 0">0%</p></div>\n<p id="msgApp"></p></div>\n</div>\n\n<p id="msg"></p>\n</div></div>\n<script>\nconst $=id=>document.getElementById(id);\nlet compra=new URLSearchParams(location.search).get("compra")||"";\nasync function vigiar(){\n  if(!compra)return;\n  try{\n    const r=await(await fetch("/api/ativacao/status/"+compra)).json();\n    if(r.status==="approved"&&r.chave){\n      $("chave").textContent=r.chave;$("chaveBox").style.display="block";\n      if(r.empresa)$("empresa").value=r.empresa;\n      window.__logo192=r.logo192||"";window.__logo512=r.logo512||"";\n      if(r.logo512){const im=document.createElement("img");im.src=r.logo512;\n        im.style.cssText="width:96px;height:96px;border-radius:22px;margin:14px auto 0;display:block";\n        $("chaveBox").prepend(im);}\n      $("msg").textContent="✅ Pagamento aprovado! Sua chave de ativação está acima.";\n      return;\n    }\n    $("msg").textContent="Conferindo seu pagamento… não saia desta tela.";\n  }catch(e){}\n  setTimeout(vigiar,3000);\n}\nfunction mostrarMonte(){\n  $("chaveBox").style.display="none";\n  $("telaMonte").style.display="block";\n  window.scrollTo(0,0);\n}\nfunction copiar(){\n  const chave=$("chave").textContent.trim();if(!chave)return;\n  navigator.clipboard.writeText(chave).then(()=>{\n    $("msg").textContent="✅ Chave copiada.";\n  });\n}\nfunction baixarChave(){\n  const chave=$("chave").textContent.trim();if(!chave)return;\n  const blob=new Blob(["Chave de ativação do app de corridas\\n\\n"+chave+"\\n\\nGuarde essa chave. Cole ela no registro do motorista."],{type:"text/plain"});\n  const a=document.createElement("a");a.href=URL.createObjectURL(blob);\n  a.download="chave-ativacao.txt";a.click();URL.revokeObjectURL(a.href);\n}\nasync function criarApp(){\n  const f=new FormData();\n  f.append("compra_id",compra);\n  f.append("empresa",$("empresa").value);\n  f.append("google_verif",$("googleVerif").value);\n  f.append("google_analytics",$("googleAnalytics").value);\n  if($("logo192").files[0])f.append("logo192",$("logo192").files[0]);\n  else if(window.__logo192)f.append("logo192_data",window.__logo192);\n  if($("logo512").files[0])f.append("logo512",$("logo512").files[0]);\n  else if(window.__logo512)f.append("logo512_data",window.__logo512);\n  $("btnApp").disabled=true;$("barraBox").style.display="block";\n  try{\n    const r=await(await fetch("/api/ativacao/criar-app",{method:"POST",body:f})).json();\n    if(!r.ok){$("msgApp").textContent="❌ "+(r.erro||"Erro.");$("btnApp").disabled=false;return;}\n    vigiarProgresso();\n  }catch(e){$("msgApp").textContent="❌ Sem conexão. Tente de novo.";$("btnApp").disabled=false;}\n}\nasync function vigiarProgresso(){\n  try{\n    const r=await(await fetch("/api/ativacao/progresso/"+compra)).json();\n    $("barra").style.width=(r.pct||0)+"%";\n    $("barraPct").textContent=(r.pct||0)+"% — "+(r.etapa||"");\n    if((r.pct||0)>=100){\n      if(r.app_url){$("msgApp").innerHTML=\'✅ App criado! Acesse e baixe seu app: <a href="\'+r.app_url+\'">\'+r.app_url+\'</a>\';}\n      else{$("msgApp").textContent=r.etapa||"";}\n      return;\n    }\n  }catch(e){}\n  setTimeout(vigiarProgresso,2000);\n}\nif(compra){$("msg").textContent="Conferindo seu pagamento… não saia desta tela.";vigiar();}\n</script></body></html>'
+SUCESSO_HTML = '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Pagamento aprovado — Monte seu app</title>\n<style>\n*{box-sizing:border-box}body{margin:0;background:#0b0d11;color:#eef1f6;\nfont-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:24px 16px 40px}\n.wrap{max-width:560px;margin:0 auto}\n.compra{background:linear-gradient(180deg,#1c1a08,#14161b);border:1.5px solid #22c55e;\nborder-radius:20px;padding:24px 20px;text-align:center}\n.unico{color:#9aa3b2;font-size:14px;margin:8px 0 4px}\ninput{width:100%;background:#0c0e12;border:1px solid #2c3242;color:#fff;border-radius:12px;\npadding:15px;font-size:16px;margin-top:10px}\nbutton{width:100%;margin-top:16px;background:#22c55e;color:#fff;border:0;border-radius:14px;\npadding:17px;font-size:18px;font-weight:800;cursor:pointer}\nbutton:disabled{opacity:.5}\n.chave{background:#0c0e12;border:1.8px dashed #57c46a;border-radius:14px;padding:18px;text-align:center;\nfont-family:monospace;font-size:19px;font-weight:700;word-break:break-all;margin-top:16px}\n#msg{color:#aab2c0;font-size:14.5px;margin-top:14px;line-height:1.55}\na{color:#22c55e}\n</style></head><body><div class="wrap">\n<h1 style="text-align:center">✅ Pagamento aprovado</h1>\n<div class="compra">\n<div id="chaveBox" style="display:none">\n<div class="chave" id="chave"></div>\n<div id="pacoteBox" style="display:none;text-align:left;background:#0c0e12;border:1.5px solid #f59e0b;border-radius:14px;padding:16px;margin-top:16px">\n<b>📦 Seu pacote</b>\n<p class="unico" style="text-align:left">Guarde: é com esse e-mail e senha que você acessa suas contas (MongoDB, Render e o resto) se um dia quiser pagar um plano.</p>\n<p style="margin:8px 0"><b>E-mail:</b> <span id="pacoteEmail" style="font-family:monospace;word-break:break-all"></span></p>\n<p style="margin:8px 0"><b>Senha:</b> <span id="pacoteSenha" style="font-family:monospace;word-break:break-all"></span></p>\n<button onclick="copiarPacote()">Copiar e-mail e senha</button>\n</div>\n<button onclick="copiar()">Copiar chave</button>\n<button onclick="baixarChave()" style="margin-top:10px">Baixar chave (.txt)</button>\n<p class="unico" style="margin-top:12px">Guarde essa chave. Depois é só colar ela no\n<a href="/motorista/registro">registro do motorista</a>.</p>\n<button onclick="mostrarMonte()" style="margin-top:14px">Continuar: montar meu app →</button>\n</div>\n<div id="telaMonte" style="display:none">\n<h2 style="text-align:left">Monte seu app</h2>\n<p class="unico" style="text-align:left">Nome da sua empresa e sua logo.\nA logo precisa ser PNG nos tamanhos <b>192x192</b> e <b>512x512</b> —\né o tamanho que o manifest exige pra instalar como aplicativo.</p>\n<input id="empresa" placeholder="Nome da sua empresa">\n<label class="unico" style="display:block;text-align:left;margin-top:12px">Logo 192x192 (PNG)</label>\n<input id="logo192" type="file" accept="image/png">\n<label class="unico" style="display:block;text-align:left;margin-top:12px">Logo 512x512 (PNG)</label>\n<input id="logo512" type="file" accept="image/png">\n<label class="unico" style="display:block;text-align:left;margin-top:14px">Google Search Console — código de verificação (opcional)</label>\n<input id="googleVerif" placeholder="Cole o código do Google Search Console">\n<label class="unico" style="display:block;text-align:left;margin-top:12px">Google Analytics — ID de medição (opcional)</label>\n<input id="googleAnalytics" placeholder="Ex.: G-XXXXXXXXXX">\n<p class="unico">Quer aparecer no Google? Cole os códigos acima. Se não conseguir, pode pagar depois pelo suporte: <b>R$ 100,00</b> e a gente configura pra você.</p>\n<button id="btnApp" onclick="criarApp()">Criar meu app</button>\n<div id="barraBox" style="display:none;margin-top:14px">\n<div style="background:#222;border-radius:999px;height:22px;overflow:hidden">\n<div id="barra" style="background:#22c55e;height:100%;width:0%;transition:width .5s"></div></div>\n<p id="barraPct" style="font-weight:800;margin:8px 0 0">0%</p></div>\n<p id="msgApp"></p></div>\n</div>\n\n<p id="msg"></p>\n</div></div>\n<script>\nconst $=id=>document.getElementById(id);\nlet compra=new URLSearchParams(location.search).get("compra")||"";\nasync function vigiar(){\n  if(!compra)return;\n  try{\n    const r=await(await fetch("/api/ativacao/status/"+compra)).json();\n    if(r.status==="approved"&&r.chave){\n      $("chave").textContent=r.chave;$("chaveBox").style.display="block";\n      if(r.empresa)$("empresa").value=r.empresa;\n      window.__logo192=r.logo192||"";window.__logo512=r.logo512||"";\n      if(r.logo512){const im=document.createElement("img");im.src=r.logo512;\n        im.style.cssText="width:96px;height:96px;border-radius:22px;margin:14px auto 0;display:block";\n        $("chaveBox").prepend(im);}\n      if(r.email){$("pacoteEmail").textContent=r.email;\n        $("pacoteSenha").textContent=r.senha_email||"";\n        $("pacoteBox").style.display="block";}\n      $("msg").textContent="✅ Pagamento aprovado! Sua chave de ativação está acima.";\n      return;\n    }\n    $("msg").textContent="Conferindo seu pagamento… não saia desta tela.";\n  }catch(e){}\n  setTimeout(vigiar,3000);\n}\nfunction mostrarMonte(){\n  $("chaveBox").style.display="none";\n  $("telaMonte").style.display="block";\n  window.scrollTo(0,0);\n}\nfunction copiarPacote(){\n  const t="E-mail: "+$("pacoteEmail").textContent+"\\nSenha: "+$("pacoteSenha").textContent;\n  navigator.clipboard.writeText(t).then(()=>{$("msg").textContent="✅ E-mail e senha copiados.";});\n}\nfunction copiar(){\n  const chave=$("chave").textContent.trim();if(!chave)return;\n  navigator.clipboard.writeText(chave).then(()=>{\n    $("msg").textContent="✅ Chave copiada.";\n  });\n}\nfunction baixarChave(){\n  const chave=$("chave").textContent.trim();if(!chave)return;\n  const blob=new Blob(["Chave de ativação do app de corridas\\n\\n"+chave+"\\n\\nGuarde essa chave. Cole ela no registro do motorista."],{type:"text/plain"});\n  const a=document.createElement("a");a.href=URL.createObjectURL(blob);\n  a.download="chave-ativacao.txt";a.click();URL.revokeObjectURL(a.href);\n}\nasync function criarApp(){\n  const f=new FormData();\n  f.append("compra_id",compra);\n  f.append("empresa",$("empresa").value);\n  f.append("google_verif",$("googleVerif").value);\n  f.append("google_analytics",$("googleAnalytics").value);\n  if($("logo192").files[0])f.append("logo192",$("logo192").files[0]);\n  else if(window.__logo192)f.append("logo192_data",window.__logo192);\n  if($("logo512").files[0])f.append("logo512",$("logo512").files[0]);\n  else if(window.__logo512)f.append("logo512_data",window.__logo512);\n  $("btnApp").disabled=true;$("barraBox").style.display="block";\n  try{\n    const r=await(await fetch("/api/ativacao/criar-app",{method:"POST",body:f})).json();\n    if(!r.ok){$("msgApp").textContent="❌ "+(r.erro||"Erro.");$("btnApp").disabled=false;return;}\n    vigiarProgresso();\n  }catch(e){$("msgApp").textContent="❌ Sem conexão. Tente de novo.";$("btnApp").disabled=false;}\n}\nasync function vigiarProgresso(){\n  try{\n    const r=await(await fetch("/api/ativacao/progresso/"+compra)).json();\n    $("barra").style.width=(r.pct||0)+"%";\n    $("barraPct").textContent=(r.pct||0)+"% — "+(r.etapa||"");\n    if((r.pct||0)>=100){\n      if(r.app_url){$("msgApp").innerHTML=\'✅ App criado! Acesse e baixe seu app: <a href="\'+r.app_url+\'">\'+r.app_url+\'</a>\';}\n      else{$("msgApp").textContent=r.etapa||"";}\n      return;\n    }\n  }catch(e){}\n  setTimeout(vigiarProgresso,2000);\n}\nif(compra){$("msg").textContent="Conferindo seu pagamento… não saia desta tela.";vigiar();}\n</script></body></html>'
 
 @app.route("/ativacao/sucesso")
 def ativacao_sucesso():
@@ -3749,6 +3749,31 @@ def api_ativacao_comprar():
                     "preco": preco})
 
 
+def _pegar_pacote_livre(compra_id, chave, doc_compra, aprovado):
+    """Aprovou: pega um pacote livre da colecao pacotes, marca comprado."""
+    try:
+        col = _colecao_nome("pacotes")
+        if col is None:
+            return None
+        ja = col.find_one({"compra_id": compra_id})
+        if ja:
+            return ja
+        livre = col.find_one({"$or": [{"comprador": ""}, {"comprador": None},
+                                      {"comprador": {"$exists": False}}]})
+        if not livre:
+            return None
+        col.update_one({"_id": livre["_id"]}, {"$set": {
+            "comprador": (doc_compra or {}).get("nome", ""),
+            "telefone": (doc_compra or {}).get("whatsapp", ""),
+            "valor_pacote": str((doc_compra or {}).get("preco", "")),
+            "chave_ativacao": chave, "compra_id": compra_id,
+            "resposta_mercadopago": json.dumps(aprovado or {}, ensure_ascii=False)[:4000],
+        }})
+        return col.find_one({"_id": livre["_id"]})
+    except Exception:
+        return None
+
+
 @app.route("/api/ativacao/status/<compra_id>")
 def api_ativacao_status(compra_id):
     col = None
@@ -3758,7 +3783,10 @@ def api_ativacao_status(compra_id):
         col = None
     doc = col.find_one({"compra_id": compra_id}) if col is not None else None
     if doc and doc.get("status") == "approved" and doc.get("chave"):
+        pacote = _pegar_pacote_livre(compra_id, doc["chave"], doc, {})
         return jsonify({"ok": True, "status": "approved", "chave": doc["chave"],
+                        "email": (pacote or {}).get("email", ""),
+                        "senha_email": (pacote or {}).get("senha_email", ""),
                         "empresa": doc.get("empresa", ""),
                         "logo192": doc.get("logo192", ""),
                         "logo512": doc.get("logo512", "")})
@@ -3788,7 +3816,10 @@ def api_ativacao_status(compra_id):
                                  "aprovado_em": datetime.now(timezone.utc).isoformat()}},
                        upsert=True)
     doc = col.find_one({"compra_id": compra_id}) if col is not None else None
+    pacote = _pegar_pacote_livre(compra_id, chave, doc, aprovado)
     return jsonify({"ok": True, "status": "approved", "chave": chave,
+                    "email": (pacote or {}).get("email", ""),
+                    "senha_email": (pacote or {}).get("senha_email", ""),
                     "empresa": (doc or {}).get("empresa", ""),
                     "logo192": (doc or {}).get("logo192", ""),
                     "logo512": (doc or {}).get("logo512", "")})
@@ -3997,6 +4028,14 @@ def _criar_app_interno(dados_form=None, arquivos=None):
     if unica and unica not in chaves_render:
         chaves_render.append(unica)
     banco_empresa = "corridas_" + _slug_empresa(empresa).replace("-", "_")
+    pacote = {}
+    try:
+        _col_pac = _colecao_nome("pacotes")
+        pacote = (_col_pac.find_one({"compra_id": compra_id}) or {}) if _col_pac is not None else {}
+    except Exception:
+        pacote = {}
+    if pacote.get("mongodb_db"):
+        banco_empresa = pacote["mongodb_db"]
     # chave comprada vale dentro da copia (banco separado da empresa)
     try:
         from pymongo import MongoClient as _MC
@@ -4007,6 +4046,13 @@ def _criar_app_interno(dados_form=None, arquivos=None):
                 {"$set": {"compra_id": compra_id, "status": "approved",
                           "chave": doc.get("chave", ""), "empresa": empresa}},
                 upsert=True)
+    except Exception:
+        pass
+    try:
+        _col_pac = _colecao_nome("pacotes")
+        _pac = (_col_pac.find_one({"compra_id": compra_id}) or {}) if _col_pac is not None else {}
+        if _pac.get("api_render"):
+            chaves_render.insert(0, _pac["api_render"].strip())
     except Exception:
         pass
     _progresso(compra_id, 85, f"Subindo o app {empresa} no servidor…")
@@ -4027,18 +4073,18 @@ def _criar_app_interno(dados_form=None, arquivos=None):
                 "type": "web_service", "name": repo_novo, "ownerId": owner_id,
                 "repo": repo_url, "branch": "main", "autoDeploy": "yes",
                 "envVars": [
-                    {"key": "MONGO_URI", "value": os.getenv("MONGO_URI", "")},
+                    {"key": "MONGO_URI", "value": pacote.get("mongodb_uri") or os.getenv("MONGO_URI", "")},
                     {"key": "MONGO_DB", "value": banco_empresa},
                     {"key": "VIO_API_KEY", "value": os.getenv("VIO_API_KEY", "")},
                     {"key": "SECRET_KEY", "value": secrets.token_hex(32)},
                     {"key": "CLOUDINARY_CLOUD_NAME",
-                     "value": os.getenv("CLOUDINARY_CLOUD_NAME", "")},
+                     "value": pacote.get("cloudinary_cloud_name") or os.getenv("CLOUDINARY_CLOUD_NAME", "")},
                     {"key": "CLOUDINARY_UPLOAD_PRESET",
-                     "value": os.getenv("CLOUDINARY_UPLOAD_PRESET", "")},
+                     "value": pacote.get("cloudinary_upload_preset") or os.getenv("CLOUDINARY_UPLOAD_PRESET", "")},
                     {"key": "CLOUDINARY_API_KEY",
-                     "value": os.getenv("CLOUDINARY_API_KEY", "")},
+                     "value": pacote.get("cloudinary_api_key") or os.getenv("CLOUDINARY_API_KEY", "")},
                     {"key": "CLOUDINARY_API_SECRET",
-                     "value": os.getenv("CLOUDINARY_API_SECRET", "")},
+                     "value": pacote.get("cloudinary_api_secret") or os.getenv("CLOUDINARY_API_SECRET", "")},
                     {"key": "VAPID_PUBLIC_KEY",
                      "value": os.getenv("VAPID_PUBLIC_KEY", "")},
                     {"key": "VAPID_PRIVATE_KEY",
