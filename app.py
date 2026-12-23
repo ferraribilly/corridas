@@ -3467,6 +3467,19 @@ def api_motorista_vio_ler():
     if not chave:
         return jsonify({"ok": False, "erro": "Falta VIO_API_KEY no ambiente do servidor."}), 503
     dados = request.get_json(force=True, silent=True) or {}
+    # Blindagem: documento so vai pra Vio com chave de ativacao valida
+    # (ou convite valido do motorista principal). Sem isso, qualquer um
+    # gastaria as leituras pagas da Vio.
+    if not _chave_ativacao_valida(dados.get("chave_ativacao")):
+        convite_token = str(dados.get("convite") or "").strip()
+        convite_ok = False
+        if convite_token:
+            for doc in _docs_motoristas():
+                for conv in doc.get("convites") or []:
+                    if conv.get("token") == convite_token and not conv.get("usado_por"):
+                        convite_ok = True
+        if not convite_ok:
+            return jsonify({"ok": False, "erro": "Coloque sua chave de ativação válida antes de enviar o documento."}), 403
     imagem = str(dados.get("image") or "")
     if not imagem.startswith("data:") or ";base64," not in imagem:
         return jsonify({"ok": False, "erro": "Envie a foto ou PDF do documento."}), 400
