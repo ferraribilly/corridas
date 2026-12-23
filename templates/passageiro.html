@@ -470,6 +470,18 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
       <input class="campo-input" id="registroNome" placeholder="Seu nome completo" autocomplete="name" style="margin-bottom:13px" />
       <label class="rotulo" for="registroTel">Seu WhatsApp</label>
       <input class="campo-input" id="registroTel" placeholder="(00) 00000-0000" inputmode="tel" autocomplete="tel" style="margin-bottom:16px" />
+      <label class="rotulo" for="registroSenha">Crie uma senha</label>
+      <input class="campo-input" id="registroSenha" type="password" placeholder="Mín. 6 caracteres" autocomplete="new-password" style="margin-bottom:13px" />
+      <label class="rotulo" for="registroSenha2">Confirmar senha</label>
+      <input class="campo-input" id="registroSenha2" type="password" placeholder="Repita a senha" autocomplete="new-password" style="margin-bottom:16px" />
+      <div class="caixa-video">
+        <strong>Já tem conta? Entrar</strong>
+        <p>Digite seu WhatsApp e sua senha para voltar sem registrar de novo.</p>
+        <input class="campo-input" id="loginTel" placeholder="Seu WhatsApp" inputmode="tel" style="margin-bottom:10px" />
+        <input class="campo-input" id="loginSenha" type="password" placeholder="Sua senha" autocomplete="current-password" style="margin-bottom:10px" />
+        <button class="btn-pill btn-preto" id="btnLoginPassageiro" type="button">Entrar</button>
+        <p class="erro-campo oculto" id="erroLogin" style="margin-top:10px"></p>
+      </div>
       <div class="caixa-video">
         <strong>📷 Sua foto de perfil (por segurança)</strong>
         <p>O motorista vê sua foto antes de aceitar, para reconhecer você no embarque. A foto vai para o Cloudinary (ou servidor, se ele ainda não configurou) — nunca pelo WhatsApp.</p>
@@ -506,6 +518,9 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
       <input class="campo-input" id="perfilNome" placeholder="Seu nome" autocomplete="name" style="margin-bottom:13px" />
       <label class="rotulo" for="perfilTel">Seu telefone / WhatsApp</label>
       <input class="campo-input" id="perfilTel" placeholder="(00) 00000-0000" inputmode="tel" autocomplete="tel" style="margin-bottom:16px" />
+      <label class="rotulo" for="perfilCpf">Seu CPF (opcional)</label>
+      <input class="campo-input" id="perfilCpf" placeholder="000.000.000-00" inputmode="numeric" style="margin-bottom:6px" />
+      <p class="sub" style="margin-bottom:16px">Adicionar seu CPF é opcional, a critério seu — mas é importante para gerar relatórios melhores e mais completos das suas corridas.</p>
 
       <div class="caixa-video">
         <strong>📷 Foto de perfil</strong>
@@ -1090,6 +1105,8 @@ $("registroTel").addEventListener("input", () => {
 $("btnSalvarRegistro").onclick = async () => {
   const nome = $("registroNome").value.trim();
   const telefone = $("registroTel").value.trim();
+  const senha = $("registroSenha") ? $("registroSenha").value : "";
+  const senha2 = $("registroSenha2") ? $("registroSenha2").value : "";
   const erro = $("erroRegistro");
   if (!nome || telefone.replace(/\D/g, "").length < 10) {
     erro.textContent = "Preencha seu nome e WhatsApp com DDD para se registrar.";
@@ -1107,13 +1124,21 @@ $("btnSalvarRegistro").onclick = async () => {
     // Cadastro prossegue; alerta registrado para o motorista configurar.
     alertarMotoristaCloudinary("documento");
   }
+  if (!senha || senha.length < 6) {
+    erro.textContent = "Crie uma senha com no mínimo 6 caracteres.";
+    erro.classList.remove("oculto"); return;
+  }
+  if (senha !== senha2) {
+    erro.textContent = "As senhas não conferem.";
+    erro.classList.remove("oculto"); return;
+  }
   erro.classList.add("oculto");
   // Registro/reconhecimento no servidor (MongoDB): mesmo telefone
   // puxa o cadastro salvo e NÃO cria outro.
   try {
     const r = await (await fetch("/api/passageiro/registro", {method: "POST",
       headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({nome, telefone, pagamento: pagamentoRegistro,
+      body: JSON.stringify({nome, telefone, senha, pagamento: pagamentoRegistro,
         documento_frente_url: documentoFrenteUrl,
         documento_verso_url: documentoVersoUrl,
         foto_perfil_url: fotoPerfilUrl || (perfil() || {}).foto_perfil_url || ""})})).json();
@@ -1128,6 +1153,22 @@ $("btnSalvarRegistro").onclick = async () => {
   pagamento = pagamentoRegistro;
   desenharPillPerfil();
   mostrar("passo1");
+};
+$("btnLoginPassageiro").onclick = async () => {
+  const erro = $("erroLogin");
+  try {
+    const r = await (await fetch("/api/passageiro/login", {method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({telefone: $("loginTel").value,
+                            senha: $("loginSenha").value})})).json();
+    if (!r.ok) { erro.textContent = r.erro || "Não consegui entrar.";
+      erro.classList.remove("oculto"); return; }
+    erro.classList.add("oculto");
+    if (r.foto_perfil_url) fotoPerfilUrl = r.foto_perfil_url;
+    salvarPerfilLocal(r.nome || "", $("loginTel").value, r.pagamento_preferido || pagamentoRegistro);
+    desenharPillPerfil(); mostrar("passo1");
+  } catch (e) { erro.textContent = "Sem conexão. Tente de novo.";
+    erro.classList.remove("oculto"); }
 };
 $("btnVoltarPerfil").onclick = () => mostrar(viewAnteriorPerfil);
 $("btnPessoa").onclick = () => {
@@ -2407,7 +2448,7 @@ $("btnSalvarPerfil").onclick = () => {
   erro.classList.add("oculto");
   fetch("/api/passageiro/registro", {method: "POST",
     headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({nome, telefone, pagamento: pagamentoPerfil,
+    body: JSON.stringify({nome, telefone, cpf: $("perfilCpf") ? $("perfilCpf").value : "", pagamento: pagamentoPerfil,
       foto_perfil_url: fotoPerfilUrl || (perfil() || {}).foto_perfil_url || ""})})
     .then(r => r.json()).then(r => {
       if (r.ok && r.documento_salvo) documentoSalvoServidor = true;

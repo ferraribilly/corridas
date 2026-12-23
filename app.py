@@ -1416,7 +1416,8 @@ def buscar_passageiro(telefone: str) -> dict:
 
 def salvar_passageiro(nome: str, telefone: str, documento=None,
                       foto_perfil_url: str = "",
-                      pagamento_preferido: str = "") -> dict:
+                      pagamento_preferido: str = "",
+                      senha: str = "", cpf: str = "") -> dict:
     """Upsert por telefone normalizado: mesmo telefone NUNCA duplica.
 
     Campo vazio não apaga o que já estava salvo (foto/documento/
@@ -1439,6 +1440,10 @@ def salvar_passageiro(nome: str, telefone: str, documento=None,
         registro["foto_perfil_url"] = foto_perfil_url
     if pagamento_preferido in ("Dinheiro", "Pix", "Mercado Pago"):
         registro["pagamento_preferido"] = pagamento_preferido
+    if senha:
+        registro["senha_hash"] = hash_senha(senha)
+    if re.sub(r"\D", "", str(cpf or "")):
+        registro["cpf"] = re.sub(r"\D", "", str(cpf))
     col = _colecao_nome("passageiros")
     if col is not None:
         col.replace_one({"telefone": telefone}, registro, upsert=True)
@@ -4550,14 +4555,43 @@ def api_passageiro_registro():
     foto = str(dados.get("foto_perfil_url") or "").strip()
     if foto and not _foto_url_aceita(foto):
         foto = ""
+    senha = str(dados.get("senha") or "")
+    if senha and len(senha) < 6:
+        return jsonify({"ok": False,
+                        "erro": "Senha com no mínimo 6 caracteres."}), 400
+    if existente.get("senha_hash") and senha and not conferir_senha(
+            senha, existente.get("senha_hash")):
+        return jsonify({"ok": False,
+                        "erro": "Senha não confere com a conta deste WhatsApp."}), 401
     salvo = salvar_passageiro(
         nome, telefone, documento, foto,
         str(dados.get("pagamento") or dados.get("pagamento_preferido")
-            or "").strip())
+            or "").strip(), senha=senha, cpf=str(dados.get("cpf") or ""))
+    session.permanent = True
+    session["passageiro_telefone"] = telefone
     return jsonify({"ok": True, "banco": banco_info()["tipo"],
                     "reconhecido": bool(existente),
                     "nome_anterior": existente.get("nome") or "",
                     **_perfil_passageiro_publico(salvo)})
+
+
+@app.route("/api/passageiro/login", methods=["POST"])
+def api_passageiro_login():
+    dados = request.get_json(force=True, silent=True) or {}
+    telefone = normalizar_telefone(dados.get("telefone"))
+    senha = str(dados.get("senha") or "")
+    passageiro = buscar_passageiro(telefone)
+    if not passageiro:
+        return jsonify({"ok": False,
+                        "erro": "Conta não encontrada. Faça seu registro."}), 404
+    if not passageiro.get("senha_hash"):
+        return jsonify({"ok": False, "erro":
+            "Sua conta ainda não tem senha. Registre de novo criando uma senha."}), 400
+    if not conferir_senha(senha, passageiro.get("senha_hash")):
+        return jsonify({"ok": False, "erro": "Senha incorreta."}), 401
+    session.permanent = True
+    session["passageiro_telefone"] = telefone
+    return jsonify({"ok": True, **_perfil_passageiro_publico(passageiro)})
 
 
 @app.route("/api/passageiro/excluir-conta", methods=["POST"])
