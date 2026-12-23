@@ -3691,7 +3691,7 @@ def api_ativacao_comprar():
         "external_reference": compra_id,
         "back_urls": {"success": base + "/ativacao/sucesso?compra=" + compra_id,
                       "failure": base + "/ativacao?compra=" + compra_id,
-                      "pending": base + "/ativacao?compra=" + compra_id},
+                      "pending": base + "/ativacao/sucesso?compra=" + compra_id},
         "auto_return": "approved",
         "payment_methods": {"installments": 12 if forma == "cartao" else 1,
                             "excluded_payment_types": ([{"id": "credit_card"},
@@ -3806,8 +3806,13 @@ def _slug_empresa(nome):
 
 _PROGRESSO_APP = {}
 
-def _progresso(compra_id, pct, etapa):
-    _PROGRESSO_APP[compra_id] = {"pct": pct, "etapa": etapa}
+def _progresso(compra_id, pct, etapa, app_url=None, repo=None):
+    dados = {"pct": pct, "etapa": etapa}
+    if app_url is not None:
+        dados["app_url"] = app_url
+    if repo is not None:
+        dados["repo"] = repo
+    _PROGRESSO_APP[compra_id] = dados
 
 
 @app.route("/api/ativacao/progresso/<compra_id>")
@@ -3832,6 +3837,10 @@ def api_ativacao_criar_app():
         with app.app_context():
             try:
                 _criar_app_interno(dados_form, arquivos)
+                if _PROGRESSO_APP.get(compra_id, {}).get("pct", 0) != 100:
+                    _progresso(compra_id, 100,
+                               "❌ Não consegui concluir a criação do app. "
+                               "Confira os dados e tente de novo.")
             except Exception as exc:
                 import traceback
                 _salvar_log_app("erro", "Criar app ativacao", traceback.format_exc())
@@ -3854,12 +3863,17 @@ def _criar_app_interno(dados_form=None, arquivos=None):
     compra_id = str(dados_form.get("compra_id") or "").strip()
     empresa = str(dados_form.get("empresa") or "").strip()
     if not compra_id or not empresa:
+        _progresso(compra_id, 100, "❌ Informe o nome da empresa.")
         return jsonify({"ok": False, "erro": "Informe o nome da empresa."}), 400
     col = _colecao_nome("ativacoes")
     doc = col.find_one({"compra_id": compra_id}) if col is not None else None
     if not doc or doc.get("status") != "approved":
+        _progresso(compra_id, 100, "❌ Pagamento ainda não aprovado.")
         return jsonify({"ok": False, "erro": "Pagamento ainda não aprovado."}), 400
     if doc.get("app_url"):
+        _progresso(compra_id, 100,
+                   "✅ App criado! Acesse e baixe seu app: " + doc["app_url"],
+                   app_url=doc["app_url"], repo=doc.get("repo", ""))
         return jsonify({"ok": True, "app_url": doc["app_url"],
                         "repo": doc.get("repo", "")})
     arquivos = arquivos or {}
@@ -3871,13 +3885,15 @@ def _criar_app_interno(dados_form=None, arquivos=None):
     logo512_b64 = base64.b64encode(arquivos["logo512"]).decode()
     gh_token = (os.getenv("GITHUB_API") or os.getenv("GITHUB_TOKEN") or "").strip()
     if not gh_token:
+        _progresso(compra_id, 100,
+                   "❌ GITHUB_API não está no ambiente do servidor.")
         return jsonify({"ok": False,
                         "erro": "GITHUB_API não está no ambiente do servidor."}), 503
     dono = os.getenv("GITHUB_DONO") or "ferraribilly"
     repo_origem = os.getenv("GITHUB_REPO_ORIGEM") or "corridas"
-    repo_novo = "corridas-" + _slug_empresa(empresa)
+    repo_novo = _slug_empresa(empresa)
     try:
-        _progresso(compra_id, 5, "Criando o repositório do seu app…")
+        _progresso(compra_id, 5, f"Criando o app {empresa}…")
         # 1) cria repositorio NOVO (o original nao e tocado)
         try:
             _api_json("https://api.github.com/user/repos", gh_token, "POST",
@@ -3896,7 +3912,7 @@ def _criar_app_interno(dados_form=None, arquivos=None):
                       gh_token, "PUT",
                       {"message": "inicio",
                        "content": base64.b64encode(b"# App de corridas\n").decode()})
-        _progresso(compra_id, 15, "Baixando o sistema (ZIP)…")
+        _progresso(compra_id, 15, f"Baixando o sistema pra montar o {empresa}…")
         # 2) baixa o ZIP do repo origem, edita nome/logo e sobe arquivo a arquivo
         import zipfile as _zip
         req_zip = urllib.request.Request(
@@ -3906,7 +3922,7 @@ def _criar_app_interno(dados_form=None, arquivos=None):
                      "User-Agent": "corridas-ativacao"})
         with urllib.request.urlopen(req_zip, timeout=60) as resp:
             dados_zip = resp.read()
-        _progresso(compra_id, 25, "Extraindo e editando nome e logo…")
+        _progresso(compra_id, 25, f"Colocando o nome {empresa} e a sua logo…")
         with _zip.ZipFile(io.BytesIO(dados_zip)) as zf:
             nomes = [n for n in zf.namelist() if not n.endswith("/")]
             total = max(len(nomes), 1)
@@ -3953,8 +3969,10 @@ def _criar_app_interno(dados_form=None, arquivos=None):
                           + urllib.parse.quote(caminho),
                           gh_token, "PUT", corpo_put)
                 _progresso(compra_id, 25 + int(55 * (indice + 1) / total),
-                           "Enviando os arquivos do seu app…")
+                           f"Enviando os arquivos do app {empresa}…")
     except Exception as exc:
+        _progresso(compra_id, 100,
+                   f"❌ Não consegui criar o repositório: {exc}")
         return jsonify({"ok": False,
                         "erro": f"Não consegui criar o repositório: {exc}"}), 502
     repo_url = f"https://github.com/{dono}/{repo_novo}"
@@ -3977,7 +3995,7 @@ def _criar_app_interno(dados_form=None, arquivos=None):
                 upsert=True)
     except Exception:
         pass
-    _progresso(compra_id, 85, "Subindo seu app no servidor…")
+    _progresso(compra_id, 85, f"Subindo o app {empresa} no servidor…")
     for render_token in chaves_render:
         if app_url:
             break
@@ -3999,6 +4017,20 @@ def _criar_app_interno(dados_form=None, arquivos=None):
                     {"key": "MONGO_DB", "value": banco_empresa},
                     {"key": "VIO_API_KEY", "value": os.getenv("VIO_API_KEY", "")},
                     {"key": "SECRET_KEY", "value": secrets.token_hex(32)},
+                    {"key": "CLOUDINARY_CLOUD_NAME",
+                     "value": os.getenv("CLOUDINARY_CLOUD_NAME", "")},
+                    {"key": "CLOUDINARY_UPLOAD_PRESET",
+                     "value": os.getenv("CLOUDINARY_UPLOAD_PRESET", "")},
+                    {"key": "CLOUDINARY_API_KEY",
+                     "value": os.getenv("CLOUDINARY_API_KEY", "")},
+                    {"key": "CLOUDINARY_API_SECRET",
+                     "value": os.getenv("CLOUDINARY_API_SECRET", "")},
+                    {"key": "VAPID_PUBLIC_KEY",
+                     "value": os.getenv("VAPID_PUBLIC_KEY", "")},
+                    {"key": "VAPID_PRIVATE_KEY",
+                     "value": os.getenv("VAPID_PRIVATE_KEY", "")},
+                    {"key": "VAPID_SUBJECT",
+                     "value": os.getenv("VAPID_SUBJECT", "")},
                     {"key": "CORRIDAS_BASE_URL",
                      "value": "https://" + repo_novo + ".onrender.com"}],
                 "serviceDetails": {
@@ -4015,9 +4047,8 @@ def _criar_app_interno(dados_form=None, arquivos=None):
                                  "app_url": app_url}})
     _progresso(compra_id, 100,
                ("✅ App criado! Acesse e baixe seu app: " + app_url) if app_url
-               else "✅ Repositório criado. O servidor ainda está subindo.")
-    _PROGRESSO_APP[compra_id]["app_url"] = app_url
-    _PROGRESSO_APP[compra_id]["repo"] = repo_url
+               else "✅ Repositório criado. O servidor ainda está subindo.",
+               app_url=app_url, repo=repo_url)
     return jsonify({"ok": True, "repo": repo_url, "app_url": app_url,
                     "mensagem": ("App criado!" if app_url else
                                  "Repositório criado. Render ainda não subiu — "
