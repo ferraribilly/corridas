@@ -1155,7 +1155,7 @@ $("btnSalvarRegistro").onclick = async () => {
       if (r.documento_salvo) documentoSalvoServidor = true;
     }
   } catch (e) {}
-  if ("Notification" in window && Notification.permission === "granted") assinarPushPassageiro();
+  assinarPushPassageiro().catch(() => {}); // pede a permissao ao abrir, sem clicar em botao
   salvarPerfilLocal(nome, telefone, pagamentoRegistro);
   pagamento = pagamentoRegistro;
   desenharPillPerfil();

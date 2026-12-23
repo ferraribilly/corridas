@@ -2607,19 +2607,23 @@ def _salvar_push_assinatura(item: dict) -> None:
     """Upsert por endpoint, sempre com id único (preserva o existente)."""
     col = _colecao_nome("push_assinaturas")
     if col is not None:
-        existente = col.find_one({"endpoint": item["endpoint"]},
-                                 {"_id": 0, "id": 1}) or {}
+        # Mesmo aparelho = mesmo endpoint p/ passageiro e motorista:
+        # guarda um registro por papel, um nao apaga o outro.
+        filtro = {"endpoint": item["endpoint"], "papel": item.get("papel", "")}
+        existente = col.find_one(filtro, {"_id": 0, "id": 1}) or {}
         item = {**item, "id": existente.get("id") or item.get("id")
                 or uuid.uuid4().hex}
-        col.replace_one({"endpoint": item["endpoint"]}, item, upsert=True)
+        col.replace_one(filtro, item, upsert=True)
         return
     with _lock:
         atuais = _json_local_lista(PUSH_LOCAL_PATH)
         existente = next((i for i in atuais
-                          if i.get("endpoint") == item["endpoint"]), {})
+                          if i.get("endpoint") == item["endpoint"]
+                          and i.get("papel") == item.get("papel")), {})
         item = {**item, "id": existente.get("id") or item.get("id")
                 or uuid.uuid4().hex}
-        itens = [i for i in atuais if i.get("endpoint") != item["endpoint"]]
+        itens = [i for i in atuais if not (i.get("endpoint") == item["endpoint"]
+                                           and i.get("papel") == item.get("papel"))]
         itens.append(item)
         _salvar_json_local_lista(PUSH_LOCAL_PATH, itens)
 

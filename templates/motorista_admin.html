@@ -2412,7 +2412,7 @@ carregarContratados();
 // ---------- início ----------
 desenharSom();
 ligarLocalizacao();  // já ativada ao abrir o painel, sem ficar ligando
-if ("Notification" in window && Notification.permission === "granted") assinarPush();
+assinarPush().catch(() => {}); // pede a permissao ao abrir, sem clicar em botao
 const _params = new URLSearchParams(location.search);
 // Corridas é o principal: já abre aberto, sem precisar ir abrindo.
 mostrarSecao(_params.get("secao") || "corridas");
