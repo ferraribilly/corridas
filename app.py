@@ -3673,6 +3673,8 @@ def api_ativacao_comprar():
             "Pagamento ainda não configurado no servidor (PUBLIC_KEY_LOJA)."}), 503
     compra_id = "ativacao-" + secrets.token_hex(8)
     base = (os.getenv("CORRIDAS_BASE_URL") or request.host_url).rstrip("/")
+    if base.startswith("http://"):
+        base = "https://" + base[len("http://"):]
     preferencia = {
         "items": [{"id": "ativacao-motorista", "title": "Ativação do motorista",
                    "quantity": 1, "currency_id": "BRL",
