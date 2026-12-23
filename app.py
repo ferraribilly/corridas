@@ -4751,6 +4751,28 @@ def api_criar_corrida():
         rota = {"ok": True, "a_confirmar": True, "pontos": pontos_texto,
                 "distancia_km": None, "duracao_min": None, "valor": 0,
                 "valor_base": 0, "dinamico": info_dinamico(cfg)}
+    # Salva origem/paradas/destino com geolocalizacao pra busca futura:
+    # endereco que ja existe so soma uso, nao duplica.
+    try:
+        _col_end = _colecao_nome("enderecos_salvos")
+        if _col_end is not None:
+            for _ponto in (rota.get("pontos") or []):
+                _texto = str(_ponto.get("texto") or "").strip()
+                if not _texto or _ponto.get("lat") is None:
+                    continue
+                _chave = re.sub(r"\s+", " ", _texto.lower())
+                _col_end.update_one(
+                    {"chave": _chave},
+                    {"$set": {"chave": _chave, "endereco": _texto,
+                              "nome": str(_ponto.get("nome") or _texto),
+                              "lat": float(_ponto["lat"]),
+                              "lng": float(_ponto["lng"]),
+                              "atualizado_em": datetime.now(timezone.utc).isoformat()},
+                     "$inc": {"usos": 1},
+                     "$setOnInsert": {"criado_em": datetime.now(timezone.utc).isoformat()}},
+                    upsert=True)
+    except Exception:
+        pass
     foto_passageiro = str(dados.get("foto_perfil_url") or "").strip()
     if foto_passageiro and not _foto_url_aceita(foto_passageiro):
         foto_passageiro = ""
