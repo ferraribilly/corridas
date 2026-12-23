@@ -3595,8 +3595,15 @@ def webhook_vio_verificar_dados():
 
 
 # ---------------------------------------------------------------- Ativacao
-PRECO_ATIVACAO = float(os.getenv("PRECO_ATIVACAO") or "250")
-PRECO_ATIVACAO_CARTAO = float(os.getenv("PRECO_ATIVACAO_CARTAO") or "350")
+def _preco_env(nome, padrao):
+    bruto = str(os.getenv(nome) or "").replace("R$", "").strip().replace(",", ".")
+    try:
+        valor = float(bruto)
+        return valor if valor > 0 else padrao
+    except Exception:
+        return padrao
+PRECO_ATIVACAO = _preco_env("PRECO_ATIVACAO", 250.0)
+PRECO_ATIVACAO_CARTAO = _preco_env("PRECO_ATIVACAO_CARTAO", 350.0)
 
 
 def _token_loja_ativacao():
@@ -3644,7 +3651,11 @@ def som_arquivo(nome):
 
 @app.route("/ativacao")
 def ativacao_tela():
-    return ATIVACAO_HTML
+    def _fmt(v):
+        return ("R$ %.2f" % v).replace(".", ",")
+    return (ATIVACAO_HTML
+            .replace("R$ 250,00", _fmt(PRECO_ATIVACAO))
+            .replace("R$ 350,00", _fmt(PRECO_ATIVACAO_CARTAO)))
 
 
 @app.route("/api/ativacao/comprar", methods=["POST"])
@@ -3672,7 +3683,14 @@ def api_ativacao_comprar():
                       "pending": base + "/ativacao?compra=" + compra_id},
         "auto_return": "approved",
         "payment_methods": {"installments": 12 if forma == "cartao" else 1,
-                            "excluded_payment_types": [{"id": "ticket"}, {"id": "atm"}]},
+                            "excluded_payment_types": ([{"id": "credit_card"},
+                                                        {"id": "debit_card"},
+                                                        {"id": "ticket"},
+                                                        {"id": "atm"}]
+                                                       if forma != "cartao" else
+                                                       [{"id": "bank_transfer"},
+                                                        {"id": "ticket"},
+                                                        {"id": "atm"}])},
         "metadata": {"tipo": "ativacao_motorista", "nome": nome,
                      "whatsapp": whatsapp,
                      "device_id": str(dados.get("device_id") or "")},
