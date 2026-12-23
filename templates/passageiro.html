@@ -539,6 +539,9 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
       <p class="erro-campo oculto" id="erroPerfil" style="margin-bottom:10px"></p>
       <button class="btn-pill btn-amarelo" id="btnSalvarPerfil" type="button">Salvar perfil</button>
 
+
+      <h2 style="margin-top:26px">Minha carteira</h2>
+      <div id="carteiraBox"><p class="sub">Carregando carteira…</p></div>
       <h2 style="margin-top:26px">Minhas corridas</h2>
       <div id="historicoBox"><p class="sub">Carregando…</p></div>
       <button class="btn-pill btn-preto" id="btnPedirCorrida" type="button" style="margin-top:6px">Pedir corrida</button>
@@ -2373,6 +2376,95 @@ async function cancelarCorrida() {
 }
 
 // ---------- perfil + histórico ----------
+
+// ---------- carteira do passageiro (cartãozinho por motorista) ----------
+let carteiraMotoristas = [];
+async function carregarCarteira() {
+  const box = $("carteiraBox"); if (!box) return;
+  const p = perfil();
+  if (!p || !p.telefone) {
+    box.innerHTML = '<p class="sub">Salve seu nome e WhatsApp no perfil para usar a carteira.</p>';
+    return;
+  }
+  try {
+    await fetch("/api/carteira/conferir", {method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({telefone: p.telefone})});
+    const r = await (await fetch("/api/carteira?telefone=" +
+      encodeURIComponent(p.telefone))).json();
+    carteiraMotoristas = r.motoristas || [];
+  } catch (e) { carteiraMotoristas = []; }
+  if (!carteiraMotoristas.length) {
+    box.innerHTML = '<p class="sub">Nenhum motorista com Mercado Pago configurado no momento.</p>';
+    return;
+  }
+  const guardado = localStorage.getItem("carteiraMotorista") || "";
+  const m = carteiraMotoristas.find(x => x.id === guardado) || carteiraMotoristas[0];
+  desenharCarteira(m.id);
+}
+function desenharCarteira(motoristaId) {
+  const box = $("carteiraBox"); const p = perfil() || {};
+  const m = carteiraMotoristas.find(x => x.id === motoristaId) || carteiraMotoristas[0];
+  if (!m) return;
+  localStorage.setItem("carteiraMotorista", m.id);
+  const saldo = Number(m.saldo || 0).toLocaleString("pt-BR",
+    {style: "currency", currency: "BRL"});
+  box.innerHTML = `
+    <div style="background:linear-gradient(135deg,#151515,#2b2100 60%,#8a6d00);border:1px solid #f5c400;border-radius:22px;padding:20px;color:#fff;box-shadow:0 14px 34px rgba(0,0,0,.45)">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <b style="color:#f5c400;letter-spacing:.08em">CARTEIRA</b>
+        <span style="font-size:12px;opacity:.85">OLIVEIRA MOB (019)</span>
+      </div>
+      <div style="width:46px;height:34px;border-radius:8px;background:linear-gradient(135deg,#ffe27a,#c9a227);margin:16px 0"></div>
+      <div style="font-size:13px;opacity:.8">Saldo com ${esc(m.nome)}</div>
+      <div style="font-size:34px;font-weight:900;color:#f5c400">${saldo}</div>
+      <div style="display:flex;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap">
+        <div><div style="font-size:11px;opacity:.7">PASSAGEIRO</div>
+          <b>${esc((p.nome || "").toUpperCase())}</b>
+          <div style="font-size:12px;opacity:.85">${esc(p.telefone || "")}</div></div>
+        <div style="text-align:right"><div style="font-size:11px;opacity:.7">MOTORISTA</div>
+          <b>${esc(m.nome)}</b>
+          <div style="font-size:12px;opacity:.85">${esc([m.modelo, m.cor, m.placa].filter(Boolean).join(" • "))}</div></div>
+      </div>
+    </div>
+    <label class="rotulo" for="carteiraMotoristaSel" style="margin-top:14px">Motorista da carteira</label>
+    <select class="campo-input" id="carteiraMotoristaSel" style="margin-bottom:13px">
+      ${carteiraMotoristas.map(x => `<option value="${esc(x.id)}" ${x.id === m.id ? "selected" : ""}>${esc(x.nome)}${x.placa ? " • " + esc(x.placa) : ""} — saldo ${Number(x.saldo || 0).toLocaleString("pt-BR", {style: "currency", currency: "BRL"})}</option>`).join("")}
+    </select>
+    <label class="rotulo" for="carteiraValor">Valor do depósito (R$)</label>
+    <input class="campo-input" id="carteiraValor" inputmode="decimal" placeholder="Ex.: 50,00" style="margin-bottom:10px" />
+    <p class="erro-campo oculto" id="erroCarteira" style="margin-bottom:10px"></p>
+    <button class="btn-pill btn-amarelo" id="btnDepositarCarteira" type="button">Depositar na carteira</button>
+    <p class="legenda">O depósito vai pelo Mercado Pago do motorista escolhido e o saldo aparece aqui depois da aprovação.</p>`;
+  $("carteiraMotoristaSel").onchange = e => desenharCarteira(e.target.value);
+  $("btnDepositarCarteira").onclick = depositarCarteira;
+}
+async function depositarCarteira() {
+  const p = perfil() || {};
+  const erro = $("erroCarteira");
+  const valor = parseFloat(String($("carteiraValor").value || "").replace(",", "."));
+  if (!valor || valor < 1) {
+    erro.textContent = "Informe um valor de pelo menos R$ 1,00.";
+    erro.classList.remove("oculto"); return;
+  }
+  erro.classList.add("oculto");
+  const btn = $("btnDepositarCarteira");
+  btn.disabled = true; btn.textContent = "Abrindo pagamento…";
+  try {
+    const r = await (await fetch("/api/carteira/depositar", {method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({telefone: p.telefone, nome: p.nome,
+        motorista_id: $("carteiraMotoristaSel").value, valor,
+        device_id: window.MP_DEVICE_SESSION_ID || ""})})).json();
+    if (r.ok && r.init_point) { location.href = r.init_point; return; }
+    erro.textContent = r.erro || "Não consegui abrir o pagamento.";
+    erro.classList.remove("oculto");
+  } catch (e) {
+    erro.textContent = "Sem conexão. Tente de novo.";
+    erro.classList.remove("oculto");
+  }
+  btn.disabled = false; btn.textContent = "Depositar na carteira";
+}
 async function abrirPerfil(rolarHistorico) {
   await window.atualizarConfigPagamento();
   const p = perfil();
@@ -2382,6 +2474,7 @@ async function abrirPerfil(rolarHistorico) {
   fotoPerfilUrl = (p && p.foto_perfil_url) || fotoPerfilUrl;
   if (fotoPerfilUrl) { const pv = $("fotoPerfilPrevia2"); pv.onerror = () => pv.classList.add("oculto"); pv.src = fotoPerfilUrl; pv.classList.remove("oculto"); }
   desenharCabecalhoPerfil();
+  carregarCarteira();
   mostrar("perfil");
   carregarHistorico().then(() => {
     if (rolarHistorico) {

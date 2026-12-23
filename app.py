@@ -737,6 +737,7 @@ _INDICE_UNICO_POR_COLECAO = {
     "motoristas": "id", "cobrancas": "id",
     "enderecos_salvos": "chave", "ativacoes": "compra_id",
     "vio_webhooks": "id", "app_logs": "id",
+    "carteiras": "chave", "depositos_carteira": "id",
 }
 _indices_prontos: set = set()
 
@@ -4838,6 +4839,195 @@ def api_config():
         return jsonify({"ok": False, "erro": "Motorista não encontrado nesta placa."}), 404
     cfg = load_config(doc["id"]) if doc else load_config(MOTORISTA_PRINCIPAL_ID)
     return jsonify(config_publica(cfg))
+
+
+
+# ---------- Carteira do passageiro (por motorista com Mercado Pago) ----------
+def _tel_canonico(tel: str) -> str:
+    d = "".join(c for c in str(tel or "") if c.isdigit())
+    if d.startswith("55") and len(d) > 11:
+        d = d[2:]
+    return d
+
+
+def _motoristas_com_mp() -> list:
+    """Só motorista com Mercado Pago configurado aparece na carteira."""
+    lista = []
+    for doc in _docs_motoristas():
+        cfg = load_config(doc["id"])
+        mp = cfg.get("mercadopago") or {}
+        if not (mp.get("ativo") and mp.get("access_token")):
+            continue
+        veiculo = cfg.get("veiculo") or {}
+        lista.append({
+            "id": doc["id"], "cfg": cfg,
+            "nome": (cfg.get("motorista") or {}).get("nome", ""),
+            "modelo": veiculo.get("modelo", ""), "cor": veiculo.get("cor", ""),
+            "placa": veiculo.get("placa", ""),
+            "foto_perfil": _url_foto_motorista(cfg, "foto_perfil_url",
+                                               "foto_perfil",
+                                               "/foto-perfil-motorista"),
+        })
+    return lista
+
+
+def _saldo_carteira(telefone: str, motorista_id: str) -> float:
+    col = _colecao_nome("carteiras")
+    if col is None:
+        return 0.0
+    doc = col.find_one({"chave": f"{telefone}|{motorista_id}"})
+    return dinheiro((doc or {}).get("saldo") or 0)
+
+
+def _creditar_carteira(deposito: dict) -> bool:
+    """Credita uma vez só: depósito aprovado vira saldo do passageiro
+    com aquele motorista. Repetir não credita de novo."""
+    col_dep = _colecao_nome("depositos_carteira")
+    col_car = _colecao_nome("carteiras")
+    if col_dep is None or col_car is None:
+        return False
+    r = col_dep.update_one(
+        {"id": deposito["id"], "status": {"$ne": "aprovado"}},
+        {"$set": {"status": "aprovado", "aprovado_em": iso(agora())}})
+    if not r.modified_count:
+        return False
+    chave = f"{deposito['telefone']}|{deposito['motorista_id']}"
+    col_car.update_one(
+        {"chave": chave},
+        {"$inc": {"saldo": dinheiro(deposito["valor"])},
+         "$set": {"telefone": deposito["telefone"],
+                  "motorista_id": deposito["motorista_id"],
+                  "nome": deposito.get("nome", ""),
+                  "atualizado_em": iso(agora())}},
+        upsert=True)
+    return True
+
+
+@app.route("/api/carteira")
+def api_carteira():
+    telefone = _tel_canonico(request.args.get("telefone", ""))
+    motoristas = []
+    for m in _motoristas_com_mp():
+        motoristas.append({
+            "id": m["id"], "nome": m["nome"], "modelo": m["modelo"],
+            "cor": m["cor"], "placa": m["placa"],
+            "foto_perfil": m["foto_perfil"],
+            "saldo": _saldo_carteira(telefone, m["id"]) if telefone else 0.0,
+        })
+    return jsonify({"ok": True, "motoristas": motoristas})
+
+
+@app.route("/api/carteira/depositar", methods=["POST"])
+def api_carteira_depositar():
+    dados = request.get_json(force=True, silent=True) or {}
+    telefone = _tel_canonico(dados.get("telefone", ""))
+    nome = str(dados.get("nome") or "").strip()
+    motorista_id = str(dados.get("motorista_id") or "").strip()
+    try:
+        valor = dinheiro(float(str(dados.get("valor") or "0").replace(",", ".")))
+    except ValueError:
+        valor = 0.0
+    if len(telefone) < 10 or not nome:
+        return jsonify({"ok": False, "erro": "Complete seu nome e WhatsApp no perfil primeiro."}), 400
+    if valor < 1:
+        return jsonify({"ok": False, "erro": "Valor mínimo de depósito: R$ 1,00."}), 400
+    escolhido = next((m for m in _motoristas_com_mp()
+                      if m["id"] == motorista_id), None)
+    if not escolhido:
+        return jsonify({"ok": False, "erro": "Esse motorista não tem Mercado Pago configurado."}), 400
+    cfg = escolhido["cfg"]
+    mp = cfg.get("mercadopago") or {}
+    deposito_id = "carteira-" + uuid.uuid4().hex[:20]
+    base = (os.getenv("CORRIDAS_BASE_URL")
+            or "https://corridas-dg3u.onrender.com").rstrip("/")
+    if base.startswith("http://"):
+        base = "https://" + base[7:]
+    preferencia = {
+        "items": [{
+            "id": deposito_id,
+            "title": f"Depósito na carteira — {escolhido['nome']}"[:120],
+            "quantity": 1, "currency_id": "BRL", "unit_price": valor,
+        }],
+        "payer": {"name": nome, "phone": {"number": telefone}},
+        "external_reference": deposito_id,
+        "marketplace_fee": dinheiro(valor * 5.0 / 100),
+        "notification_url": mp.get("webhook_url")
+        or DEFAULT_CONFIG["mercadopago"]["webhook_url"],
+        "back_urls": {
+            "success": base + "/?carteira=aprovado",
+            "failure": base + "/?carteira=recusado",
+            "pending": base + "/?carteira=pendente",
+        },
+        "auto_return": "approved",
+        "payment_methods": {"installments": 1,
+                            "excluded_payment_types": [{"id": "ticket"},
+                                                       {"id": "atm"}]},
+        "metadata": {"tipo": "deposito_carteira",
+                     "device_id": str(dados.get("device_id") or "")},
+    }
+    base_api = (os.getenv("MERCADOPAGO_API_BASE")
+                or "https://api.mercadopago.com").rstrip("/")
+    device_id = str(dados.get("device_id") or "")
+    req = urllib.request.Request(
+        base_api + "/checkout/preferences",
+        data=json.dumps(preferencia).encode("utf-8"), method="POST",
+        headers={"Authorization": "Bearer " + mp["access_token"],
+                 "Content-Type": "application/json",
+                 **({"X-meli-session-id": device_id} if device_id else {})})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            resposta = json.loads(resp.read().decode("utf-8"))
+    except Exception:
+        return jsonify({"ok": False, "erro": "Não consegui abrir o pagamento no Mercado Pago. Tente de novo."}), 502
+    link = resposta.get("init_point") or resposta.get("sandbox_init_point") or ""
+    if not link:
+        return jsonify({"ok": False, "erro": "Mercado Pago não devolveu o link de pagamento."}), 502
+    col = _colecao_nome("depositos_carteira")
+    if col is not None:
+        col.update_one({"id": deposito_id}, {"$set": {
+            "id": deposito_id, "telefone": telefone, "nome": nome,
+            "motorista_id": motorista_id, "valor": valor,
+            "status": "pendente", "preference_id": str(resposta.get("id") or ""),
+            "criado_em": iso(agora())}}, upsert=True)
+    return jsonify({"ok": True, "init_point": link})
+
+
+@app.route("/api/carteira/conferir", methods=["POST"])
+def api_carteira_conferir():
+    """Confere depósitos pendentes direto na API do Mercado Pago do
+    motorista e credita os aprovados (uma vez só)."""
+    dados = request.get_json(force=True, silent=True) or {}
+    telefone = _tel_canonico(dados.get("telefone", ""))
+    col = _colecao_nome("depositos_carteira")
+    if col is None or len(telefone) < 10:
+        return jsonify({"ok": True, "creditados": 0})
+    creditados = 0
+    pendentes = list(col.find({"telefone": telefone,
+                               "status": "pendente"}).limit(10))
+    for deposito in pendentes:
+        cfg = load_config(deposito["motorista_id"])
+        mp = cfg.get("mercadopago") or {}
+        if not (mp.get("ativo") and mp.get("access_token")):
+            continue
+        base_api = (os.getenv("MERCADOPAGO_API_BASE")
+                    or "https://api.mercadopago.com").rstrip("/")
+        req = urllib.request.Request(
+            base_api + "/v1/payments/search?external_reference="
+            + deposito["id"],
+            headers={"Authorization": "Bearer " + mp["access_token"]})
+        try:
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                busca = json.loads(resp.read().decode("utf-8"))
+        except Exception:
+            continue
+        for pagamento in busca.get("results") or []:
+            if str(pagamento.get("status") or "") == "approved" and \
+                    dinheiro(pagamento.get("transaction_amount") or 0) >= \
+                    dinheiro(deposito["valor"]):
+                if _creditar_carteira(deposito):
+                    creditados += 1
+                break
+    return jsonify({"ok": True, "creditados": creditados})
 
 
 @app.route("/api/motoristas")
