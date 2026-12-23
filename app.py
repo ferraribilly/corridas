@@ -3797,6 +3797,16 @@ def _slug_empresa(nome):
 
 @app.route("/api/ativacao/criar-app", methods=["POST"])
 def api_ativacao_criar_app():
+    try:
+        return _criar_app_interno()
+    except Exception as exc:
+        import traceback
+        _salvar_log_app("erro", "Criar app ativacao", traceback.format_exc())
+        return jsonify({"ok": False,
+                        "erro": "Erro ao criar o app: " + str(exc)}), 500
+
+
+def _criar_app_interno():
     """Comprador aprovado: nome da empresa + logo -> repo novo (copia do
     corridas, original intocado) com nome/logo trocados + servico Render."""
     compra_id = str(request.form.get("compra_id") or "").strip()
@@ -4054,6 +4064,7 @@ cadastre-se como motorista e comece a receber corridas direto no seu celular.</p
 <div id="chaveBox" style="display:none">
 <div class="chave" id="chave"></div>
 <button onclick="copiar()">Copiar chave</button>
+<button onclick="baixarChave()" style="margin-top:10px">Baixar chave (.txt)</button>
 <p class="unico" style="margin-top:12px">Guarde essa chave. Depois é só colar ela no
 <a href="/motorista/registro">registro do motorista</a>.</p>
 <h2 style="text-align:left">Monte seu app</h2>
@@ -4100,6 +4111,12 @@ async function vigiar(){
     }
   }catch(e){}
   setTimeout(vigiar,4000);
+}
+function baixarChave(){
+  const chave=$("chave").textContent.trim();if(!chave)return;
+  const blob=new Blob(["Chave de ativação do app de corridas\n\n"+chave+"\n\nGuarde essa chave. Cole ela no registro do motorista."],{type:"text/plain"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="chave-ativacao.txt";a.click();URL.revokeObjectURL(a.href);
 }
 async function criarApp(){
   const f=new FormData();
@@ -5650,12 +5667,12 @@ def api_admin_servico_comprar():
         "external_reference": "servico-configuracao-corridas",
         "notification_url": mp.get("webhook_url") or DEFAULT_CONFIG["mercadopago"]["webhook_url"],
         "back_urls": {
-            "success": (os.getenv("CORRIDAS_BASE_URL") or "https://corridas-dg3u.onrender.com").rstrip("/") + f"/success?corrida={ride['id']}",
-            "failure": (os.getenv("CORRIDAS_BASE_URL") or "https://corridas-dg3u.onrender.com").rstrip("/") + f"/recusado?corrida={ride['id']}",
-            "pending": (os.getenv("CORRIDAS_BASE_URL") or "https://corridas-dg3u.onrender.com").rstrip("/") + f"/pagamento/retorno?corrida={ride['id']}&status=pending",
+            "success": (os.getenv("CORRIDAS_BASE_URL") or "https://corridas-dg3u.onrender.com").rstrip("/") + "/motorista_admin",
+            "failure": (os.getenv("CORRIDAS_BASE_URL") or "https://corridas-dg3u.onrender.com").rstrip("/") + "/motorista_admin",
+            "pending": (os.getenv("CORRIDAS_BASE_URL") or "https://corridas-dg3u.onrender.com").rstrip("/") + "/motorista_admin",
         },
         "auto_return": "approved",
-        "payment_methods": {"installments": 12 if forma == "cartao" else 1,
+        "payment_methods": {"installments": 12,
                             "excluded_payment_types": [{"id": "ticket"}, {"id": "atm"}]},
         "metadata": {"servico": "configuracao_credencial"},
     }
