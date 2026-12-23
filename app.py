@@ -68,6 +68,11 @@ def _secret_key() -> str:
     """SECRET_KEY do ambiente ou gerada e guardada local (fora do zip)."""
     if os.getenv("SECRET_KEY"):
         return os.getenv("SECRET_KEY")
+    # Estavel entre reinicios do Render: derivada do MONGO_URI (arquivo
+    # local some no reinicio e derrubava todo mundo logado).
+    mongo = os.getenv("MONGO_URI") or os.getenv("MONGODB_URI") or ""
+    if mongo:
+        return hashlib.sha256(("corridas-sessao:" + mongo).encode()).hexdigest()
     caminho = BASE_DIR / ".secret_key"
     if caminho.exists():
         return caminho.read_text(encoding="utf-8").strip()
@@ -77,7 +82,7 @@ def _secret_key() -> str:
 
 
 app.config["SECRET_KEY"] = _secret_key()
-app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=30)
+app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=365)
 app.config["MAX_CONTENT_LENGTH"] = 52 * 1024 * 1024  # vídeo da entrega até 50 MB
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
