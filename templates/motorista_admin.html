@@ -1311,8 +1311,8 @@ async function carregarConfig() {
   const servico = CFG.servico_configuracao || {};
   $("servicoWhatsapp").value = servico.whatsapp_compra || "";
   $("servicoMensagem").value = servico.mensagem || "";
-  $("btnComprarWhatsapp").href = servico.link_compra || "#";
-  $("tokenLojaStatus").textContent = servico.access_token_loja_configurado
+  if ($("btnComprarWhatsapp")) $("btnComprarWhatsapp").href = servico.link_compra || "#";
+  if ($("tokenLojaStatus")) $("tokenLojaStatus").textContent = servico.access_token_loja_configurado
     ? `access_token_loja configurado no .env (${servico.access_token_loja_mascarado}). O botão de compra abre o checkout da loja de R$ 25,00.`
     : "access_token_loja ainda não configurado no .env do servidor: o botão de compra abre o WhatsApp.";
   if (CFG.cloudinary_consumo) desenharConsumoCloudinary(CFG.cloudinary_consumo);
@@ -1722,7 +1722,7 @@ $("btnServicoSalvar").onclick = async () => {
   msg("msgCompraConfiguracao", r.ok ? "Contato da compra salvo ✓ Preço fixo: R$ 25,00." : "Erro ao salvar.", r.ok);
   carregarConfig();
 };
-$("btnComprarConfiguracao").onclick = async () => {
+if ($("btnComprarConfiguracao")) $("btnComprarConfiguracao").onclick = async () => {
   const r = await postJson("/api/admin/servico-configuracao/comprar");
   if (r && r.link) {
     if (r.mensagem) msg("msgCompraConfiguracao", r.mensagem, true);
