@@ -3516,8 +3516,30 @@ def api_motorista_vio_ler():
             })
     except Exception:
         pass
+    # foto do titular, se a Vio incluir no resultado
+    foto_titular = ""
+    def _achar_foto(obj):
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                kl = str(k).lower()
+                if any(t in kl for t in ("foto", "photo", "imagem_titular")) \
+                        and isinstance(v, str) and len(v) > 200:
+                    return v
+                achou = _achar_foto(v)
+                if achou:
+                    return achou
+        elif isinstance(obj, list):
+            for item in obj:
+                achou = _achar_foto(item)
+                if achou:
+                    return achou
+        return ""
+    foto_titular = _achar_foto(resultado)
+    if foto_titular and not foto_titular.startswith(("data:", "http")):
+        foto_titular = "data:image/jpeg;base64," + foto_titular
     return jsonify({"ok": True, "documento": doc,
-                    "qr_type": resultado.get("qr_type") or ""})
+                    "qr_type": resultado.get("qr_type") or "",
+                    "foto_titular": foto_titular})
 
 
 @app.route("/webhook/verificar/dados/", methods=["GET", "POST"])
@@ -3616,6 +3638,25 @@ def api_motorista_registro():
                 foto_url, foto_nome = url, local
             else:
                 perfil_url, perfil_nome = url, local
+    foto_vio = str(form.get("foto_vio") or "")
+    if not perfil_nome and foto_vio.startswith("data:") and ";base64," in foto_vio:
+        try:
+            import base64 as _b64v
+            import io as _iov
+            bruto = _b64v.b64decode(foto_vio.split(";base64,", 1)[1])
+            if 0 < len(bruto) <= 5_000_000:
+                class _ArqVio:
+                    filename = "foto-perfil-vio.jpg"
+                    def __init__(self, dados):
+                        self._buf = _iov.BytesIO(dados)
+                    def read(self, *a):
+                        return self._buf.read(*a)
+                    def seek(self, *a):
+                        return self._buf.seek(*a)
+                perfil_url, perfil_nome, _o, _e = salvar_imagem(
+                    cfg, _ArqVio(bruto), f"foto-perfil-{novo_id}.jpg")
+        except Exception:
+            pass
     def _vio_form(campo):
         try:
             v = json.loads(str(form.get(campo) or "{}"))

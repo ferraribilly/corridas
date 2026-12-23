@@ -167,7 +167,7 @@ if (foto) foto.addEventListener("change", () => {
   img.src = URL.createObjectURL(arq);
   img.style.display = "block";
 });
-let VIO_CNH = null, VIO_CRLV = null;
+let VIO_CNH = null, VIO_CRLV = null, VIO_FOTO = "";
 function _vioAchar(doc, trechos) {
   for (const k of Object.keys(doc || {})) {
     const kk = k.toLowerCase();
@@ -211,7 +211,13 @@ async function lerDocumentoVio(input, tipo) {
         return;
       }
       if (cpf) $("cpf").value = cpf;
-      msg.textContent = "✅ CNH conferida" + (nome ? ": " + nome : "") + ". CPF bateu. Complete WhatsApp, senha e foto.";
+      if (r.foto_titular) {
+        VIO_FOTO = r.foto_titular;
+        const prev = $("fotoPerfilPreview");
+        if (prev) { prev.src = VIO_FOTO; prev.style.display = "block"; }
+      }
+      msg.textContent = "✅ CNH conferida" + (nome ? ": " + nome : "") + ". CPF bateu." +
+        (VIO_FOTO ? " Foto do titular veio do documento e já é sua foto de perfil." : " Complete WhatsApp, senha e foto.");
     } else {
       VIO_CRLV = d;
       const placa = _vioAchar(d, ["placa"]); if (placa) $("placa").value = placa.toUpperCase();
@@ -248,6 +254,7 @@ $("formAuth").addEventListener("submit", async ev => {
       form.append("cor", $("cor").value);
       form.append("ano", $("ano").value);
       if (VIO_CNH) form.append("vio_cnh", JSON.stringify(VIO_CNH));
+      if (VIO_FOTO) form.append("foto_vio", VIO_FOTO);
       if (VIO_CRLV) form.append("vio_crlv", JSON.stringify(VIO_CRLV));
       if (foto.files[0]) form.append("foto_veiculo", foto.files[0]);
       if (fotoPerfil && fotoPerfil.files[0]) form.append("foto_perfil", fotoPerfil.files[0]);
