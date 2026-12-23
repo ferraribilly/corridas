@@ -10,6 +10,7 @@ Corridas pelo WhatsApp — passageiro profissional + admin do motorista.
 - Corridas salvas no MongoDB (MONGO_URI) ou, sem Mongo, em arquivo local
   de demonstração (corridas_local.json), com aviso na tela do admin.
 """
+import base64
 import csv
 import html as html_lib
 import functools
