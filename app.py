@@ -3673,13 +3673,17 @@ def api_ativacao_comprar():
         "auto_return": "approved",
         "payment_methods": {"installments": 12 if forma == "cartao" else 1,
                             "excluded_payment_types": [{"id": "ticket"}, {"id": "atm"}]},
-        "metadata": {"tipo": "ativacao_motorista", "nome": nome, "whatsapp": whatsapp},
+        "metadata": {"tipo": "ativacao_motorista", "nome": nome,
+                     "whatsapp": whatsapp,
+                     "device_id": str(dados.get("device_id") or "")},
     }
     req = urllib.request.Request(
         "https://api.mercadopago.com/checkout/preferences",
         data=json.dumps(preferencia).encode(), method="POST",
         headers={"Authorization": "Bearer " + token,
-                 "Content-Type": "application/json"})
+                 "Content-Type": "application/json",
+                 **({"X-meli-session-id": str(dados.get("device_id"))}
+                    if dados.get("device_id") else {})})
     try:
         with urllib.request.urlopen(req, timeout=20) as resp:
             corpo = json.loads(resp.read().decode() or "{}")
@@ -4038,6 +4042,7 @@ A logo precisa ser PNG nos tamanhos <b>192x192</b> e <b>512x512</b> —
 <p class="rodape">Ativação do app de corridas do motorista.<br>
 Pagamento processado pelo Mercado Pago.</p>
 </div>
+<script src="https://www.mercadopago.com/v2/security.js" view="checkout"></script>
 <script>
 const $=id=>document.getElementById(id);
 let compra=new URLSearchParams(location.search).get("compra")||"";
@@ -4046,7 +4051,7 @@ async function comprar(forma){
   try{
     const r=await(await fetch("/api/ativacao/comprar",{method:"POST",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({nome:$("nome").value,whatsapp:$("whatsapp").value,forma:forma||"pix"})})).json();
+      body:JSON.stringify({nome:$("nome").value,whatsapp:$("whatsapp").value,forma:forma||"pix",device_id:window.MP_DEVICE_SESSION_ID||""})})).json();
     if(!r.ok){$("msg").textContent="❌ "+(r.erro||"Erro.");$("btn").disabled=false;return;}
     compra=r.compra_id;
     window.open(r.link,"_blank");
