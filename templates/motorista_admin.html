@@ -2089,14 +2089,14 @@ function desenharOferta(){
     '<div style="font-size:34px;font-weight:800;color:#111">'+dinheiro(valor)+'</div>'+
     '<div style="text-align:right"><div style="background:#000;color:#fff;border-radius:8px;padding:4px 8px;font-weight:700">'+porKm.toFixed(2).replace(".",",")+'/km</div>'+
     (porHora?'<div style="background:#000;color:#fff;border-radius:8px;padding:4px 8px;font-weight:700;margin-top:4px">'+Math.round(porHora)+'/h</div>':"")+'</div></div>'+
-    '<p style="margin:6px 0">★ '+esc(c.avaliacao_passageiro||"novo")+' · '+esc(c.nome||c.passageiro||"Passageiro")+'</p>'+
+    (valor>0?"":'<p style="margin:6px 0;font-weight:800">Valor a confirmar — envie o valor na lista de corridas</p>')+'<p style="margin:6px 0">★ '+esc(c.avaliacao_passageiro||"novo")+' · '+esc(c.nome||(c.passageiro&&c.passageiro.nome)||"Passageiro")+'</p>'+
     '<p style="margin:4px 0">● '+esc(c.embarque||c.origem||"")+'</p>'+
     '<p style="margin:4px 0">■ '+esc(c.destino||"")+'</p>'+
     (km?'<p style="opacity:.8;margin:4px 0">Viagem de '+kmTxt(km)+(min?" · "+min+" min":"")+'</p>':"")+
-    '<button class="btn-pill btn-amarelo" data-acao="aceitar" data-id="'+c.id+'" type="button" style="width:100%;font-size:19px;padding:18px;margin-top:10px">Aceitar</button>'+
+    '<button class="btn-pill" data-acao="aceitar" data-id="'+c.id+'" type="button" style="width:100%;font-size:19px;padding:18px;margin-top:10px;background:#276ef1;color:#fff;border:0;border-radius:10px">Aceitar</button>'+
     '<button class="btn-pill" data-acao="cancelar-motorista" data-id="'+c.id+'" type="button" style="width:100%;background:#c62828;color:#fff;padding:14px;margin-top:8px">RECUSAR</button>';
   if(typeof L!=="undefined"){
-    if(!_mapaOferta){ _mapaOferta=L.map($("mapaOferta"),{zoomControl:false}); L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(_mapaOferta); }
+    if(!_mapaOferta){ _mapaOferta=L.map($("mapaOferta"),{zoomControl:true}); L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(_mapaOferta); }
     const pts=(c.pontos||[]).filter(x=>x&&x.lat!=null).map(x=>[x.lat,x.lng]);
     if(locAtual) pts.unshift([locAtual.lat,locAtual.lng]);
     if(pts.length){ pts.forEach(pt=>L.marker(pt).addTo(_mapaOferta)); L.polyline(pts,{color:"#000",weight:5}).addTo(_mapaOferta); _mapaOferta.fitBounds(pts,{padding:[40,40]}); }
