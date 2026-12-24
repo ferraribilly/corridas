@@ -407,7 +407,7 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
 </section>
 
   <!-- CORRIDAS + RELATÓRIO -->
-  <section id="view-corridas">
+  <section id="view-corridas" style="background:#fff;color:#111;margin:0 -16px;padding:0 16px 16px">
     <div id="mapaGeral" class="mapa-corrida" style="height:62dvh;margin:0 -16px;border-radius:0;border:0"></div>
 
     <div class="abas oculto" id="abas">
@@ -972,7 +972,7 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
 </main>
 <div id="ofertaCorrida" class="oculto" style="position:fixed;inset:0;z-index:9999;background:#000;display:flex;flex-direction:column">
   <div id="mapaOferta" style="flex:1;min-height:0"></div>
-  <div style="background:#111;padding:16px;border-radius:20px 20px 0 0">
+  <div style="background:#fff;color:#111;padding:16px;border-radius:20px 20px 0 0">
     <div id="ofertaConteudo"></div>
   </div>
 </div>
@@ -1875,7 +1875,7 @@ function botoesCorrida(c) {
   // Aceitar SÓ com valor definido/concordado: a confirmar sem
   // concordância não mostra Aceitar, Cheguei nem Iniciar.
   if (c.status === "solicitada" && !semValor)
-    b.push(`<button class="btn-pill btn-amarelo" data-acao="aceitar" data-id="${c.id}" type="button">${c.tipo === "entrega" ? "Aceitar entrega" : "Aceitar corrida"}</button>`);
+    b.push(`<button class="btn-pill" style="background:#276ef1;color:#fff" data-acao="aceitar" data-id="${c.id}" type="button">${c.tipo === "entrega" ? "Aceitar entrega" : "Aceitar corrida"}</button>`);
   if (["aceita", "aguardando", "em_andamento"].includes(c.status) && c.passageiro && c.passageiro.telefone) {
     const telWa = String(c.passageiro.telefone).replace(/\D/g, "");
     b.push(`<a class="btn-pill btn-verde" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${telWa.startsWith("55") ? telWa : "55" + telWa}?text=${encodeURIComponent("Olá " + (c.passageiro.nome || "") + "! Sou seu motorista da corrida nº " + c.id + ".")}">💬 Falar com o passageiro no WhatsApp</a>`);
@@ -2085,7 +2085,7 @@ function desenharOferta(){
   const porHora=min>0?(valor/(min/60)):0;
   $("ofertaConteudo").innerHTML=
     '<div style="display:flex;justify-content:space-between;align-items:start">'+
-    '<div style="font-size:34px;font-weight:800;color:#ffd400">'+dinheiro(valor)+'</div>'+
+    '<div style="font-size:34px;font-weight:800;color:#111">'+dinheiro(valor)+'</div>'+
     '<div style="text-align:right"><div style="background:#000;color:#fff;border-radius:8px;padding:4px 8px;font-weight:700">'+porKm.toFixed(2).replace(".",",")+'/km</div>'+
     (porHora?'<div style="background:#000;color:#fff;border-radius:8px;padding:4px 8px;font-weight:700;margin-top:4px">'+Math.round(porHora)+'/h</div>':"")+'</div></div>'+
     '<p style="margin:6px 0">★ '+esc(c.avaliacao_passageiro||"novo")+' · '+esc(c.nome||c.passageiro||"Passageiro")+'</p>'+
