@@ -2116,7 +2116,7 @@ function desenharCorridas() {
   esperaBases = {};
   const digitados = {};
   document.querySelectorAll("#listaCorridas input").forEach(i => { if (i.id) digitados[i.id] = i.value; });
-  $("listaCorridas").innerHTML = lista.map(c => {
+  if (lista.length) $("listaCorridas").innerHTML = lista.map(c => {
     const [seloTexto, seloClasse] = SELOS_CORRIDA[c.status] || [c.status, "selo-cinza"];
     if (c.status === "aguardando") esperaBases[c.id] = {segundos: c.espera_segundos || 0, em: Date.now(), corrida: c};
     return `<div class="corrida-card">
