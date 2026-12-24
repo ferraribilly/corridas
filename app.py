@@ -6676,7 +6676,7 @@ def api_admin_acao(ride_id, acao):
         for mid in _equipe_ids(eu):
             if mid != eu:
                 enviar_push("motorista", "", "Corrida já aceita", f"{ride['aceito_por_nome']} aceitou a corrida #{ride['id']}.", "/motorista_admin?secao=corridas", ride_id=ride["id"], motorista_id=mid)
-    elif acao == "cheguei" and ride["status"] == "aceita":
+    elif acao == "cheguei" and ride["status"] in ("aceita", "aguardando"):
         ride["status"] = "aguardando"
         ride["espera_inicio_ts"] = time.time()
     elif acao == "iniciar" and ride["status"] in ("aceita", "aguardando"):
