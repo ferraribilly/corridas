@@ -2134,8 +2134,6 @@ function desenharCorridas() {
       <div class="rota-vertical">${rotaVerticalHtml(c.embarque, c.paradas || [], c.destino, detalhesDeCorrida(c))}</div>
       ${["solicitada", "aceita", "aguardando", "em_andamento"].includes(c.status)
         ? ``
-           <p class="hint" style="margin:-4px 0 10px">🧍 passageiro · <img src="/static/img/carro-motorista.png" alt="" style="height:22px;width:auto;vertical-align:middle;vertical-align:-6px" /> você · linha azul: rota embarque → destino · linha tracejada: você → passageiro</p>`
-        : ""}
       ${c.distancia_a_confirmar ? `<div class="faixa faixa-amarela">⚠️ A rota/localização falhou: endereço como o passageiro digitou${c.endereco_confirmado ? " (ele confirmou endereço e número)" : ""}.${c.valor_estado === "aguardando_motorista" ? " <b>Envie abaixo o valor que vai cobrar</b> para ele concordar antes de você aceitar." : c.valor_estado === "aguardando_passageiro" ? " Valor enviado, aguardando ele concordar." : ""}</div>` : ""}
       ${["solicitada", "aceita", "aguardando", "em_andamento"].includes(c.status) ? (c.passageiro_loc
         ? `<div class="faixa faixa-verde">📍 <b>Localização do passageiro</b> compartilhada${c.passageiro_loc.precisao_m ? ` (precisão ~${c.passageiro_loc.precisao_m} m)` : ""}${c.passageiro_loc.atualizado_em ? ` · atualizada às ${new Date(c.passageiro_loc.atualizado_em).toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"})}` : ""}.<br><a class="btn-pill btn-preto" style="display:inline-block;margin-top:8px;text-decoration:none" href="https://www.google.com/maps?q=${c.passageiro_loc.lat},${c.passageiro_loc.lng}" target="_blank" rel="noopener">Ver onde o passageiro está no mapa</a></div>`
