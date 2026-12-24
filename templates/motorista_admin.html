@@ -407,15 +407,15 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
 </section>
 
   <!-- CORRIDAS + RELATÓRIO -->
-  <section id="view-corridas" style="background:#fff;color:#111;margin:0 -16px;padding:0 16px 16px">
-    <div id="mapaGeral" class="mapa-corrida" style="height:62dvh;margin:0 -16px;border-radius:0;border:0"></div>
+  <section id="view-corridas" style="position:fixed;inset:0;z-index:50;background:#fff;color:#111;margin:0;padding:0">
+    <div id="mapaGeral" class="mapa-corrida" style="position:absolute;inset:0;height:100%;margin:0;border-radius:0;border:0"></div><button type="button" onclick="mostrarSecao('menu')" style="position:absolute;top:14px;left:14px;z-index:600;width:46px;height:46px;border-radius:50%;border:0;background:#111;color:#fff;font-size:20px">←</button><span id="nomeFotoTopo" style="position:absolute;top:14px;right:14px;z-index:600;background:#111;color:#fff;border-radius:999px;padding:8px 14px;font-weight:700"></span>
 
     <div class="abas oculto" id="abas">
       <button class="aba sel-amarelo" data-aba="solicitadas" type="button">Solicitadas</button>
       <button class="aba" data-aba="finalizadas" type="button">Finalizadas</button>
       <button class="aba" data-aba="canceladas" type="button">Canceladas</button>
     </div>
-    <div id="listaCorridas"><div class="card"><p class="vazio">Carregando…</p></div></div>
+    <div id="listaCorridas" style="position:absolute;left:12px;right:12px;bottom:12px;z-index:600;max-height:55dvh;overflow:auto"><div class="card"><p class="vazio">Carregando…</p></div></div>
   </section>
 
   <!-- FINANCEIRO E RELATÓRIOS -->
@@ -1255,7 +1255,7 @@ async function carregarConfig() {
   $("vCor").value = CFG.veiculo.cor;
   $("vAno").value = CFG.veiculo.ano || "";
   $("vNomeMotorista").value = (CFG.motorista && CFG.motorista.nome) || "";
-  $("pillMotorista").textContent = ((CFG.motorista && CFG.motorista.nome) || "MOTORISTA").toUpperCase(); if (CFG.motorista && CFG.motorista.foto_perfil) $("fotoMotoristaTopo").src = CFG.motorista.foto_perfil;
+  $("pillMotorista").textContent = ((CFG.motorista && CFG.motorista.nome) || "MOTORISTA").toUpperCase(); const _nt=$("nomeFotoTopo"); if(_nt) _nt.textContent=$("pillMotorista").textContent; if (CFG.motorista && CFG.motorista.foto_perfil) $("fotoMotoristaTopo").src = CFG.motorista.foto_perfil;
   $("qrEndereco").value = CFG.endereco_publico || CFG.endereco_principal || (window.location.origin + "/");
   if (CFG.motorista && CFG.motorista.foto_veiculo) {
     $("fotoVeiculoImg").onerror = () => $("fotoVeiculoBox").classList.add("oculto");
@@ -2168,7 +2168,7 @@ function desenharCorridas() {
       ${c.status === "aguardando" ? `<div class="espera-linha" data-espera="${c.id}"></div>` : ""}
       ${botoesCorrida(c)}
     </div>`;
-  }).join("") || `<div class="card"><p class="vazio">Nenhuma corrida aqui.</p></div>`;
+  }).join("") || `<div class="card"><p class="vazio"></p></div>`;
   desenharEsperas();
   desenharMapasCorridas();
   Object.entries(digitados).forEach(([id, valor]) => {
