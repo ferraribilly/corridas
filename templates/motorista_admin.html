@@ -2089,7 +2089,7 @@ function desenharOferta(){
     '<div style="font-size:34px;font-weight:800;color:#111">'+dinheiro(valor)+'</div>'+
     '<div style="text-align:right"><div style="background:#000;color:#fff;border-radius:8px;padding:4px 8px;font-weight:700">'+porKm.toFixed(2).replace(".",",")+'/km</div>'+
     (porHora?'<div style="background:#000;color:#fff;border-radius:8px;padding:4px 8px;font-weight:700;margin-top:4px">'+Math.round(porHora)+'/h</div>':"")+'</div></div>'+
-    (valor>0?"":'<p style="margin:6px 0;font-weight:800">Valor a confirmar — envie o valor na lista de corridas</p>')+'<p style="margin:6px 0">★ '+esc(c.avaliacao_passageiro||"novo")+' · '+esc(c.nome||(c.passageiro&&c.passageiro.nome)||"Passageiro")+'</p>'+
+    (valor>0?"":'<p style="margin:6px 0;font-weight:800">Valor a confirmar</p><input id="valorMotorista'+c.id+'" inputmode="decimal" placeholder="Valor que você vai cobrar R$" style="width:100%;font-size:20px;padding:14px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box"><button data-acao="enviar-valor" data-id="'+c.id+'" type="button" style="width:100%;font-size:17px;padding:16px;margin-top:8px;background:#276ef1;color:#fff;border:0;border-radius:10px">Enviar valor pro passageiro</button>')+'<p style="margin:6px 0">★ '+esc(c.avaliacao_passageiro||"novo")+' · '+esc(c.nome||(c.passageiro&&c.passageiro.nome)||"Passageiro")+'</p>'+
     '<p style="margin:4px 0">● '+esc(c.embarque||c.origem||"")+'</p>'+
     '<p style="margin:4px 0">■ '+esc(c.destino||"")+'</p>'+
     (km?'<p style="opacity:.8;margin:4px 0">Viagem de '+kmTxt(km)+(min?" · "+min+" min":"")+'</p>':"")+
