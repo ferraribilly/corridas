@@ -10,7 +10,7 @@
 </script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="theme-color" content="#ffd400" />
+<meta name="theme-color" content="#ffffff" />
 <link rel="manifest" href="/manifest.json" />
 <link rel="stylesheet" href="/static/vendor/leaflet.css" />
 <script src="/static/vendor/leaflet.js"></script>
@@ -408,7 +408,7 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
 
   <!-- CORRIDAS + RELATÓRIO -->
   <section id="view-corridas" style="position:fixed;inset:0;z-index:50;background:#fff;color:#111;margin:0;padding:0">
-    <div id="mapaGeral" class="mapa-corrida" style="position:absolute;inset:0;height:100%;margin:0;border-radius:0;border:0"></div><button type="button" onclick="mostrarSecao('menu')" style="position:absolute;top:14px;left:14px;z-index:600;width:46px;height:46px;border-radius:50%;border:0;background:#111;color:#fff;font-size:20px">←</button><span id="nomeFotoTopo" style="position:absolute;top:14px;right:14px;z-index:600;background:#111;color:#fff;border-radius:999px;padding:8px 14px;font-weight:700"></span>
+    <div id="mapaGeral" class="mapa-corrida" style="position:absolute;inset:0;height:100%;margin:0;border-radius:0;border:0"></div><button type="button" onclick="mostrarSecao(null)" style="position:absolute;top:14px;left:14px;z-index:600;width:46px;height:46px;border-radius:50%;border:0;background:#111;color:#fff;font-size:20px">←</button><span id="nomeFotoTopo" style="position:absolute;top:14px;right:14px;z-index:600;background:#111;color:#fff;border-radius:999px;padding:8px 14px;font-weight:700"></span>
 
     <div class="abas oculto" id="abas">
       <button class="aba sel-amarelo" data-aba="solicitadas" type="button">Solicitadas</button>
@@ -2103,6 +2103,7 @@ function desenharOferta(){
   }
 }
 function desenharCorridas() {
+  const _lc=$("listaCorridas"); if(_lc) _lc.style.display=(CORRIDAS&&CORRIDAS.length)?"block":"none";
   desenharOferta();
   desenharMapaGeral();
   desenharAbas();
