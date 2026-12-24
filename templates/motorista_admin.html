@@ -2111,7 +2111,8 @@ function desenharCorridas() {
     ? ["solicitada", "aceita", "aguardando", "em_andamento"].includes(c.status)
     : aba === "finalizadas" ? c.status === "finalizada" : c.status === "cancelada";
   const lista = CORRIDAS.filter(filtro);
-  $("listaCorridas").style.display = lista.length ? "block" : "none";
+  $("listaCorridas").style.display = "block";
+  if (!lista.length) $("listaCorridas").innerHTML = '<div style="background:#fff;color:#111;border-radius:20px;padding:22px;text-align:center;font-weight:700">Aguardando corridas…</div>';
   esperaBases = {};
   const digitados = {};
   document.querySelectorAll("#listaCorridas input").forEach(i => { if (i.id) digitados[i.id] = i.value; });
