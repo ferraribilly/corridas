@@ -415,7 +415,7 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
       <button class="aba" data-aba="finalizadas" type="button">Finalizadas</button>
       <button class="aba" data-aba="canceladas" type="button">Canceladas</button>
     </div>
-    <div id="listaCorridas" style="position:absolute;left:12px;right:12px;bottom:12px;z-index:600;max-height:55dvh;overflow:auto"><div class="card"><p class="vazio">Carregando…</p></div></div>
+    <div style="position:absolute;right:14px;bottom:130px;z-index:600;display:flex;flex-direction:column;gap:8px"><button type="button" onclick="zoomMapa(1)" style="width:46px;height:46px;border-radius:50%;border:0;background:#fff;color:#111;font-size:22px;box-shadow:0 2px 8px rgba(0,0,0,.25)">+</button><button type="button" onclick="zoomMapa(-1)" style="width:46px;height:46px;border-radius:50%;border:0;background:#fff;color:#111;font-size:22px;box-shadow:0 2px 8px rgba(0,0,0,.25)">−</button><button type="button" onclick="centralizarMapa()" style="width:46px;height:46px;border-radius:50%;border:0;background:#fff;color:#111;font-size:20px;box-shadow:0 2px 8px rgba(0,0,0,.25)">◎</button></div><div id="listaCorridas" style="position:absolute;left:12px;right:12px;bottom:12px;z-index:600;max-height:55dvh;overflow:auto"><div class="card"><p class="vazio">Carregando…</p></div></div>
   </section>
 
   <!-- FINANCEIRO E RELATÓRIOS -->
@@ -2059,6 +2059,7 @@ function atualizarMapasCorridas() {
   });
 }
 let _mapaGeral=null,_marcadoresGeral=[];
+function zoomMapa(d){ if(_mapaGeral) _mapaGeral.setZoom(_mapaGeral.getZoom()+d); }
 function centralizarMapa(){ if(_mapaGeral&&locAtual) _mapaGeral.setView([locAtual.lat,locAtual.lng],16); }
 function desenharMapaGeral(){
   const el=$("mapaGeral"); if(!el||typeof L==="undefined") return;
