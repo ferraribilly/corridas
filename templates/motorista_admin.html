@@ -1912,14 +1912,6 @@ function somPagamento(chave){
       b.push(`<div class="faixa faixa-amarela" style="margin:0">Taxa de cancelamento de ${dinheiro(c.taxa_cancelamento)}: QR Code na tela do passageiro. Confira o recebimento no seu banco.</div>`);
     b.push(`<button class="btn-pill btn-verde" data-acao="confirmar-pagamento-finalizar" data-id="${c.id}" type="button">Confirmar taxa de cancelamento recebida</button>`);
   }
-  if (["aceita", "aguardando", "em_andamento"].includes(c.status)) {
-    const compartilhando = locWatch !== null;
-    b.push(`<div class="card-loc-preto">
-      <strong>📍 Sua localização</strong>
-      <span>${compartilhando ? "Localização ativada automaticamente: o passageiro vê seu carro no mapa, com o tempo diminuindo." : (locNegada ? "⚠️ Localização negada no navegador: libere a localização deste site para o passageiro ver seu carro chegando." : "Ativando sua localização automaticamente…")}</span>
-      <button class="btn-pill ${compartilhando ? "btn-cinza" : "btn-amarelo"}" data-loc="1" type="button">${compartilhando ? "Parar de compartilhar" : "Ativar localização"}</button>
-    </div>`);
-  }
   if (["solicitada", "aceita", "aguardando", "em_andamento"].includes(c.status))
     b.push(`<button class="btn-texto-vermelho" data-acao="cancelar-motorista" data-id="${c.id}" type="button">${c.status === "solicitada" ? "Recusar corrida" : "Cancelar corrida (sem taxa)"}</button>`);
   // Código da entrega: campo para digitar o código pego com quem
