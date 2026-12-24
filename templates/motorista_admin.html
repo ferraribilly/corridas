@@ -1878,7 +1878,7 @@ function botoesCorrida(c) {
     b.push(`<button class="btn-pill btn-verde" data-acao="gerar-pix" data-id="${c.id}" type="button">Gerar cobrança Pix de ${dinheiro(c.valor_total)} (QR Code)</button>`);
   if (["aceita", "aguardando", "em_andamento"].includes(c.status) && c.pagamento === "Pix" && pixGerada && !semValor) {
     b.push(`<div class="faixa faixa-verde" style="margin:0">Cobrança Pix de ${dinheiro(pix.valor)} gerada — o QR Code está na tela do passageiro. Confira o recebimento no seu banco.</div>`);
-    b.push(`<button class="btn-pill btn-verde" data-acao="confirmar-pagamento-finalizar" data-id="${c.id}" type="button">Confirmar pagamento e finalizar corrida</button>`);
+    b.push(`<button class="btn-pill" style="background:#dc2626;color:#fff" data-acao="confirmar-pagamento-finalizar" data-id="${c.id}" type="button">Confirmar pagamento e finalizar corrida</button>`);
     b.push(`<button class="btn-pill btn-cinza" data-acao="gerar-pix" data-id="${c.id}" type="button">Gerar QR de novo</button>`);
   }
   if (["aceita", "aguardando", "em_andamento"].includes(c.status) && c.pagamento !== "Pix" && c.pagamento !== "Mercado Pago" && !semValor) {
@@ -1890,10 +1890,10 @@ function botoesCorrida(c) {
           <option value="credit_card" ${c.metodo_mp === "credit_card" ? "selected" : ""}>Cartão de crédito</option>
           <option value="debit_card" ${c.metodo_mp === "debit_card" ? "selected" : ""}>Cartão de débito</option>
         </select>`);
-    b.push(`<button class="btn-pill btn-verde" data-acao="confirmar-pagamento-finalizar" data-id="${c.id}" type="button">Confirmar recebimento e finalizar</button>`);
+    b.push(`<button class="btn-pill" style="background:#dc2626;color:#fff" data-acao="confirmar-pagamento-finalizar" data-id="${c.id}" type="button">Confirmar recebimento e finalizar</button>`);
   }
   if (["aceita", "aguardando", "em_andamento"].includes(c.status) && c.pagamento === "Mercado Pago" && !semValor)
-    b.push(`<button class="btn-pill btn-verde" data-acao="confirmar-pagamento-finalizar" data-id="${c.id}" type="button">Finalizar corrida</button>`);
+    b.push(`<button class="btn-pill" style="background:#dc2626;color:#fff" data-acao="confirmar-pagamento-finalizar" data-id="${c.id}" type="button">Finalizar corrida</button>`);
 const SOM_PAGAMENTO="/som/pagamento.mp3";
 let _somPag=null,_pagTocou={};
 function somPagamento(chave){
@@ -1910,7 +1910,7 @@ function somPagamento(chave){
   if (c.status === "cancelada" && c.taxa_cancelamento > 0 && !pix.confirmado_em) {
     if (pixGerada)
       b.push(`<div class="faixa faixa-amarela" style="margin:0">Taxa de cancelamento de ${dinheiro(c.taxa_cancelamento)}: QR Code na tela do passageiro. Confira o recebimento no seu banco.</div>`);
-    b.push(`<button class="btn-pill btn-verde" data-acao="confirmar-pagamento-finalizar" data-id="${c.id}" type="button">Confirmar taxa de cancelamento recebida</button>`);
+    b.push(`<button class="btn-pill" style="background:#dc2626;color:#fff" data-acao="confirmar-pagamento-finalizar" data-id="${c.id}" type="button">Confirmar taxa de cancelamento recebida</button>`);
   }
   if (["solicitada", "aceita", "aguardando", "em_andamento"].includes(c.status))
     b.push(`<button class="btn-texto-vermelho" data-acao="cancelar-motorista" data-id="${c.id}" type="button">${c.status === "solicitada" ? "Recusar corrida" : "Cancelar corrida (sem taxa)"}</button>`);
