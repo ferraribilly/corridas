@@ -970,6 +970,13 @@ html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!importan
     <p class="msg oculto" id="msgTarifas"></p>
   </section>
 </main>
+<div id="ofertaCorrida" class="oculto" style="position:fixed;inset:0;z-index:9999;background:#000;display:flex;flex-direction:column">
+  <div id="mapaOferta" style="flex:1;min-height:0"></div>
+  <div style="background:#111;padding:16px;border-radius:20px 20px 0 0">
+    <div id="ofertaConteudo"></div>
+  </div>
+</div>
+
 
 <script>
 const $ = id => document.getElementById(id);
@@ -2066,7 +2073,37 @@ function desenharMapaGeral(){
   else _mapaGeral.setView([-20.5386,-47.4009],13);
   setTimeout(()=>_mapaGeral.invalidateSize(),200);
 }
+let _mapaOferta=null,_ofertaId=null;
+function desenharOferta(){
+  const c=(CORRIDAS||[]).find(x=>x.status==="solicitada"&&x.pode_agir!==false);
+  const box=$("ofertaCorrida"); if(!box) return;
+  if(!c){ box.classList.add("oculto"); _ofertaId=null; return; }
+  box.classList.remove("oculto");
+  const km=Number(c.distancia_km||c.km||0), valor=Number(c.valor_total||c.valor||0);
+  const porKm=km>0?(valor/km):0;
+  const min=Number(c.duracao_min||c.tempo_min||0);
+  const porHora=min>0?(valor/(min/60)):0;
+  $("ofertaConteudo").innerHTML=
+    '<div style="display:flex;justify-content:space-between;align-items:start">'+
+    '<div style="font-size:34px;font-weight:800;color:#ffd400">'+dinheiro(valor)+'</div>'+
+    '<div style="text-align:right"><div style="background:#000;color:#fff;border-radius:8px;padding:4px 8px;font-weight:700">'+porKm.toFixed(2).replace(".",",")+'/km</div>'+
+    (porHora?'<div style="background:#000;color:#fff;border-radius:8px;padding:4px 8px;font-weight:700;margin-top:4px">'+Math.round(porHora)+'/h</div>':"")+'</div></div>'+
+    '<p style="margin:6px 0">★ '+esc(c.avaliacao_passageiro||"novo")+' · '+esc(c.nome||c.passageiro||"Passageiro")+'</p>'+
+    '<p style="margin:4px 0">● '+esc(c.embarque||c.origem||"")+'</p>'+
+    '<p style="margin:4px 0">■ '+esc(c.destino||"")+'</p>'+
+    (km?'<p style="opacity:.8;margin:4px 0">Viagem de '+kmTxt(km)+(min?" · "+min+" min":"")+'</p>':"")+
+    '<button class="btn-pill btn-amarelo" data-acao="aceitar" data-id="'+c.id+'" type="button" style="width:100%;font-size:19px;padding:18px;margin-top:10px">Aceitar</button>'+
+    '<button class="btn-pill" data-acao="cancelar-motorista" data-id="'+c.id+'" type="button" style="width:100%;background:#c62828;color:#fff;padding:14px;margin-top:8px">RECUSAR</button>';
+  if(typeof L!=="undefined"){
+    if(!_mapaOferta){ _mapaOferta=L.map($("mapaOferta"),{zoomControl:false}); L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(_mapaOferta); }
+    const pts=(c.pontos||[]).filter(x=>x&&x.lat!=null).map(x=>[x.lat,x.lng]);
+    if(locAtual) pts.unshift([locAtual.lat,locAtual.lng]);
+    if(pts.length){ pts.forEach(pt=>L.marker(pt).addTo(_mapaOferta)); L.polyline(pts,{color:"#000",weight:5}).addTo(_mapaOferta); _mapaOferta.fitBounds(pts,{padding:[40,40]}); }
+    setTimeout(()=>_mapaOferta.invalidateSize(),200);
+  }
+}
 function desenharCorridas() {
+  desenharOferta();
   desenharMapaGeral();
   desenharAbas();
   atualizarSeloMenuCorridas();
