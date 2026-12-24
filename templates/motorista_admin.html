@@ -2103,7 +2103,6 @@ function desenharOferta(){
   }
 }
 function desenharCorridas() {
-  const _lc=$("listaCorridas"); if(_lc) _lc.style.display=(CORRIDAS&&CORRIDAS.length)?"block":"none";
   desenharOferta();
   desenharMapaGeral();
   desenharAbas();
@@ -2112,6 +2111,7 @@ function desenharCorridas() {
     ? ["solicitada", "aceita", "aguardando", "em_andamento"].includes(c.status)
     : aba === "finalizadas" ? c.status === "finalizada" : c.status === "cancelada";
   const lista = CORRIDAS.filter(filtro);
+  $("listaCorridas").style.display = lista.length ? "block" : "none";
   esperaBases = {};
   const digitados = {};
   document.querySelectorAll("#listaCorridas input").forEach(i => { if (i.id) digitados[i.id] = i.value; });
