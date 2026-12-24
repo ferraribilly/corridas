@@ -6647,7 +6647,7 @@ def api_admin_acao(ride_id, acao):
         return jsonify({"ok": False, "erro": "Corrida não encontrada."}), 404
     cfg = load_config(dono)
     dados = request.get_json(silent=True) or {}
-    if acao in ("aceitar", "cheguei", "iniciar"):
+    if acao in ("aceitar", "iniciar"):
         # Sem valor concordado não aceita nem anda com a corrida
         # (vale também para corrida antiga já aceita a confirmar).
         erro_valor = erro_aceitar_sem_valor(ride)
