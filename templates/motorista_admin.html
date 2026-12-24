@@ -2075,6 +2075,7 @@ function desenharMapaGeral(){
   setTimeout(()=>_mapaGeral.invalidateSize(),200);
 }
 let _mapaOferta=null,_ofertaId=null;
+function mostrarAvisoTela(t){ let d=document.getElementById("avisoTela"); if(!d){d=document.createElement("div");d.id="avisoTela";d.style.cssText="position:fixed;left:16px;right:16px;bottom:24px;z-index:9999;background:#111;color:#fff;border-radius:14px;padding:16px;font-weight:700;text-align:center";document.body.appendChild(d);} d.textContent=t; d.style.display="block"; setTimeout(()=>d.style.display="none",4000); }
 function desenharOferta(){
   const c=(CORRIDAS||[]).find(x=>x.status==="solicitada"&&x.pode_agir!==false);
   const box=$("ofertaCorrida"); if(!box) return;
@@ -2089,7 +2090,7 @@ function desenharOferta(){
     '<div style="font-size:34px;font-weight:800;color:#111">'+dinheiro(valor)+'</div>'+
     '<div style="text-align:right"><div style="background:#000;color:#fff;border-radius:8px;padding:4px 8px;font-weight:700">'+porKm.toFixed(2).replace(".",",")+'/km</div>'+
     (porHora?'<div style="background:#000;color:#fff;border-radius:8px;padding:4px 8px;font-weight:700;margin-top:4px">'+Math.round(porHora)+'/h</div>':"")+'</div></div>'+
-    (valor>0?"":'<p style="margin:6px 0;font-weight:800">Valor a confirmar</p><input id="valorMotorista'+c.id+'" inputmode="decimal" placeholder="Valor que você vai cobrar R$" style="width:100%;font-size:20px;padding:14px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box"><button data-acao="enviar-valor" data-id="'+c.id+'" type="button" style="width:100%;font-size:17px;padding:16px;margin-top:8px;background:#276ef1;color:#fff;border:0;border-radius:10px">Enviar valor pro passageiro</button>')+'<p style="margin:6px 0">★ '+esc(c.avaliacao_passageiro||"novo")+' · '+esc(c.nome||(c.passageiro&&c.passageiro.nome)||"Passageiro")+'</p>'+
+    (valor>0?"":'<p style="margin:6px 0;font-weight:800">Valor a confirmar</p><input id="valorOferta'+c.id+'" inputmode="decimal" placeholder="Valor que você vai cobrar R$" style="width:100%;font-size:20px;padding:14px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box"><button data-acao="enviar-valor" data-id="'+c.id+'" type="button" style="width:100%;font-size:17px;padding:16px;margin-top:8px;background:#276ef1;color:#fff;border:0;border-radius:10px">Enviar valor pro passageiro</button>')+'<p style="margin:6px 0">★ '+esc(c.avaliacao_passageiro||"novo")+' · '+esc(c.nome||(c.passageiro&&c.passageiro.nome)||"Passageiro")+'</p>'+
     '<p style="margin:4px 0">● '+esc(c.embarque||c.origem||"")+'</p>'+
     '<p style="margin:4px 0">■ '+esc(c.destino||"")+'</p>'+
     (km?'<p style="opacity:.8;margin:4px 0">Viagem de '+kmTxt(km)+(min?" · "+min+" min":"")+'</p>':"")+
@@ -2192,7 +2193,7 @@ document.addEventListener("click", async e => {
     const selMetodo = document.getElementById("metodoMp" + b.dataset.id);
     const campoCodigo = document.getElementById("codigoEntrega" + b.dataset.id);
     const corpoAcao = {};
-    const campoValor = document.getElementById("valorMotorista" + b.dataset.id);
+    const campoValor = document.getElementById("valorOferta" + b.dataset.id) || document.getElementById("valorMotorista" + b.dataset.id);
     if (b.dataset.acao === "enviar-valor") {
       if (!campoValor || !campoValor.value.trim()) {
         alert("Informe o valor que você vai cobrar."); b.disabled = false; return;
@@ -2208,7 +2209,7 @@ document.addEventListener("click", async e => {
     else if (b.dataset.acao === "reembolsar")
       alert("Reembolso feito. O passageiro foi avisado.");
     else if (b.dataset.acao === "enviar-valor")
-      alert("Valor enviado. Aguardando o passageiro confirmar no app dele — só depois libera a cobrança.");
+      mostrarAvisoTela("Valor enviado. Aguardando o passageiro concordar.");
     carregarCorridas();
     carregarRelatorio();
 });
