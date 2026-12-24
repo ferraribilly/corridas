@@ -2351,7 +2351,7 @@ function ligarLocalizacao() {
   locWatch = navigator.geolocation.watchPosition(pos => {
     locNegada = false;
     locAtual = {lat: pos.coords.latitude, lng: pos.coords.longitude};
-    atualizarMapasCorridas();
+    atualizarMapasCorridas(); desenharMapaGeral();
     enviarLocalizacao();
   }, () => {
     locNegada = true; locWatch = null;
