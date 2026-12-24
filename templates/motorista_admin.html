@@ -2231,7 +2231,7 @@ async function carregarCorridas() {
   // Sem piscar: só redesenha se algo que aparece na tela mudou.
   // (cronômetro de espera e GPS atualizam sozinhos, sem redesenhar)
   const assinatura = JSON.stringify(CORRIDAS.map(c => [
-    c.id, c.status, c.valor_total, c.valor_espera, c.taxa_cancelamento, c.valor_dinamico, c.dinamico,
+    c.id, c.status, c.valor_total, c.taxa_cancelamento, c.valor_dinamico, c.dinamico,
     c.pagamento, c.distancia_km, c.embarque, c.paradas, c.destino,
     c.embarque_numero, c.embarque_referencia, c.destino_numero, c.destino_referencia,
     c.paradas_detalhes, c.entrega_recebedor_nome, c.entrega_recebedor_telefone,
