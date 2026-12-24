@@ -2189,7 +2189,7 @@ document.addEventListener("click", async e => {
       alert("Reembolso feito. O passageiro foi avisado.");
     else if (b.dataset.acao === "enviar-valor")
       mostrarAvisoTela("Valor enviado. Aguardando o passageiro concordar.");
-    carregarCorridas();
+    b.disabled = false; assinaturaCorridas = null; carregarCorridas();
     carregarRelatorio();
 });
 function ligarBotoesCorridas() {
