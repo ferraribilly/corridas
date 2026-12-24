@@ -1309,7 +1309,7 @@ async function carregarConfig() {
     : "Nenhuma api_key guardada. O upload unsigned usa cloud name + preset; consumo/limite oficiais vêm da API com api_key + api_secret no servidor.";
   desenharAlertasMotorista(CFG.alertas_motorista || []);
   const servico = CFG.servico_configuracao || {};
-  $("servicoWhatsapp").value = servico.whatsapp_compra || "";
+  ($("servicoWhatsapp")||{}).value = servico.whatsapp_compra || "";
   $("servicoMensagem").value = servico.mensagem || "";
   if ($("btnComprarWhatsapp")) $("btnComprarWhatsapp").href = servico.link_compra || "#";
   if ($("tokenLojaStatus")) $("tokenLojaStatus").textContent = servico.access_token_loja_configurado
@@ -1715,9 +1715,9 @@ $("btnAlertasResolver").onclick = async () => {
   if (r.config) { CFG = r.config; desenharAlertasMotorista(CFG.alertas_motorista || []); }
   else carregarConfig();
 };
-$("btnServicoSalvar").onclick = async () => {
+if($("btnServicoSalvar")) $("btnServicoSalvar").onclick = async () => {
   const r = await postJson("/api/admin/config/servico-configuracao", {
-    whatsapp_compra: $("servicoWhatsapp").value,
+    whatsapp_compra: ($("servicoWhatsapp")||{}).value,
     mensagem: $("servicoMensagem").value});
   msg("msgCompraConfiguracao", r.ok ? "Contato da compra salvo ✓ Preço fixo: R$ 25,00." : "Erro ao salvar.", r.ok);
   carregarConfig();
