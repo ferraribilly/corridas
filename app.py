@@ -3655,7 +3655,10 @@ def _chave_ativacao_valida(chave, _perguntar_loja=True):
         return True
     try:
         col = _colecao_nome("ativacoes")
-        if col is not None and col.find_one({"chave": chave, "status": "approved"}):
+        doc = col.find_one({"chave": chave, "status": "approved"}) if col is not None else None
+        if doc:
+            if doc.get("valida_ate") and time.time() > float(doc["valida_ate"]):
+                return False
             return True
     except Exception:
         pass
@@ -3675,6 +3678,60 @@ def _chave_ativacao_valida(chave, _perguntar_loja=True):
             pass
     return False
 
+
+
+# ---------- teste gratis 48h + anti-abuso ----------
+def _ip_cliente():
+    return (request.headers.get("X-Forwarded-For","").split(",")[0].strip()
+            or request.remote_addr or "")
+def _hash_registro(v):
+    return hashlib.sha256(str(v or "").strip().lower().encode()).hexdigest()
+
+@app.route("/api/ativacao/gratis", methods=["POST"])
+def api_ativacao_gratis():
+    """Chave gratis de 48h, uma vez so por IP+aparelho+registro."""
+    dados = request.get_json(force=True, silent=True) or {}
+    registro = str(dados.get("registro") or dados.get("whatsapp") or dados.get("cpf") or "").strip()
+    aparelho = str(dados.get("device_id") or dados.get("aparelho") or "").strip()
+    if not registro:
+        return jsonify({"ok": False, "erro": "Informe seu WhatsApp ou CPF."}), 400
+    ip = _ip_cliente()
+    try:
+        col = _colecao_nome("testes_gratis")
+        ja = col.find_one({"$or": [{"ip": ip}, {"registro_hash": _hash_registro(registro)}]
+                           + ([{"aparelho": aparelho}] if aparelho else [])})
+        if ja:
+            return jsonify({"ok": False, "free_acabou": True,
+                "erro": "Seu uso grátis acabou. Para continuar, compre a ativação.",
+                "comprar": "/ativacao"}), 403
+        chave = "FREE-" + secrets.token_hex(8).upper()
+        valida_ate = time.time() + 48*3600
+        _colecao_nome("ativacoes").insert_one({"chave": chave, "status": "approved",
+            "tipo": "gratis48h", "valida_ate": valida_ate, "criado_em": time.time()})
+        col.insert_one({"ip": ip, "aparelho": aparelho,
+            "registro_hash": _hash_registro(registro), "chave": chave,
+            "criado_em": time.time(), "valida_ate": valida_ate})
+    except Exception:
+        return jsonify({"ok": False, "erro": "Não deu pra gerar agora. Tente de novo."}), 503
+    return jsonify({"ok": True, "chave": chave, "valida_ate": valida_ate,
+                    "horas": 48})
+
+@app.route("/ativacao/gratis")
+def ativacao_gratis_tela():
+    return Response("""<!DOCTYPE html><html lang=pt-BR><head><meta charset=UTF-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Teste grátis 48 horas</title></head>
+<body style="font-family:system-ui;background:#0b0d11;color:#fff;padding:24px">
+<h1>Teste grátis — 48 horas</h1>
+<p>Uma vez só por pessoa/aparelho. Depois das 48 horas, é só comprar a ativação.</p>
+<input id=reg placeholder="Seu WhatsApp ou CPF" style="width:100%;padding:14px;border-radius:12px">
+<button id=b style="width:100%;padding:16px;margin-top:12px;border-radius:12px;background:#22c55e;color:#fff;font-weight:800;border:0">Pegar minha chave grátis</button>
+<p id=msg></p><p><a href="/ativacao" style="color:#22c55e">Comprar ativação</a></p>
+<script>
+let dev=localStorage.getItem("aparelho_id");if(!dev){dev=Math.random().toString(36).slice(2)+Date.now();localStorage.setItem("aparelho_id",dev)}
+document.getElementById("b").onclick=async()=>{const r=await(await fetch("/api/ativacao/gratis",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({registro:document.getElementById("reg").value,device_id:dev})})).json();
+document.getElementById("msg").textContent=r.ok?("Sua chave (48h): "+r.chave):(r.erro||"Erro.");if(r.free_acabou)setTimeout(()=>location.href="/ativacao",2500)};
+</script></body></html>""", mimetype="text/html")
 
 @app.route("/api/ativacao/verificar", methods=["POST"])
 def api_ativacao_verificar():
